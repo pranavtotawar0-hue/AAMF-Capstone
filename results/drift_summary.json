@@ -1,0 +1,78 @@
+{
+  "note": "Real drift trace: PSI-analog computed by the project's own aamf.detectors.mean_psi over 16-sample windows (the shipped DEFAULT_THRESHOLDS['window_size']=16, not 200 as the original report claimed). Control windows use genuine held-out CIFAR-10 embeddings; drift windows apply the project's own apply_drift() colour/gamma perturbation to the 20 real sample images.",
+  "psi_warn": 0.1,
+  "psi_crit": 0.25,
+  "window_size": 16,
+  "trace": [
+    {
+      "window": 0,
+      "regime": "clean (control)",
+      "psi": 0.0549
+    },
+    {
+      "window": 1,
+      "regime": "clean (control)",
+      "psi": 0.1159
+    },
+    {
+      "window": 2,
+      "regime": "clean (control)",
+      "psi": 0.0833
+    },
+    {
+      "window": 3,
+      "regime": "clean (control)",
+      "psi": 0.151
+    },
+    {
+      "window": 4,
+      "regime": "clean (control)",
+      "psi": 0.0937
+    },
+    {
+      "window": 5,
+      "regime": "clean (control)",
+      "psi": 0.0981
+    },
+    {
+      "window": 6,
+      "regime": "clean (control)",
+      "psi": 0.082
+    },
+    {
+      "window": 7,
+      "regime": "clean (control)",
+      "psi": 0.0928
+    },
+    {
+      "window": 8,
+      "regime": "drifted (apply_drift, strength=0.55)",
+      "psi": 0.0629
+    },
+    {
+      "window": 9,
+      "regime": "drifted (apply_drift, strength=0.55)",
+      "psi": 0.0771
+    },
+    {
+      "window": 10,
+      "regime": "drifted (apply_drift, strength=0.55)",
+      "psi": 0.0932
+    },
+    {
+      "window": 11,
+      "regime": "drifted (apply_drift, strength=0.55)",
+      "psi": 0.0933
+    },
+    {
+      "window": 12,
+      "regime": "drifted (apply_drift, strength=0.55)",
+      "psi": 0.081
+    },
+    {
+      "window": 13,
+      "regime": "drifted (apply_drift, strength=0.55)",
+      "psi": 0.0773
+    }
+  ]
+}

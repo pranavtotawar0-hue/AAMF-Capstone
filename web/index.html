@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AAMF — Monitor</title>
+  <style>
+    :root {
+      --bg:#f4f1ea; --paper:#fffcf6; --ink:#161616; --mute:#6f6a62;
+      --line:#ddd6c8; --accent:#1b4f72; --ok:#2f6b4f; --warn:#8a5a12; --bad:#8b2e24;
+      --ok-bg:#e4efe8; --warn-bg:#f6ead4; --bad-bg:#f4e1de;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); }
+    body { font:15px/1.5 "Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif; }
+    .top { display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+      padding:16px 24px; border-bottom:1px solid var(--line); background:var(--paper); position:sticky; top:0; z-index:4; }
+    .brand { display:flex; gap:10px; align-items:center; min-width:180px; }
+    .mark { width:10px; height:10px; border-radius:50%; background:var(--accent); }
+    .brand strong { display:block; letter-spacing:.14em; font-size:15px; }
+    .brand em { font-style:normal; color:var(--mute); font-size:11px; }
+    nav { display:flex; gap:2px; flex-wrap:wrap; }
+    nav button { border:0; background:transparent; color:var(--mute); padding:6px 10px; cursor:pointer; font:inherit; }
+    nav button.on { color:var(--ink); box-shadow:inset 0 -1px 0 var(--ink); }
+    .meta { margin-left:auto; font-size:12px; color:var(--mute); display:flex; align-items:center; gap:10px; }
+    .strip { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 24px;
+      border-bottom:1px solid var(--line); background:var(--paper); color:var(--mute); font-size:12px; }
+    .strip b { font-weight:500; color:var(--ink); }
+    .strip b.on-adv { color:var(--bad); } .strip b.on-drift { color:var(--warn); } .strip b.on-ok { color:var(--ok); }
+    .strip i { width:16px; height:1px; background:var(--line); display:inline-block; }
+    main { max-width:1080px; margin:0 auto; padding:28px 20px 72px; }
+    .view { display:none; } .view.on { display:block; }
+    .kicker { text-transform:uppercase; letter-spacing:.16em; font-size:11px; color:var(--mute); margin:0 0 6px; }
+    h1 { font-weight:500; font-size:30px; margin:0 0 22px; letter-spacing:-.03em; }
+    h2 { font-weight:500; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin:0 0 12px; }
+    article { background:var(--paper); border:1px solid var(--line); padding:18px 20px; margin-bottom:16px; }
+    .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
+    .kpi { background:var(--paper); border:1px solid var(--line); padding:14px 16px; }
+    .kpi b { display:block; font-size:26px; font-weight:500; letter-spacing:-.04em; }
+    .kpi span { color:var(--mute); font-size:12px; }
+    .split { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+    .triple { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+    svg { width:100%; height:180px; }
+    .legend { font-size:12px; color:var(--mute); margin-top:8px; }
+    .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin:0 6px 0 12px; }
+    .dot.ink { background:var(--ink); margin-left:0; } .dot.mute { background:#9aa3a7; }
+    .mix .bar { display:grid; grid-template-columns:110px 1fr 36px; gap:10px; align-items:center; margin:10px 0; font-size:13px; }
+    .mix i { display:block; height:6px; background:var(--ink); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); font-weight:400; }
+    th { color:var(--mute); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+    .table-wrap { overflow-x:auto; }
+    .badge { display:inline-block; padding:1px 8px; font-size:11px; letter-spacing:.06em; }
+    .badge.NORMAL,.badge.RESOLVED,.badge.INFO { background:var(--ok-bg); color:var(--ok); }
+    .badge.DRIFT,.badge.WARN,.badge.LOW_CONF,.badge.NEW,.badge.ACKNOWLEDGED { background:var(--warn-bg); color:var(--warn); }
+    .badge.ADVERSARIAL,.badge.CRITICAL,.badge.ESCALATED,.badge.HIGH { background:var(--bad-bg); color:var(--bad); }
+    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px; }
+    .grid button { border:1px solid var(--line); background:#fff; padding:4px; cursor:pointer; }
+    .grid button.on { border-color:var(--ink); }
+    .grid img { width:100%; image-rendering:pixelated; display:block; }
+    .grid small { display:block; font-size:10px; color:var(--mute); margin-top:4px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:8px 0 12px; }
+    .primary { border:0; background:var(--ink); color:#fff; padding:10px 16px; cursor:pointer; font:inherit; }
+    .primary.compact { padding:6px 12px; font-size:12px; }
+    .primary:disabled { opacity:.4; cursor:wait; }
+    .ghost { border:1px solid var(--ink); background:transparent; padding:8px 12px; cursor:pointer; font:inherit; margin-right:8px; }
+    .empty { color:var(--mute); }
+    .result-class { font-size:30px; margin:8px 0 4px; letter-spacing:-.04em; }
+    .scores { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin-top:12px; font-size:13px; }
+    .note, footer { color:var(--mute); font-size:12px; }
+    footer { padding:0 24px 24px; }
+    .form { display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; margin-bottom:16px; }
+    .form label { display:block; font-size:13px; color:var(--mute); }
+    .form input[type=range] { width:100%; }
+    .pix { width:100%; image-rendering:pixelated; background:#111; display:block; }
+    .col-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+    .probe-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .probe-list span { font-size:11px; padding:2px 6px; border:1px solid var(--line); }
+    .probe-list span.bad { border-color:var(--bad); color:var(--bad); }
+    .incident-actions input { width:100%; margin:8px 0 12px; padding:8px; border:1px solid var(--line); font:inherit; }
+    .err { color:var(--bad); padding:12px 24px; }
+    @media (max-width:860px) {
+      .kpis,.split,.form,.triple { grid-template-columns:1fr; }
+      .meta { margin-left:0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark"></span>
+      <div><strong>AAMF</strong><em>Adversarial-Aware Monitor</em></div>
+    </div>
+    <nav id="nav">
+      <button type="button" data-view="overview" class="on">Overview</button>
+      <button type="button" data-view="infer">Infer</button>
+      <button type="button" data-view="drift">Drift</button>
+      <button type="button" data-view="alerts">Alerts</button>
+      <button type="button" data-view="settings">Settings</button>
+    </nav>
+    <div class="meta">
+      <span id="modelBadge">CIFAR-10 · ResNet-20</span>
+      <button id="demoBtn" class="primary compact" type="button">Demo</button>
+    </div>
+  </header>
+  <div class="strip" id="strip">
+    <span>decide</span>
+    <b data-key="ADVERSARIAL">adversarial</b><i></i>
+    <b data-key="DRIFT_HIGH">severe drift</b><i></i>
+    <b data-key="DRIFT">warn drift</b><i></i>
+    <b data-key="LOW_CONF">low-conf</b><i></i>
+    <b data-key="NORMAL">normal</b>
+  </div>
+  <div id="bootErr" class="err" hidden></div>
+  <main>
+    <section id="view-overview" class="view on">
+      <p class="kicker">Live window</p>
+      <h1>System at a glance</h1>
+      <div class="kpis" id="kpis"></div>
+      <article class="probe" id="probeCard"></article>
+      <div class="split">
+        <article>
+          <h2>Confidence &amp; PSI</h2>
+          <svg id="spark" viewBox="0 0 640 180" preserveAspectRatio="none"></svg>
+          <div class="legend"><span class="dot ink"></span> confidence <span class="dot mute"></span> PSI</div>
+        </article>
+        <article>
+          <h2>Decision mix</h2>
+          <div id="mix" class="mix"></div>
+        </article>
+      </div>
+      <article>
+        <h2>Recent predictions</h2>
+        <div class="table-wrap"><table id="predTable"></table></div>
+      </article>
+    </section>
+
+    <section id="view-infer" class="view">
+      <p class="kicker">Same image · three conditions</p>
+      <h1>Compare clean, attack, drift</h1>
+      <article>
+        <h2>Pick a CIFAR-10 test tile</h2>
+        <div id="sampleGrid" class="grid"></div>
+        <div class="row">
+          <button id="compareBtn" class="primary" type="button">Compare three ways</button>
+          <span class="note" id="inferHint">Runs the live ResNet-20 + detectors on the same pixels.</span>
+        </div>
+      </article>
+      <div id="compareRow" class="triple"></div>
+    </section>
+
+    <section id="view-drift" class="view">
+      <p class="kicker">Distribution watch</p>
+      <h1>Drift analysis</h1>
+      <div class="kpis" id="driftKpis"></div>
+      <article>
+        <h2>PSI series</h2>
+        <svg id="psiChart" viewBox="0 0 640 180" preserveAspectRatio="none"></svg>
+        <p class="note">Bands: &lt; 0.10 stable · 0.10–0.25 warn · ≥ 0.25 critical.</p>
+      </article>
+    </section>
+
+    <section id="view-alerts" class="view">
+      <p class="kicker">Response loop</p>
+      <h1>Alert centre</h1>
+      <div class="split">
+        <article>
+          <h2>Inbox</h2>
+          <div class="table-wrap"><table id="alertTable"></table></div>
+        </article>
+        <article id="incident"><h2>Incident</h2><p class="empty">Select a row.</p></article>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <p class="kicker">Policy</p>
+      <h1>Thresholds</h1>
+      <form id="cfgForm" class="form"></form>
+      <button id="saveCfg" class="primary" type="button">Save policy</button>
+      <article id="modelCard"></article>
+    </section>
+  </main>
+  <footer>CPG 340 · Thapar Institute · CIFAR-10 ResNet-20</footer>
+  <script>
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  function showErr(msg) {
+    const el = $("#bootErr");
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = msg;
+  }
+  async function api(path, opt) {
+    const url = String(path).replace(/^\//, "");
+    const r = await fetch(url, opt);
+    if (!r.ok) throw new Error(r.status + " " + url);
+    return r.json();
+  }
+  function badge(t) { t = String(t || "—"); return '<span class="badge ' + t + '">' + t + "</span>"; }
+  function fmt(n, d) {
+    if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
+    return Number(n).toFixed(d == null ? 2 : d);
+  }
+  function spark(svg, a, b) {
+    if (!svg) return;
+    const w = 640, h = 180, p = 8;
+    function draw(arr, color) {
+      if (!arr || arr.length < 2) return "";
+      const mn = Math.min.apply(null, arr), mx = Math.max.apply(null, arr);
+      const span = mx - mn || 1;
+      const pts = arr.map(function (v, i) {
+        const x = p + (i * (w - 2 * p)) / (arr.length - 1);
+        const y = h - p - ((v - mn) / span) * (h - 2 * p);
+        return x.toFixed(1) + "," + y.toFixed(1);
+      }).join(" ");
+      return '<polyline fill="none" stroke="' + color + '" stroke-width="1.4" points="' + pts + '" />';
+    }
+    svg.innerHTML = draw(a, "#161616") + draw(b, "#9aa3a7");
+  }
+  function markStrip(decision) {
+    $$("#strip b").forEach(function (b) { b.className = ""; });
+    const el = $('[data-key="' + decision + '"]');
+    if (!el) return;
+    el.className = decision === "ADVERSARIAL" ? "on-adv" : decision === "NORMAL" ? "on-ok" : "on-drift";
+  }
+  function showView(name) {
+    $$("#nav button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-view") === name); });
+    $$(".view").forEach(function (v) { v.classList.toggle("on", v.id === "view-" + name); });
+  }
+  $$("#nav button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const name = b.getAttribute("data-view");
+      showView(name);
+      if (name === "overview") loadOverview();
+      if (name === "infer") loadSamples();
+      if (name === "drift") loadDrift();
+      if (name === "alerts") loadAlerts();
+      if (name === "settings") loadSettings();
+    });
+  });
+
+  async function loadOverview() {
+    const s = await api("metrics/summary?window=200");
+    const live = ((await api("models")).live) || {};
+    const badgeEl = $("#modelBadge");
+    if (badgeEl) badgeEl.textContent = "ResNet-20 · " + (100 * (live.val_accuracy || 0)).toFixed(1) + "%";
+    let probe = { correct: "—", n: "—", accuracy: 0, items: [] };
+    try { probe = await api("probe"); } catch (e) {}
+    $("#kpis").innerHTML = [
+      ["Requests", s.n],
+      ["Mean conf.", fmt(s.mean_confidence)],
+      ["Latest PSI", fmt(s.latest_psi, 3)],
+      ["Adv. rate", (100 * s.adv_rate).toFixed(1) + "%"],
+      ["Probe acc.", probe.correct + "/" + probe.n]
+    ].map(function (kv) {
+      return '<div class="kpi"><span>' + kv[0] + "</span><b>" + kv[1] + "</b></div>";
+    }).join("");
+    $("#probeCard").innerHTML =
+      "<h2>Labeled probe set</h2><p>Demo CIFAR-10 tiles: <b>" +
+      probe.correct + " / " + probe.n + "</b> correct (" +
+      (100 * (probe.accuracy || 0)).toFixed(0) + "%). Full test-set accuracy: <b>" +
+      (100 * (live.val_accuracy || 0)).toFixed(1) + "%</b>.</p><div class=\"probe-list\">" +
+      (probe.items || []).map(function (it) {
+        return '<span class="' + (it.ok ? "" : "bad") + '">' +
+          it.file.replace(".png", "") + " → " + it.pred + "</span>";
+      }).join("") + "</div>";
+    spark($("#spark"), s.series_confidence, s.series_psi);
+    const order = ["NORMAL", "LOW_CONF", "DRIFT", "ADVERSARIAL"];
+    const mix = s.mix || {};
+    const max = Math.max(1, order.reduce(function (m, k) { return Math.max(m, mix[k] || 0); }, 0));
+    $("#mix").innerHTML = order.map(function (k) {
+      const n = mix[k] || 0;
+      return '<div class="bar"><span>' + k + '</span><i style="width:' + (100 * n / max) + '%"></i><span>' + n + "</span></div>";
+    }).join("");
+    const preds = ((await api("predictions?limit=12")).items) || [];
+    $("#predTable").innerHTML = "<tr><th>id</th><th>image</th><th>class</th><th>conf</th><th>decision</th><th>psi</th></tr>" +
+      preds.map(function (p) {
+        return "<tr><td>" + p.pred_id + "</td><td>" + (p.image_name || "") + "</td><td>" +
+          (p.class_name || "—") + "</td><td>" + fmt(p.confidence, 3) + "</td><td>" +
+          badge(p.decision) + "</td><td>" + fmt(p.psi, 3) + "</td></tr>";
+      }).join("");
+  }
+
+  let selectedSample = "automobile_1.png";
+  async function loadSamples() {
+    const data = await api("samples");
+    const files = data.files || [];
+    $("#sampleGrid").innerHTML = files.map(function (f) {
+      return '<button type="button" data-name="' + f + '" class="' + (f === selectedSample ? "on" : "") + '">' +
+        '<img src="samples/' + f + '" alt="' + f + '" /><small>' + f.replace(".png", "") + "</small></button>";
+    }).join("");
+    $$("#sampleGrid button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        selectedSample = b.getAttribute("data-name");
+        $$("#sampleGrid button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      });
+    });
+  }
+
+  function card(title, r) {
+    r = r || {};
+    const shown = r.quarantined ? "withheld" : (r.class_name || "—");
+    return "<article><div class=\"col-head\"><h2>" + title + "</h2>" + badge(r.decision) + "</div>" +
+      (r.image ? '<img class="pix" src="' + r.image + '" alt="' + title + '" />' : "") +
+      '<div class="result-class">' + shown + "</div>" +
+      '<p class="note">' + (r.quarantined ? "hidden: " + (r.hidden_class || "—") + " · " : "") +
+      (r.reason || "") + "</p><div class=\"scores\">" +
+      "<div>conf <b>" + fmt(r.confidence) + "</b></div>" +
+      "<div>PSI <b>" + fmt(r.psi, 3) + "</b></div>" +
+      "<div>adv <b>" + fmt(r.adv_score, 3) + "</b></div>" +
+      "<div>ms <b>" + fmt(r.latency_ms, 0) + "</b></div></div></article>";
+  }
+
+  async function runCompare(name) {
+    const hint = $("#inferHint");
+    const btn = $("#compareBtn");
+    const demo = $("#demoBtn");
+    if (hint) hint.textContent = "Scoring…";
+    if (btn) btn.disabled = true;
+    if (demo) demo.disabled = true;
+    showView("infer");
+    try {
+      const res = await api("compare/sample/" + encodeURIComponent(name), { method: "POST" });
+      $("#compareRow").innerHTML = card("Clean", res.clean) + card("FGSM / PGD", res.fgsm) + card("Colour drift", res.drift);
+      markStrip((res.fgsm && res.fgsm.quarantined) ? "ADVERSARIAL" : (res.drift && res.drift.decision) || (res.clean && res.clean.decision));
+      if (hint) hint.textContent = "Same pixels. Left trusted · middle attacked · right shifted.";
+    } catch (err) {
+      $("#compareRow").innerHTML = '<article><p class="empty">' + err.message + "</p></article>";
+      if (hint) hint.textContent = "Compare failed.";
+    } finally {
+      if (btn) btn.disabled = false;
+      if (demo) demo.disabled = false;
+    }
+  }
+
+  const compareBtn = $("#compareBtn");
+  if (compareBtn) compareBtn.addEventListener("click", function () { runCompare(selectedSample); });
+  const demoBtn = $("#demoBtn");
+  if (demoBtn) demoBtn.addEventListener("click", async function () {
+    selectedSample = "automobile_1.png";
+    await loadSamples();
+    await runCompare(selectedSample);
+  });
+
+  async function loadDrift() {
+    const s = await api("metrics/summary?window=200");
+    const cfg = await api("config");
+    $("#driftKpis").innerHTML = [
+      ["Latest PSI", fmt(s.latest_psi, 3)],
+      ["Mean PSI", fmt(s.mean_psi, 3)],
+      ["Warn", fmt(cfg.psi_warn, 2)],
+      ["Critical", fmt(cfg.psi_crit, 2)],
+      ["Window", cfg.window_size]
+    ].map(function (kv) {
+      return '<div class="kpi"><span>' + kv[0] + "</span><b>" + kv[1] + "</b></div>";
+    }).join("");
+    spark($("#psiChart"), s.series_psi, null);
+  }
+
+  let alertsCache = [];
+  async function loadAlerts() {
+    alertsCache = ((await api("alerts")).items) || [];
+    $("#alertTable").innerHTML = "<tr><th>id</th><th>type</th><th>status</th><th>score</th></tr>" +
+      alertsCache.map(function (a) {
+        return '<tr data-id="' + a.alert_id + '"><td>' + a.alert_id + "</td><td>" +
+          badge(a.decision) + "</td><td>" + badge(a.status) + "</td><td>" +
+          fmt(a.adv_score || a.psi, 3) + "</td></tr>";
+      }).join("");
+    $$("#alertTable tr[data-id]").forEach(function (tr) {
+      tr.addEventListener("click", function () { showIncident(tr.getAttribute("data-id")); });
+    });
+  }
+  function showIncident(id) {
+    const a = alertsCache.filter(function (x) { return x.alert_id === id; })[0];
+    if (!a) return;
+    markStrip(a.decision);
+    $("#incident").innerHTML = "<h2>Incident " + a.alert_id + "</h2><p>" +
+      badge(a.decision) + " " + badge(a.status) + " " + badge(a.severity) + "</p><p>" +
+      (a.reason || "") + '</p><p class="note">PSI ' + fmt(a.psi, 3) + " · adv " + fmt(a.adv_score, 3) +
+      '</p><div class="incident-actions"><input id="note" placeholder="operator note" />' +
+      '<button class="ghost" data-act="ack" type="button">Acknowledge</button>' +
+      '<button class="ghost" data-act="resolve" type="button">Resolve</button>' +
+      '<button class="ghost" data-act="escalate" type="button">Escalate</button></div>';
+    $$("#incident [data-act]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        const note = ($("#note") && $("#note").value) || "";
+        await api("alerts/" + id + "/" + b.getAttribute("data-act"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ note: note })
+        });
+        await loadAlerts();
+        showIncident(id);
+      });
+    });
+  }
+
+  async function loadSettings() {
+    const cfg = await api("config");
+    const live = ((await api("models")).live) || {};
+    const fields = [
+      ["psi_warn", "PSI warn", 0.01, 0.4, 0.01],
+      ["psi_crit", "PSI critical", 0.05, 0.8, 0.01],
+      ["adv_th", "Adversarial threshold", 0.2, 0.95, 0.01],
+      ["min_conf", "Min confidence", 0.1, 0.9, 0.01],
+      ["window_size", "Window size", 8, 128, 1],
+      ["unacked_escalate_min", "Escalate after (min)", 5, 60, 1]
+    ];
+    $("#cfgForm").innerHTML = fields.map(function (f) {
+      return "<label>" + f[1] + ' <output id="out-' + f[0] + '">' + cfg[f[0]] + "</output>" +
+        '<input type="range" name="' + f[0] + '" min="' + f[2] + '" max="' + f[3] +
+        '" step="' + f[4] + '" value="' + cfg[f[0]] + '" /></label>';
+    }).join("");
+    $$("#cfgForm input").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        const o = $("#out-" + inp.name);
+        if (o) o.textContent = inp.value;
+      });
+    });
+    $("#modelCard").innerHTML = "<h2>Live model</h2><p><b>ResNet-20</b> on official CIFAR-10 · accuracy <b>" +
+      (100 * (live.val_accuracy || 0)).toFixed(1) + "%</b> · " + (live.status || "LIVE") +
+      " · " + (live.semver || "v0.9") + '</p><p class="note">' + (live.checkpoint_path || "") + "</p>";
+  }
+  const saveCfg = $("#saveCfg");
+  if (saveCfg) saveCfg.addEventListener("click", async function () {
+    const body = {};
+    $$("#cfgForm input").forEach(function (inp) { body[inp.name] = Number(inp.value); });
+    await api("config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    saveCfg.textContent = "Saved";
+    setTimeout(function () { saveCfg.textContent = "Save policy"; }, 1200);
+  });
+
+  loadOverview().catch(function (e) { showErr("API error: " + e.message); });
+})();
+  </script>
+</body>
+</html>

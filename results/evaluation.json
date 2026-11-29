@@ -1,0 +1,163 @@
+{
+  "adversarial_conditions": [
+    {
+      "attack": "FGSM",
+      "eps_255": 1.0,
+      "n": 20,
+      "model_accuracy": 0.4,
+      "attack_success_rate": 0.55,
+      "mean_confidence": 0.8747,
+      "mean_entropy": 0.3588,
+      "mean_adv_score": 0.5226,
+      "mean_squeeze_delta": 0.1654,
+      "detector_tpr_at_adv_th_0.80": 0,
+      "mean_latency_ms": 5.4917
+    },
+    {
+      "attack": "FGSM",
+      "eps_255": 2.0,
+      "n": 20,
+      "model_accuracy": 0.2,
+      "attack_success_rate": 0.75,
+      "mean_confidence": 0.8554,
+      "mean_entropy": 0.3917,
+      "mean_adv_score": 0.5245,
+      "mean_squeeze_delta": 0.0724,
+      "detector_tpr_at_adv_th_0.80": 0,
+      "mean_latency_ms": 6.0289
+    },
+    {
+      "attack": "FGSM",
+      "eps_255": 4.0,
+      "n": 20,
+      "model_accuracy": 0.1,
+      "attack_success_rate": 0.85,
+      "mean_confidence": 0.8409,
+      "mean_entropy": 0.4361,
+      "mean_adv_score": 0.5254,
+      "mean_squeeze_delta": 0.0634,
+      "detector_tpr_at_adv_th_0.80": 0,
+      "mean_latency_ms": 6.0711
+    },
+    {
+      "attack": "FGSM",
+      "eps_255": 8.0,
+      "n": 20,
+      "model_accuracy": 0.15,
+      "attack_success_rate": 0.8,
+      "mean_confidence": 0.8521,
+      "mean_entropy": 0.3788,
+      "mean_adv_score": 0.5108,
+      "mean_squeeze_delta": 0.0419,
+      "detector_tpr_at_adv_th_0.80": 0,
+      "mean_latency_ms": 6.0355
+    },
+    {
+      "attack": "FGSM",
+      "eps_255": 16.0,
+      "n": 20,
+      "model_accuracy": 0.2,
+      "attack_success_rate": 0.8,
+      "mean_confidence": 0.8764,
+      "mean_entropy": 0.341,
+      "mean_adv_score": 0.5741,
+      "mean_squeeze_delta": 0.0399,
+      "detector_tpr_at_adv_th_0.80": 0,
+      "mean_latency_ms": 5.9567
+    },
+    {
+      "attack": "PGD-10",
+      "eps_255": 1.0,
+      "n": 20,
+      "model_accuracy": 0.2,
+      "attack_success_rate": 0.75,
+      "mean_confidence": 0.9462,
+      "mean_entropy": 0.1302,
+      "mean_adv_score": 0.5438,
+      "mean_squeeze_delta": 0.1049,
+      "detector_tpr_at_adv_th_0.80": 0,
+      "mean_latency_ms": 7.0512
+    },
+    {
+      "attack": "PGD-10",
+      "eps_255": 2.0,
+      "n": 20,
+      "model_accuracy": 0,
+      "attack_success_rate": 0.95,
+      "mean_confidence": 0.9944,
+      "mean_entropy": 0.0178,
+      "mean_adv_score": 0.6334,
+      "mean_squeeze_delta": 0.0418,
+      "detector_tpr_at_adv_th_0.80": 0.05,
+      "mean_latency_ms": 5.1447
+    },
+    {
+      "attack": "PGD-10",
+      "eps_255": 4.0,
+      "n": 20,
+      "model_accuracy": 0,
+      "attack_success_rate": 0.95,
+      "mean_confidence": 1.0,
+      "mean_entropy": 0,
+      "mean_adv_score": 0.769,
+      "mean_squeeze_delta": 0,
+      "detector_tpr_at_adv_th_0.80": 0.4,
+      "mean_latency_ms": 5.4435
+    },
+    {
+      "attack": "PGD-10",
+      "eps_255": 8.0,
+      "n": 20,
+      "model_accuracy": 0,
+      "attack_success_rate": 0.95,
+      "mean_confidence": 1.0,
+      "mean_entropy": 0,
+      "mean_adv_score": 0.8311,
+      "mean_squeeze_delta": 0,
+      "detector_tpr_at_adv_th_0.80": 0.7,
+      "mean_latency_ms": 5.2167
+    },
+    {
+      "attack": "PGD-10",
+      "eps_255": 16.0,
+      "n": 20,
+      "model_accuracy": 0,
+      "attack_success_rate": 0.95,
+      "mean_confidence": 1.0,
+      "mean_entropy": 0,
+      "mean_adv_score": 0.8506,
+      "mean_squeeze_delta": 0,
+      "detector_tpr_at_adv_th_0.80": 0.85,
+      "mean_latency_ms": 4.7831
+    }
+  ],
+  "non_adversarial_controls": [
+    {
+      "condition": "Gaussian noise",
+      "sigma_255": 1.0,
+      "n": 20,
+      "model_accuracy": 0.95,
+      "mean_confidence": 0.9641,
+      "mean_adv_score": 0.5328,
+      "detector_flag_rate_at_adv_th_0.80": 0.0
+    },
+    {
+      "condition": "Gaussian noise",
+      "sigma_255": 8.0,
+      "n": 20,
+      "model_accuracy": 0.65,
+      "mean_confidence": 0.8519,
+      "mean_adv_score": 0.521,
+      "detector_flag_rate_at_adv_th_0.80": 0.0
+    },
+    {
+      "condition": "Gaussian noise",
+      "sigma_255": 16.0,
+      "n": 20,
+      "model_accuracy": 0.35,
+      "mean_confidence": 0.841,
+      "mean_adv_score": 0.5524,
+      "detector_flag_rate_at_adv_th_0.80": 0.0
+    }
+  ]
+}

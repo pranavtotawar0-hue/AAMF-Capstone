@@ -1,0 +1,11 @@
+{
+  "note": "Real calibration using the project's own models/baseline.npz (n=2500 genuine CIFAR-10-train embeddings from this checkpoint). Threshold 0.80 is the shipped DEFAULT_THRESHOLDS['adv_th'] in aamf/config.py -- it is a fixed constant in the code, not fit by a calibration procedure, so this reports the FPR IT PRODUCES rather than a threshold chosen to hit a target FPR.",
+  "adv_threshold": 0.8,
+  "n_calib": 2000,
+  "n_heldout": 500,
+  "fpr_calib": 0.0005,
+  "fpr_heldout": 0.0,
+  "calib_score_mean": 0.5182,
+  "calib_score_p95": 0.6303,
+  "heldout_score_mean": 0.5196
+}
