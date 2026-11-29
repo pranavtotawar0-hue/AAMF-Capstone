@@ -56,12 +56,20 @@ def pgd(
     detector_loss: Optional[Callable[[torch.Tensor, torch.Tensor], torch.Tensor]] = None,
     lam: float = 0.0,
     generator: Optional[torch.Generator] = None,
+    loss: str = "ce",
+    kappa: float = 5.0,
 ) -> torch.Tensor:
     """L-infinity PGD.
 
     If ``detector_loss`` is given the attacker maximises
     ``CE(model(x), y) - lam * detector_loss(x, logits)`` per sample, i.e. it
     tries to stay misclassified *and* look clean to the monitor (adaptive attack).
+
+    ``loss="margin"`` uses the Carlini-Wagner hinge ``min(max_{j!=y} z_j - z_y, kappa)``
+    instead of cross-entropy: once the input is misclassified with margin kappa
+    the classification term stops pulling and the whole step budget goes to
+    detector evasion (Carlini & Wagner, 2017, "Adversarial examples are not
+    easily detected").
     """
     alpha = alpha if alpha is not None else eps / 4
     x0 = pix.detach()
@@ -73,10 +81,15 @@ def pgd(
     for _ in range(steps):
         x.requires_grad_(True)
         logits = _logits(model, x)
-        loss = F.cross_entropy(logits, y, reduction="none")
+        if loss == "margin":
+            zy = logits.gather(1, y.view(-1, 1)).squeeze(1)
+            other = logits.masked_fill(F.one_hot(y, logits.shape[1]).bool(), float("-inf")).max(1).values
+            obj = torch.clamp(other - zy, max=kappa)
+        else:
+            obj = F.cross_entropy(logits, y, reduction="none")
         if detector_loss is not None and lam > 0:
-            loss = loss - lam * detector_loss(x, logits)
-        (grad,) = torch.autograd.grad(loss.sum(), x)
+            obj = obj - lam * detector_loss(x, logits)
+        (grad,) = torch.autograd.grad(obj.sum(), x)
         x = x.detach() + alpha * grad.sign()
         x = torch.min(torch.max(x, x0 - eps), x0 + eps).clamp(0, 1)
     return x.detach()

@@ -31,6 +31,8 @@ from aamf.detectors import DifferentiableDetector  # noqa: E402
 
 LAMBDAS = [0.0, 0.1, 0.3, 1.0, 3.0, 10.0]
 EPS = [4, 8]
+VARIANTS = [("ce", LAMBDAS), ("margin", [0.0, 0.3, 1.0, 3.0, 10.0])]  # CE objective; C&W hinge (kappa=5)
+STEPS = {"ce": 20, "margin": 50}
 N = 500
 
 
@@ -48,13 +50,15 @@ def main():
     t_med = cal.threshold(cfg.indicators, cfg.fusion_rule, cfg.target_fpr)
     t_high = cal.threshold(cfg.indicators, cfg.fusion_rule, cfg.high_fpr)
     rows = []
-    for eps in EPS:
-        for lam in LAMBDAS:
+    for variant, lams in VARIANTS:
+      for eps in EPS:
+        for lam in lams:
             with Timer() as t:
                 advs = []
                 for i in range(0, N, 100):
-                    advs.append(attacks.pgd(m, pix[i:i + 100], torch.from_numpy(y[i:i + 100]), eps / 255, steps=20,
-                                            detector_loss=det, lam=lam, generator=torch.Generator().manual_seed(i)))
+                    advs.append(attacks.pgd(m, pix[i:i + 100], torch.from_numpy(y[i:i + 100]), eps / 255,
+                                            steps=STEPS[variant], detector_loss=det, lam=lam, loss=variant,
+                                            generator=torch.Generator().manual_seed(i)))
                 adv = torch.cat(advs)
             with torch.no_grad():
                 pred = m(attacks.normalize(adv)).argmax(1).numpy()
@@ -62,7 +66,7 @@ def main():
             s = indicators(m, adv, ref, cfg.indicators)
             fused = cal.fuse(s, cfg.indicators, cfg.fusion_rule)
             flagged = fused >= t_med
-            row = {"eps_255": eps, "lambda": lam, "n_clean_correct": int(clean_ok.sum()),
+            row = {"objective": variant, "steps": STEPS[variant], "eps_255": eps, "lambda": lam, "n_clean_correct": int(clean_ok.sum()),
                    "attack_success_rate": float(succ.sum() / clean_ok.sum()),
                    "tpr_medium_on_successful": float(flagged[succ].mean()) if succ.any() else None,
                    "tpr_high_on_successful": float((fused >= t_high)[succ].mean()) if succ.any() else None,
@@ -73,7 +77,7 @@ def main():
             rows.append(row)
             print(row, flush=True)
     pd.DataFrame(rows).to_csv(FINAL_RESULTS_DIR / "adaptive.csv", index=False)
-    write_json("adaptive.json", {"meta": meta({"split": "eval", "n": N, "steps": 20, "lambdas": LAMBDAS,
+    write_json("adaptive.json", {"meta": meta({"split": "eval", "n": N, "variants": VARIANTS, "steps": STEPS,
                                                "threat_model": "white-box incl. detector; BPDA for squeezing"}),
                                  "results": rows})
 

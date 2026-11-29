@@ -154,4 +154,6 @@ def load_config(path: Path | None = None, **overrides) -> MonitorConfig:
 
 API_HOST = "127.0.0.1"   # NFR-SE2: bind locally by default
 API_PORT = 8000
-API_INTERNAL = "http://127.0.0.1:8000"
+import os as _os
+
+API_INTERNAL = _os.environ.get("AAMF_API", "http://127.0.0.1:8000")
