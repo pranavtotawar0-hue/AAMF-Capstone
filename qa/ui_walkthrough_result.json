@@ -1,0 +1,127 @@
+{
+  "ok": true,
+  "errors": [],
+  "log": [
+    {
+      "step": "dashboard loads and connects to API",
+      "screenshot": "01_overview_empty.png"
+    },
+    {
+      "step": "clean dog_1.png",
+      "screenshot": "02_clean_dog.png"
+    },
+    {
+      "step": "PGD eps=8 on dog_1.png",
+      "screenshot": "03_pgd_dog_withheld.png"
+    },
+    {
+      "step": "clean / attack / drift side by side",
+      "screenshot": "04_compare.png"
+    },
+    {
+      "clean": {
+        "served": "dog",
+        "primary": "dog"
+      },
+      "pgd": {
+        "served": "dog",
+        "primary": "deer",
+        "severity_shown": [
+          "HIGH"
+        ]
+      }
+    },
+    {
+      "stream_clean_256": {
+        "Adversarial inputs": "0",
+        "\u2026flagged MEDIUM/HIGH": "0",
+        "Non-adversarial flagged": "15",
+        "Served accuracy": "92.2%",
+        "Drift state": "STABLE"
+      }
+    },
+    {
+      "step": "clean stream 256",
+      "screenshot": "05_stream_clean.png"
+    },
+    {
+      "stream_drift_384": {
+        "Adversarial inputs": "0",
+        "\u2026flagged MEDIUM/HIGH": "0",
+        "Non-adversarial flagged": "30",
+        "Served accuracy": "80.7%",
+        "Drift state": "SUSTAINED"
+      }
+    },
+    {
+      "step": "colour-drift stream 384",
+      "screenshot": "06_stream_drift.png"
+    },
+    {
+      "stream_mixed_256": {
+        "Adversarial inputs": "20",
+        "\u2026flagged MEDIUM/HIGH": "20",
+        "Non-adversarial flagged": "17",
+        "Served accuracy": "77.3%",
+        "Drift state": "SUSTAINED"
+      }
+    },
+    {
+      "step": "drift + 10% PGD stream 256",
+      "screenshot": "07_stream_mixed.png"
+    },
+    {
+      "overview_ui": {
+        "Inferences (window / total)": "500 / 901",
+        "Suspicious (MEDIUM+HIGH)": "54",
+        "Withheld \u2192 fallback / abstain": "51 / 0",
+        "Drift state": "SUSTAINED",
+        "Open alerts \u00b7 pending retrain": "85 \u00b7 1"
+      },
+      "api_severity_counts": {
+        "NORMAL": 11,
+        "LOW": 435,
+        "MEDIUM": 3,
+        "HIGH": 51
+      },
+      "overview_consistent_with_api": true
+    },
+    {
+      "step": "overview after traffic",
+      "screenshot": "08_overview_after_traffic.png"
+    },
+    {
+      "step": "drift windows",
+      "screenshot": "09_drift.png"
+    },
+    {
+      "step": "alerts",
+      "screenshot": "10_alerts.png"
+    },
+    {
+      "step": "retraining request approved (recorded only)",
+      "screenshot": "11_retrain_queue.png"
+    },
+    {
+      "retrain_requests": [
+        [
+          "R-97842AA0",
+          "APPROVED_RECORDED"
+        ]
+      ]
+    },
+    {
+      "step": "system events",
+      "screenshot": "12_events.png"
+    },
+    {
+      "step": "settings",
+      "screenshot": "13_settings.png"
+    },
+    {
+      "step": "experiments page",
+      "screenshot": "14_experiments.png"
+    }
+  ],
+  "time": "2026-11-29 17:50:17"
+}

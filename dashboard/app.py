@@ -41,16 +41,42 @@ st.markdown(
 )
 
 
+@st.cache_resource(show_spinner="Loading model, detectors and calibration…")
+def _inprocess_client():
+    """AAMF_API=inprocess: run the same FastAPI app inside this process (single-container hosting)."""
+    from fastapi.testclient import TestClient
+
+    from api.main import app
+
+    client = TestClient(app)
+    client.__enter__()  # runs the API lifespan: init DB, load models and calibration
+    return client
+
+
+def _http():
+    return _inprocess_client() if API == "inprocess" else requests
+
+
+def _url(path):
+    return path if API == "inprocess" else f"{API}{path}"
+
+
 def api_get(path, **params):
-    r = requests.get(f"{API}{path}", params=params, timeout=60)
+    r = _http().get(_url(path), params=params, timeout=60)
     r.raise_for_status()
     return r.json()
 
 
 def api_post(path, timeout=300, **kw):
-    r = requests.post(f"{API}{path}", timeout=timeout, **kw)
+    r = _http().post(_url(path), timeout=timeout, **kw)
     if r.status_code >= 400:
         raise RuntimeError(f"{r.status_code}: {r.text[:300]}")
+    return r.json()
+
+
+def api_put(path, json):
+    r = _http().put(_url(path), json=json, timeout=60)
+    r.raise_for_status()
     return r.json()
 
 
@@ -68,7 +94,7 @@ try:
                        f"fusion {cfg['fusion_rule']} · window {cfg['window_size']}")
 except Exception as e:
     st.sidebar.error(f"API offline: {e}")
-    st.info("Start the API first:  `python -m uvicorn api.main:app --port 8000`")
+    st.info("Start the API first (`python -m uvicorn api.main:app --port 8000`) or run with AAMF_API=inprocess.")
     st.stop()
 confirm_reset = st.sidebar.checkbox("Enable reset")
 if st.sidebar.button("Reset live data", disabled=not confirm_reset):
@@ -80,14 +106,15 @@ if st.sidebar.button("Reset live data", disabled=not confirm_reset):
 def page_overview():
     s = api_get("/metrics/summary", window=500)
     sc = s["severity_counts"]
-    c = st.columns(6)
+    c = st.columns(3)
     c[0].metric("Inferences (window / total)", f"{s['n']} / {s['total_predictions']}")
     c[1].metric("Clean-looking (NORMAL+LOW)", sc["NORMAL"] + sc["LOW"])
-    c[2].metric("Suspicious (MEDIUM+HIGH)", sc["MEDIUM"] + sc["HIGH"], f"{100 * s['suspicious_rate']:.1f}%",
+    c[2].metric("Suspicious (MEDIUM+HIGH)", sc["MEDIUM"] + sc["HIGH"], f"{100 * s['suspicious_rate']:.1f}% of window",
                 delta_color="off")
-    c[3].metric("Withheld → fallback / abstain", f"{s['fallback_served']} / {s['abstained']}")
-    c[4].metric("Drift state", s["drift_state"] or "—")
-    c[5].metric("Open alerts · pending retrain", f"{s['open_alerts']} · {s['pending_retrain_requests']}")
+    c = st.columns(3)
+    c[0].metric("Withheld → fallback / abstain", f"{s['fallback_served']} / {s['abstained']}")
+    c[1].metric("Drift state", s["drift_state"] or "—")
+    c[2].metric("Open alerts · pending retrain", f"{s['open_alerts']} · {s['pending_retrain_requests']}")
     st.caption(f"Mean end-to-end latency {s['mean_latency_ms']:.1f} ms · expected clean flag rate ≈ "
                f"{100 * cfg['target_fpr']:.0f}% (calibrated operating point)")
     left, right = st.columns((1.6, 1))
@@ -97,12 +124,13 @@ def page_overview():
             th = cfg["thresholds"]
             df = pd.DataFrame({"fused score": s["series_fused"], "MEDIUM threshold": th["medium"],
                                "HIGH threshold": th["high"]})
-            st.line_chart(df, height=260)
+            st.line_chart(df, height=260, color=["#257de0", "#f47230", "#00b894"])
         else:
             st.info("No traffic yet — use Live Inference or the Simulation Console.")
     with right:
         st.subheader("Severity mix")
-        st.bar_chart(pd.Series(sc, name="count"), height=260)
+        sev_df = pd.DataFrame({"severity": list(sc), "count": list(sc.values())})
+        st.bar_chart(sev_df, x="severity", y="count", sort=False, height=260)
     st.subheader("Recent predictions")
     preds = api_get("/predictions", limit=25)["items"]
     if preds:
@@ -133,7 +161,7 @@ def show_result(r, title=None):
              delta_color="off")
     served = r.get("class_name") or "abstained"
     b.metric("Served to client", served, r.get("served_by"), delta_color="off")
-    st.caption(r.get("reason", ""))
+    st.caption(r.get("reason", "").split("; ")[0])
     if r.get("simulator"):
         st.caption(f"Simulator (ground truth, not visible to the monitor): {r['simulator']}")
     _indicator_chart(r)
@@ -202,12 +230,14 @@ def page_sim():
             except Exception as e:
                 st.error(str(e))
                 return
-        m = st.columns(5)
+        m = st.columns(3)
         m[0].metric("Adversarial inputs", res["n_adversarial"])
         m[1].metric("…flagged MEDIUM/HIGH", res["adv_flagged"])
         m[2].metric("Non-adversarial flagged", res["non_adv_flagged"])
-        m[3].metric("Served accuracy", f"{100 * res['served_accuracy']:.1f}%")
-        m[4].metric("Drift state", res["drift_state"])
+        m = st.columns(3)
+        m[0].metric("Served accuracy", f"{100 * res['served_accuracy']:.1f}%")
+        m[1].metric("Drift state", res["drift_state"])
+        m[2].metric("System events", ", ".join(res["system_events"]) or "none")
         st.json(res, expanded=False)
 
 
@@ -304,7 +334,7 @@ def page_settings():
     ws = c1.select_slider("Drift window size", [16, 32, 64, 128, 256, 512], value=live["window_size"])
     mc = c2.slider("Min confidence (LOW annotation)", 0.1, 0.9, float(live["min_conf"]), 0.05)
     if st.button("Apply (logged as a configuration event)", type="primary"):
-        requests.put(f"{API}/config", json={"window_size": ws, "min_conf": mc}, timeout=60).raise_for_status()
+        api_put("/config", {"window_size": ws, "min_conf": mc})
         st.success("Applied. The monitor was reloaded with the new configuration.")
     m = api_get("/models")
     st.subheader("Models")
