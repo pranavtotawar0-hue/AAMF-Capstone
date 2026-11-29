@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+"""LEGACY (mid-semester) - DO NOT RUN. See docs/AUDIT.md F10/F11.
+
+This script is kept unchanged for the record. It would overwrite the shipped
+checkpoint/baseline or relies on paths that no longer exist. Use
+scripts/build_reference.py, scripts/train_fallback.py and the experiments/ suite.
+"""
+import sys as _sys
+if __name__ == "__main__" and "--i-know" not in _sys.argv:
+    raise SystemExit("legacy script disabled; see docs/AUDIT.md")
 """Train a compact CIFAR-10 CNN and write the detector baseline."""
 import sys
 from pathlib import Path

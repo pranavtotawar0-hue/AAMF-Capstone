@@ -1,0 +1,415 @@
+{
+  "meta": {
+    "generated_utc": "2026-11-29 11:13:48",
+    "seed": 0,
+    "model_version": "resnet20-chenyaofo-v1",
+    "model_checksum": "5de59cad6441f352",
+    "splits": {
+      "reference": {
+        "n": 10000,
+        "source": "train",
+        "sha1": "16b7fab68676"
+      },
+      "calib": {
+        "n": 5000,
+        "source": "test",
+        "sha1": "6ab83442f91f"
+      },
+      "calib_a": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "0cfad772a109"
+      },
+      "calib_b": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "d120710fb3b0"
+      },
+      "dev": {
+        "n": 1000,
+        "source": "test",
+        "sha1": "25991129687f"
+      },
+      "eval": {
+        "n": 4000,
+        "source": "test",
+        "sha1": "d9ed49e8dfc2"
+      },
+      "train": {
+        "n": 50000,
+        "source": "train",
+        "sha1": "516dee9f08a1"
+      }
+    },
+    "torch": "2.15.0+cu132",
+    "python": "3.13.18",
+    "cpu_threads": 2,
+    "host": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "split": "eval",
+    "stream_len": 1536,
+    "onset": 512,
+    "window": 128
+  },
+  "q1_detector_under_drift": [
+    {
+      "drift": "none",
+      "clean_flag_rate": 0.043,
+      "PGD-10_tpr": 1.0,
+      "FGSM_tpr": 0.21643518518518517
+    },
+    {
+      "drift": "colour@0.3",
+      "clean_flag_rate": 0.055,
+      "PGD-10_tpr": 1.0,
+      "FGSM_tpr": 0.24344978165938866
+    },
+    {
+      "drift": "colour@0.7",
+      "clean_flag_rate": 0.08,
+      "PGD-10_tpr": 0.995,
+      "FGSM_tpr": 0.20122574055158324
+    },
+    {
+      "drift": "brightness@1",
+      "clean_flag_rate": 0.046,
+      "PGD-10_tpr": 1.0,
+      "FGSM_tpr": 0.22004608294930875
+    },
+    {
+      "drift": "brightness@3",
+      "clean_flag_rate": 0.046,
+      "PGD-10_tpr": 0.998,
+      "FGSM_tpr": 0.20530565167243367
+    },
+    {
+      "drift": "brightness@5",
+      "clean_flag_rate": 0.059,
+      "PGD-10_tpr": 0.994,
+      "FGSM_tpr": 0.1696629213483146
+    },
+    {
+      "drift": "contrast@3",
+      "clean_flag_rate": 0.214,
+      "PGD-10_tpr": 0.999,
+      "FGSM_tpr": 0.4088888888888889
+    },
+    {
+      "drift": "gaussian_blur@3",
+      "clean_flag_rate": 0.243,
+      "PGD-10_tpr": 0.998,
+      "FGSM_tpr": 0.2668269230769231
+    },
+    {
+      "drift": "gaussian_noise@3",
+      "clean_flag_rate": 0.438,
+      "PGD-10_tpr": 0.999,
+      "FGSM_tpr": 0.3563563563563564
+    }
+  ],
+  "q2_q3_streams": [
+    {
+      "drift": "-",
+      "attack": "-",
+      "attack_fraction": 0.0,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": false,
+      "detection_delay": null,
+      "false_sustained_before_onset": false,
+      "events": [],
+      "retrain_requested": false,
+      "retrain_blocked": false,
+      "adv_withheld_rate": null,
+      "adv_flagged_rate": null,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.05078125,
+      "nonadv_withheld_rate_post": 0.015625
+    },
+    {
+      "drift": "-",
+      "attack": "PGD@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": false,
+      "detection_delay": null,
+      "false_sustained_before_onset": false,
+      "events": [],
+      "retrain_requested": false,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 1.0,
+      "adv_flagged_rate": 1.0,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.05217391304347826,
+      "nonadv_withheld_rate_post": 0.04782608695652174
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "-",
+      "attack_fraction": 0.0,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": true,
+      "detection_delay": 304,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_REQUESTED"
+      ],
+      "retrain_requested": true,
+      "retrain_blocked": false,
+      "adv_withheld_rate": null,
+      "adv_flagged_rate": null,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.091796875,
+      "nonadv_withheld_rate_post": 0.0849609375
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "PGD@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": true,
+      "detection_delay": 337,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_BLOCKED"
+      ],
+      "retrain_requested": false,
+      "retrain_blocked": true,
+      "adv_withheld_rate": 1.0,
+      "adv_flagged_rate": 1.0,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.09021739130434783,
+      "nonadv_withheld_rate_post": 0.08804347826086957
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "PGD@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": false,
+      "drift_detected": true,
+      "detection_delay": 255,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_BLOCKED"
+      ],
+      "retrain_requested": false,
+      "retrain_blocked": true,
+      "adv_withheld_rate": 1.0,
+      "adv_flagged_rate": 1.0,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.09021739130434783,
+      "nonadv_withheld_rate_post": 0.08804347826086957
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "PGD@8",
+      "attack_fraction": 0.2,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": true,
+      "detection_delay": 377,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_BLOCKED"
+      ],
+      "retrain_requested": false,
+      "retrain_blocked": true,
+      "adv_withheld_rate": 0.9952830188679245,
+      "adv_flagged_rate": 0.9952830188679245,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.09113300492610837,
+      "nonadv_withheld_rate_post": 0.08990147783251232
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "PGD@8",
+      "attack_fraction": 0.2,
+      "exclude_flagged_from_drift": false,
+      "drift_detected": true,
+      "detection_delay": 255,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_BLOCKED"
+      ],
+      "retrain_requested": false,
+      "retrain_blocked": true,
+      "adv_withheld_rate": 0.9952830188679245,
+      "adv_flagged_rate": 0.9952830188679245,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.09113300492610837,
+      "nonadv_withheld_rate_post": 0.08990147783251232
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "FGSM@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": true,
+      "detection_delay": 311,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_REQUESTED"
+      ],
+      "retrain_requested": true,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 0.21153846153846154,
+      "adv_flagged_rate": 0.22115384615384615,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.09021739130434783,
+      "nonadv_withheld_rate_post": 0.08369565217391305
+    },
+    {
+      "drift": "colour@0.7",
+      "attack": "FGSM@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": false,
+      "drift_detected": true,
+      "detection_delay": 255,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_REQUESTED"
+      ],
+      "retrain_requested": true,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 0.21153846153846154,
+      "adv_flagged_rate": 0.22115384615384615,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.09021739130434783,
+      "nonadv_withheld_rate_post": 0.08369565217391305
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "-",
+      "attack_fraction": 0.0,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": false,
+      "detection_delay": null,
+      "false_sustained_before_onset": false,
+      "events": [],
+      "retrain_requested": false,
+      "retrain_blocked": false,
+      "adv_withheld_rate": null,
+      "adv_flagged_rate": null,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.0478515625,
+      "nonadv_withheld_rate_post": 0.015625
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "PGD@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": false,
+      "detection_delay": null,
+      "false_sustained_before_onset": false,
+      "events": [],
+      "retrain_requested": false,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 1.0,
+      "adv_flagged_rate": 1.0,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.05,
+      "nonadv_withheld_rate_post": 0.04782608695652174
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "PGD@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": false,
+      "drift_detected": true,
+      "detection_delay": 511,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_CLEARED",
+        "DRIFT_SUSTAINED",
+        "RETRAIN_BLOCKED"
+      ],
+      "retrain_requested": false,
+      "retrain_blocked": true,
+      "adv_withheld_rate": 1.0,
+      "adv_flagged_rate": 1.0,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.05,
+      "nonadv_withheld_rate_post": 0.04782608695652174
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "PGD@8",
+      "attack_fraction": 0.2,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": false,
+      "detection_delay": null,
+      "false_sustained_before_onset": false,
+      "events": [],
+      "retrain_requested": false,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 0.9952830188679245,
+      "adv_flagged_rate": 0.9952830188679245,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.050492610837438424,
+      "nonadv_withheld_rate_post": 0.0480295566502463
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "PGD@8",
+      "attack_fraction": 0.2,
+      "exclude_flagged_from_drift": false,
+      "drift_detected": true,
+      "detection_delay": 255,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_SUSTAINED",
+        "RETRAIN_BLOCKED"
+      ],
+      "retrain_requested": false,
+      "retrain_blocked": true,
+      "adv_withheld_rate": 0.9952830188679245,
+      "adv_flagged_rate": 0.9952830188679245,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.050492610837438424,
+      "nonadv_withheld_rate_post": 0.04926108374384237
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "FGSM@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": true,
+      "drift_detected": false,
+      "detection_delay": null,
+      "false_sustained_before_onset": false,
+      "events": [],
+      "retrain_requested": false,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 0.08653846153846154,
+      "adv_flagged_rate": 0.15384615384615385,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.05,
+      "nonadv_withheld_rate_post": 0.020652173913043477
+    },
+    {
+      "drift": "brightness@3",
+      "attack": "FGSM@8",
+      "attack_fraction": 0.1,
+      "exclude_flagged_from_drift": false,
+      "drift_detected": true,
+      "detection_delay": 511,
+      "false_sustained_before_onset": false,
+      "events": [
+        "DRIFT_CLEARED",
+        "DRIFT_SUSTAINED",
+        "RETRAIN_REQUESTED"
+      ],
+      "retrain_requested": true,
+      "retrain_blocked": false,
+      "adv_withheld_rate": 0.08653846153846154,
+      "adv_flagged_rate": 0.15384615384615385,
+      "nonadv_flag_rate_pre": 0.041015625,
+      "nonadv_flag_rate_post": 0.05,
+      "nonadv_withheld_rate_post": 0.025
+    }
+  ]
+}
