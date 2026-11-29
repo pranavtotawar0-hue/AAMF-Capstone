@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AAMF poster (A3 landscape)</title>
+<style>
+@page { size: 420mm 297mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 420mm; height: 297mm; font-family: "DejaVu Sans", Calibri, Arial, sans-serif; font-size: 18pt; line-height: 1.22; color: #1B2631; background: #fff; }
+.banner { height: 1.85in; background: #0E3B47; color: #fff; display: flex; align-items: center; padding: 0 0.4in; gap: 0.3in; }
+.banner img { height: 1.15in; background: #fff; border-radius: 0.12in; padding: 0.06in; }
+.banner .t { flex: 1; text-align: center; }
+.banner h1 { font-family: "DejaVu Serif", Cambria, serif; font-size: 30pt; line-height: 1.08; }
+.banner .names { font-size: 18pt; margin-top: 0.05in; }
+.banner .dept { font-size: 18pt; color: #BFD7DD; margin-top: 0.03in; }
+.banner .code { width: 1.37in; text-align: right; font-size: 18pt; color: #BFD7DD; }
+.cols { display: flex; gap: 0.25in; padding: 0.16in 0.4in 0 0.4in; }
+.col { display: flex; flex-direction: column; gap: 0.2in; }
+.c1, .c3 { width: 4.22in; } .c2 { width: 6.8in; }
+.panel { background: #EDF3F5; border-radius: 0.14in; padding: 0.14in 0.18in; }
+.panel h2 { font-family: "DejaVu Serif", Cambria, serif; font-size: 24pt; color: #0E3B47; display: flex; align-items: center; gap: 0.12in; margin-bottom: 0.07in; }
+.num { display: inline-flex; width: 0.42in; height: 0.42in; border-radius: 50%; background: #0F7C8C; color: #fff; font-size: 20pt; align-items: center; justify-content: center; font-family: "DejaVu Sans", sans-serif; flex: none; }
+.num.warn { background: #D9532B; }
+ul { padding-left: 0.28in; } li { margin-bottom: 0.03in; }
+.big { font-family: "DejaVu Serif", serif; font-size: 34pt; font-weight: bold; color: #D9532B; line-height: 1; }
+.cap { font-size: 18pt; color: #4a5660; margin-top: 0.03in; }
+.flow { display: flex; flex-direction: column; gap: 0.05in; }
+.box { background: #fff; border: 2px solid #0F7C8C; border-radius: 0.1in; padding: 0.04in 0.1in; }
+.box b { color: #0E3B47; }
+.arrow { text-align: center; color: #0F7C8C; font-size: 18pt; line-height: 0.8; }
+.row { display: flex; gap: 0; align-items: flex-end; }
+img.chart { display: block; }
+.refs { font-size: 18pt; line-height: 1.15; }
+</style></head>
+<body>
+<div class="banner">
+  <img src="../../report/tiet_logo.png" alt="TIET logo">
+  <div class="t">
+    <h1>Adversarial-Aware Monitoring Framework<br>for Robust Machine Learning Systems</h1>
+    <div class="names">Aditya Singh · Pranav Totawar · Bairy Shreyas · Dhruv Kumar · Pinninti Sriram</div>
+    <div class="dept">Mentors: Dr. Ashish Bajaj, Dr. Jayendra Barua · Dept. of CSE, TIET, Patiala</div>
+  </div>
+  <div class="code">CPG 340<br>Capstone 2026</div>
+</div>
+
+<div class="cols">
+ <div class="col c1">
+  <div class="panel"><h2><span class="num">1</span>The problem</h2>
+   <ul><li><b>Drift</b>: a whole stream changes; accuracy erodes.</li>
+   <li><b>Attacks</b>: one invisible perturbation flips a prediction.</li>
+   <li>No tool separates the two.</li></ul>
+   <div style="display:flex;gap:0.15in;align-items:center;margin-top:0.08in"><div class="big">0.035</div><div class="cap">AUROC of model confidence under PGD: it is <b>inverted</b></div></div>
+  </div>
+  <div class="panel"><h2><span class="num">2</span>Our approach</h2>
+   <div class="flow">
+    <div class="box"><b>Model</b>: fixed ResNet-20, one pass</div><div class="arrow">▼</div>
+    <div class="box"><b>Per input</b>: 2 indicators [1, 2], fused; thresholds from clean data only</div><div class="arrow">▼</div>
+    <div class="box"><b>Per window</b>: KS + BH, χ², PSI</div><div class="arrow">▼</div>
+    <div class="box"><b>Act by cause</b>: fallback · alert · retrain or block</div>
+   </div>
+  </div>
+ </div>
+
+ <div class="col c2">
+  <div class="panel"><h2><span class="num">3</span>Results on 4,000 held-out images</h2>
+   <img class="chart" src="chart_detection.png" style="width:6.415in" alt="Detection rate versus attack budget">
+   <div class="cap">Fig. 1. Iterative attacks (PGD) are caught almost completely; single-step FGSM is not. Clean FPR: 5.08%.</div>
+   <div class="row" style="margin-top:0.08in">
+    <img class="chart" src="chart_served.png" style="width:3.4in" alt="Served accuracy under PGD 8/255">
+    <img class="chart" src="chart_drift.png" style="width:3.25in" alt="False alarms on clean 16-sample windows">
+   </div>
+   <div class="cap">Fig. 2. Served accuracy under PGD 8/255; false drift alarms (16-sample windows).</div>
+  </div>
+ </div>
+
+ <div class="col c3">
+  <div class="panel"><h2><span class="num warn">4</span>Limits we measured</h2>
+   <img class="chart" src="chart_adaptive.png" style="width:3.86in" alt="Evasion rate of standard and detector-aware attacks">
+   <div class="cap">Fig. 3. A detector-aware attacker evades [3].</div>
+   <ul style="margin-top:0.05in"><li>FGSM 23–42%, DeepFool 11.5% detected</li><li>Contrast drift: 21% clean flags; Docker untested</li></ul>
+  </div>
+  <div class="panel"><h2><span class="num">5</span>Outcome</h2>
+   <ul><li>Live demo: <b>aamf-cpg340.streamlit.app</b></li><li>51 tests; full UI walkthrough</li></ul>
+  </div>
+  <div class="refs">[1] Xu et al., NDSS 2018. [2] Lee et al., NeurIPS 2018. [3] Carlini &amp; Wagner, AISec 2017.</div>
+ </div>
+</div>
+</body></html>
