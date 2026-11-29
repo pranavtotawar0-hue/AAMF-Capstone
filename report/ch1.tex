@@ -101,7 +101,7 @@ C3 & Drift is simulated, not observed in the field, which limits external validi
 \section{Standards}
 Table~\ref{tab:standards} lists the standards that constrain artefacts produced by this project.
 \begin{table}[H]\centering\caption{Standards applied in the project}\label{tab:standards}
-\begin{tabularx}{\textwidth}{@{}p{4.2cm}Y@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}Y@{}}\toprule
 Standard & Application in this project\\\midrule
 ISO/IEC/IEEE 12207:2017 \cite{iso12207} & Life-cycle vocabulary for the iterative process (Section~\ref{sec:method1}) and the WBS.\\
 IEEE Std 830-1998 \cite{ieee830} & Structure of the SRS (Section~\ref{sec:srs}).\\
@@ -149,7 +149,7 @@ D7 & Fallback classifier & Complete & SmallCNN, 84.3\% clean accuracy; served wh
 D8 & Operator dashboard and API & Complete & 7-page Streamlit console verified in a real browser; FastAPI service.\\
 D9 & Persistent event store & Complete & Predictions, alerts, drift windows, system events, retrain queue.\\
 D10 & Reproducible evaluation suite & Complete & \texttt{experiments/run\_all.py}; 51 automated tests.\\
-D11 & Hosted demonstration & \PH{status} & See Section~\ref{sec:deploy}.\\
+D11 & Hosted demonstration & Complete & Streamlit Community Cloud; verified through the UI (Section~\ref{sec:verify}).\\
 D12 & Report, presentation, poster, video script & Complete & This document and \texttt{deliverables/}.\\\bottomrule
 \end{tabularx}\end{table}
 

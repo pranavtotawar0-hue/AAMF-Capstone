@@ -16,7 +16,7 @@
 Table~\ref{tab:lit} synthesises the load-bearing literature, allocated across team members as at the mid-semester evaluation. The last column states how each work is used. The gaps derived from it are stated in Section 1.3: incompatible assumptions between drift and adversarial detection (Gap 1), no adversarial threat model in monitoring platforms (Gap 2), confidence used despite being unreliable under attack (Gap 3), offline metrics instead of operating points (Gap 4), monitoring that ends in visualisation (Gap 5), and the lack of unseen-attack evaluation (Gap 6).
 
 {\footnotesize
-\begin{longtable}{@{}p{0.4cm}p{1.6cm}p{2.3cm}p{2.6cm}p{3.1cm}p{3.1cm}@{}}
+\begin{longtable}{@{}P{0.4cm}P{1.5cm}P{2.2cm}P{2.4cm}P{2.8cm}P{2.8cm}@{}}
 \caption{Comparative analysis of surveyed literature}\label{tab:lit}\\\toprule
 No. & Member & Work & Method & Key finding / limitation & Use in AAMF\\\midrule\endfirsthead
 \toprule No. & Member & Work & Method & Key finding / limitation & Use in AAMF\\\midrule\endhead
@@ -48,7 +48,7 @@ Three analytical consequences shaped the design:
 \subsection{Survey of tools and technologies used}
 Table~\ref{tab:tools} records the technologies selected and the alternatives rejected. Selection was governed by three criteria: open source and free to use; runnable on a single CPU workstation; and inspectable, so that the detection logic can be audited.
 \begin{table}[H]\centering\caption{Tools and technologies selected}\label{tab:tools}
-\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{3.6cm}Y@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}P{2.4cm}P{3.6cm}Y@{}}\toprule
 Layer & Selected & Purpose; alternatives rejected\\\midrule
 Model & PyTorch \cite{paszke2019}, torchvision & Model, single-pass instrumentation, input gradients for attacks. TensorFlow is equivalent; PyTorch keeps the gradient path explicit.\\
 Statistics & SciPy \cite{virtanen2020}, NumPy & KS distribution, $\chi^2$; vectorised two-sample KS (checked against SciPy by a test).\\
@@ -84,7 +84,7 @@ AAMF wraps an existing model rather than replacing any component of it. Its only
 \subsubsection{Product features}
 Table~\ref{tab:fr} lists the functional requirements, traced to objectives, with their verified status.
 \begin{table}[H]\centering\caption{Functional requirements}\label{tab:fr}
-\begin{tabularx}{\textwidth}{@{}lYlp{3.2cm}@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}lYlP{3.2cm}@{}}\toprule
 ID & Requirement & Obj. & Status / evidence\\\midrule
 FR1 & Serve a prediction from one forward pass, capturing logits, embedding and latency. & O1 & Done; integrity test\\
 FR2 & Compute calibrated per-sample indicators and fuse them under a configurable rule. & O2 & Done; Table~\ref{tab:det}\\
@@ -115,7 +115,7 @@ No special hardware. All measurements were taken on a 2-core x86-64 CPU without 
 \subsection{Other Non-functional Requirements}
 \subsubsection{Performance requirements}
 \begin{table}[H]\centering\caption{Performance requirements and measured values}\label{tab:nfrp}
-\begin{tabularx}{\textwidth}{@{}lYp{5.2cm}@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}lYP{5.2cm}@{}}\toprule
 ID & Requirement & Measured (batch 1, 1 CPU thread)\\\midrule
 NFR-P1 & Monitoring overhead small relative to inference, excluding methods that need extra passes. & Bare 1.73\,ms; monitor without squeezing 2.26\,ms (1.31$\times$). Met.\\
 NFR-P2 & Extra-pass indicators clearly costed; selective execution available. & Deployed (squeezing) 6.32\,ms (3.66$\times$); selective (max rule) 2.57\,ms median. Reported.\\

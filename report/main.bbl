@@ -1,0 +1,294 @@
+\begin{thebibliography}{10}
+
+\bibitem{sculley2015}
+D.~Sculley, G.~Holt, D.~Golovin, E.~Davydov, T.~Phillips, D.~Ebner,
+  V.~Chaudhary, M.~Young, J.-F. Crespo, and D.~Dennison, ``Hidden technical
+  debt in machine learning systems,'' in {\em Proc. Advances in Neural
+  Information Processing Systems (NIPS)}, (Montreal, Canada), pp.~2503--2511,
+  2015.
+
+\bibitem{paleyes2022}
+A.~Paleyes, R.-G. Urma, and N.~D. Lawrence, ``Challenges in deploying machine
+  learning: A survey of case studies,'' {\em ACM Computing Surveys}, vol.~55,
+  no.~6, pp.~1--29, 2022.
+
+\bibitem{gama2014}
+J.~Gama, I.~Zliobaite, A.~Bifet, M.~Pechenizkiy, and A.~Bouchachia, ``A survey
+  on concept drift adaptation,'' {\em ACM Computing Surveys}, vol.~46, no.~4,
+  pp.~1--37, 2014.
+
+\bibitem{lu2019}
+J.~Lu, A.~Liu, F.~Dong, F.~Gu, J.~Gama, and G.~Zhang, ``Learning under concept
+  drift: A review,'' {\em IEEE Trans. Knowledge and Data Engineering}, vol.~31,
+  no.~12, pp.~2346--2363, 2019.
+
+\bibitem{szegedy2014}
+C.~Szegedy, W.~Zaremba, I.~Sutskever, J.~Bruna, D.~Erhan, I.~Goodfellow, and
+  R.~Fergus, ``Intriguing properties of neural networks,'' in {\em Proc. Int.
+  Conf. Learning Representations (ICLR)}, (Banff, Canada), 2014.
+
+\bibitem{goodfellow2015}
+I.~J. Goodfellow, J.~Shlens, and C.~Szegedy, ``Explaining and harnessing
+  adversarial examples,'' in {\em Proc. Int. Conf. Learning Representations
+  (ICLR)}, (San Diego, CA, USA), 2015.
+
+\bibitem{madry2018}
+A.~Madry, A.~Makelov, L.~Schmidt, D.~Tsipras, and A.~Vladu, ``Towards deep
+  learning models resistant to adversarial attacks,'' in {\em Proc. Int. Conf.
+  Learning Representations (ICLR)}, (Vancouver, Canada), 2018.
+
+\bibitem{carlini2017sp}
+N.~Carlini and D.~Wagner, ``Towards evaluating the robustness of neural
+  networks,'' in {\em Proc. IEEE Symp. Security and Privacy (SP)}, (San Jose,
+  CA, USA), pp.~39--57, 2017.
+
+\bibitem{moosavi2016}
+S.-M. Moosavi-Dezfooli, A.~Fawzi, and P.~Frossard, ``{DeepFool}: A simple and
+  accurate method to fool deep neural networks,'' in {\em Proc. IEEE Conf.
+  Computer Vision and Pattern Recognition (CVPR)}, (Las Vegas, NV, USA),
+  pp.~2574--2582, 2016.
+
+\bibitem{zaharia2018}
+M.~Zaharia, A.~Chen, A.~Davidson, A.~Ghodsi, S.~A. Hong, A.~Konwinski,
+  S.~Murching, T.~Nykodym, P.~Ogilvie, M.~Parkhe, F.~Xie, and C.~Zumar,
+  ``Accelerating the machine learning lifecycle with {MLflow},'' {\em IEEE Data
+  Engineering Bulletin}, vol.~41, no.~4, pp.~39--45, 2018.
+
+\bibitem{xu2018}
+W.~Xu, D.~Evans, and Y.~Qi, ``Feature squeezing: Detecting adversarial examples
+  in deep neural networks,'' in {\em Proc. Network and Distributed System
+  Security Symp. (NDSS)}, (San Diego, CA, USA), 2018.
+
+\bibitem{metzen2017}
+J.~H. Metzen, T.~Genewein, V.~Fischer, and B.~Bischoff, ``On detecting
+  adversarial perturbations,'' in {\em Proc. Int. Conf. Learning
+  Representations (ICLR)}, (Toulon, France), 2017.
+
+\bibitem{feinman2017}
+R.~Feinman, R.~R. Curtin, S.~Shintre, and A.~B. Gardner, ``Detecting
+  adversarial samples from artifacts.'' arXiv:1703.00410, 2017.
+
+\bibitem{lee2018}
+K.~Lee, K.~Lee, H.~Lee, and J.~Shin, ``A simple unified framework for detecting
+  out-of-distribution samples and adversarial attacks,'' in {\em Proc. Advances
+  in Neural Information Processing Systems (NeurIPS)}, (Montreal, Canada),
+  pp.~7167--7177, 2018.
+
+\bibitem{krizhevsky2009}
+A.~Krizhevsky, ``Learning multiple layers of features from tiny images,'' tech.
+  rep., Dept. Computer Science, Univ. of Toronto, Toronto, Canada, 2009.
+
+\bibitem{carlini2017aisec}
+N.~Carlini and D.~Wagner, ``Adversarial examples are not easily detected:
+  Bypassing ten detection methods,'' in {\em Proc. ACM Workshop on Artificial
+  Intelligence and Security (AISec)}, (Dallas, TX, USA), pp.~3--14, 2017.
+
+\bibitem{athalye2018}
+A.~Athalye, N.~Carlini, and D.~Wagner, ``Obfuscated gradients give a false
+  sense of security: Circumventing defenses to adversarial examples,'' in {\em
+  Proc. Int. Conf. Machine Learning (ICML)}, (Stockholm, Sweden), pp.~274--283,
+  2018.
+
+\bibitem{tramer2020}
+F.~Tram{\`e}r, N.~Carlini, W.~Brendel, and A.~Madry, ``On adaptive attacks to
+  adversarial example defenses,'' in {\em Proc. Advances in Neural Information
+  Processing Systems (NeurIPS)}, 2020.
+
+\bibitem{fisher1925}
+R.~A. Fisher, {\em Statistical Methods for Research Workers}.
+\newblock Edinburgh: Oliver and Boyd, 1925.
+
+\bibitem{massey1951}
+F.~J. Massey, ``The {Kolmogorov-Smirnov} test for goodness of fit,'' {\em J.
+  American Statistical Association}, vol.~46, no.~253, pp.~68--78, 1951.
+
+\bibitem{siddiqi2006}
+N.~Siddiqi, {\em Credit Risk Scorecards: Developing and Implementing
+  Intelligent Credit Scoring}.
+\newblock Hoboken, NJ, USA: Wiley, 2006.
+
+\bibitem{he2016}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image
+  recognition,'' in {\em Proc. IEEE Conf. Computer Vision and Pattern
+  Recognition (CVPR)}, (Las Vegas, NV, USA), pp.~770--778, 2016.
+
+\bibitem{benjamini1995}
+Y.~Benjamini and Y.~Hochberg, ``Controlling the false discovery rate: A
+  practical and powerful approach to multiple testing,'' {\em J. Royal
+  Statistical Society: Series B}, vol.~57, no.~1, pp.~289--300, 1995.
+
+\bibitem{breck2017}
+E.~Breck, S.~Cai, E.~Nielsen, M.~Salib, and D.~Sculley, ``The {ML} test score:
+  A rubric for {ML} production readiness and technical debt reduction,'' in
+  {\em Proc. IEEE Int. Conf. Big Data}, (Boston, MA, USA), pp.~1123--1132,
+  2017.
+
+\bibitem{nist1002}
+{National Institute of Standards and Technology}, ``Adversarial machine
+  learning: A taxonomy and terminology of attacks and mitigations,'' Tech. Rep.
+  NIST AI 100-2 E2025, NIST, Gaithersburg, MD, USA, 2025.
+
+\bibitem{nist1001}
+{National Institute of Standards and Technology}, ``Artificial intelligence
+  risk management framework ({AI RMF} 1.0),'' Tech. Rep. NIST AI 100-1, NIST,
+  Gaithersburg, MD, USA, 2023.
+
+\bibitem{iso23894}
+``Information technology -- artificial intelligence -- guidance on risk
+  management.'' ISO/IEC 23894:2023, 2023.
+
+\bibitem{euaiact}
+{European Parliament and Council of the European Union}, ``Regulation ({EU})
+  2024/1689 laying down harmonised rules on artificial intelligence
+  ({Artificial Intelligence Act}).'' Official Journal of the European Union,
+  2024.
+
+\bibitem{gama2004}
+J.~Gama, P.~Medas, G.~Castillo, and P.~Rodrigues, ``Learning with drift
+  detection,'' in {\em Proc. Brazilian Symp. Artificial Intelligence (SBIA),
+  LNCS 3171}, pp.~286--295, 2004.
+
+\bibitem{bifet2007}
+A.~Bifet and R.~Gavald{\`a}, ``Learning from time-changing data with adaptive
+  windowing,'' in {\em Proc. SIAM Int. Conf. Data Mining (SDM)}, pp.~443--448,
+  2007.
+
+\bibitem{rabanser2019}
+S.~Rabanser, S.~G{\"u}nnemann, and Z.~C. Lipton, ``Failing loudly: An empirical
+  study of methods for detecting dataset shift,'' in {\em Proc. Advances in
+  Neural Information Processing Systems (NeurIPS)}, (Vancouver, Canada), 2019.
+
+\bibitem{klaise2020}
+J.~Klaise, A.~V. Looveren, C.~Cox, G.~Vacanti, and A.~Coca, ``Monitoring and
+  explainability of models in production.'' arXiv:2007.06299, 2020.
+
+\bibitem{hendrycks2017}
+D.~Hendrycks and K.~Gimpel, ``A baseline for detecting misclassified and
+  out-of-distribution examples in neural networks,'' in {\em Proc. Int. Conf.
+  Learning Representations (ICLR)}, (Toulon, France), 2017.
+
+\bibitem{guo2017}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern
+  neural networks,'' in {\em Proc. Int. Conf. Machine Learning (ICML)},
+  (Sydney, Australia), pp.~1321--1330, 2017.
+
+\bibitem{gal2016}
+Y.~Gal and Z.~Ghahramani, ``Dropout as a {B}ayesian approximation: Representing
+  model uncertainty in deep learning,'' in {\em Proc. Int. Conf. Machine
+  Learning (ICML)}, (New York, NY, USA), pp.~1050--1059, 2016.
+
+\bibitem{lakshminarayanan2017}
+B.~Lakshminarayanan, A.~Pritzel, and C.~Blundell, ``Simple and scalable
+  predictive uncertainty estimation using deep ensembles,'' in {\em Proc.
+  Advances in Neural Information Processing Systems (NIPS)}, (Long Beach, CA,
+  USA), 2017.
+
+\bibitem{croce2020}
+F.~Croce and M.~Hein, ``Reliable evaluation of adversarial robustness with an
+  ensemble of diverse parameter-free attacks,'' in {\em Proc. Int. Conf.
+  Machine Learning (ICML)}, 2020.
+
+\bibitem{hendrycks2019}
+D.~Hendrycks and T.~Dietterich, ``Benchmarking neural network robustness to
+  common corruptions and perturbations,'' in {\em Proc. Int. Conf. Learning
+  Representations (ICLR)}, (New Orleans, LA, USA), 2019.
+
+\bibitem{iso12207}
+``Systems and software engineering -- software life cycle processes.''
+  ISO/IEC/IEEE 12207:2017, 2017.
+
+\bibitem{ieee830}
+``{IEEE} recommended practice for software requirements specifications.'' IEEE
+  Std 830-1998, 1998.
+
+\bibitem{iso25010}
+``Systems and software engineering -- systems and software quality requirements
+  and evaluation ({SQuaRE}) -- product quality model.'' ISO/IEC 25010:2023,
+  2023.
+
+\bibitem{iso22989}
+``Information technology -- artificial intelligence -- artificial intelligence
+  concepts and terminology.'' ISO/IEC 22989:2022, 2022.
+
+\bibitem{uml}
+{Object Management Group}, ``{OMG} unified modeling language ({UML}), version
+  2.5.1.'' formal/17-12-05, 2017.
+
+\bibitem{pep8}
+G.~van Rossum, B.~Warsaw, and N.~Coghlan, ``{PEP} 8 -- style guide for {Python}
+  code.'' Python Enhancement Proposal, 2001.
+
+\bibitem{iso27001}
+``Information security, cybersecurity and privacy protection -- information
+  security management systems -- requirements.'' ISO/IEC 27001:2022, 2022.
+
+\bibitem{kurakin2017}
+A.~Kurakin, I.~Goodfellow, and S.~Bengio, ``Adversarial examples in the
+  physical world,'' in {\em Proc. Int. Conf. Learning Representations (ICLR)
+  Workshop}, (Toulon, France), 2017.
+
+\bibitem{nicolae2018}
+M.-I. Nicolae, M.~Sinn, M.~N. Tran, B.~Buesser, A.~Rawat, M.~Wistuba,
+  V.~Zantedeschi, N.~Baracaldo, B.~Chen, H.~Ludwig, I.~M. Molloy, and
+  B.~Edwards, ``Adversarial robustness toolbox v1.0.0.'' arXiv:1807.01069,
+  2018.
+
+\bibitem{papernot2018}
+N.~Papernot {\em et~al.}, ``Technical report on the {CleverHans} v2.1.0
+  adversarial examples library.'' arXiv:1610.00768, 2018.
+
+\bibitem{rauber2017}
+J.~Rauber, W.~Brendel, and M.~Bethge, ``Foolbox: A {Python} toolbox to
+  benchmark the robustness of machine learning models.'' arXiv:1707.04131,
+  2017.
+
+\bibitem{liu2020}
+W.~Liu, X.~Wang, J.~Owens, and Y.~Li, ``Energy-based out-of-distribution
+  detection,'' in {\em Proc. Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem{sun2022}
+Y.~Sun, Y.~Ming, X.~Zhu, and Y.~Li, ``Out-of-distribution detection with deep
+  nearest neighbors,'' in {\em Proc. Int. Conf. Machine Learning (ICML)},
+  (Baltimore, MD, USA), 2022.
+
+\bibitem{paszke2019}
+A.~Paszke {\em et~al.}, ``{PyTorch}: An imperative style, high-performance deep
+  learning library,'' in {\em Proc. Advances in Neural Information Processing
+  Systems (NeurIPS)}, (Vancouver, Canada), pp.~8024--8035, 2019.
+
+\bibitem{virtanen2020}
+P.~Virtanen {\em et~al.}, ``{SciPy} 1.0: Fundamental algorithms for scientific
+  computing in {Python},'' {\em Nature Methods}, vol.~17, pp.~261--272, 2020.
+
+\bibitem{pedregosa2011}
+F.~Pedregosa {\em et~al.}, ``Scikit-learn: Machine learning in {Python},'' {\em
+  J. Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{ledoit2004}
+O.~Ledoit and M.~Wolf, ``A well-conditioned estimator for large-dimensional
+  covariance matrices,'' {\em J. Multivariate Analysis}, vol.~88, no.~2,
+  pp.~365--411, 2004.
+
+\bibitem{fastapi}
+S.~Ram{\'i}rez, ``{FastAPI} documentation [online].'' Available:
+  https://fastapi.tiangolo.com.
+\newblock Accessed: Nov. 29, 2026.
+
+\bibitem{streamlit}
+{Snowflake Inc.}, ``Streamlit documentation [online].'' Available:
+  https://docs.streamlit.io.
+\newblock Accessed: Nov. 29, 2026.
+
+\bibitem{chenyaofo}
+{chenyaofo (GitHub user)}, ``pytorch-cifar-models: Pretrained models for
+  {CIFAR}-10/100 in {PyTorch} [online].'' Available:
+  https://github.com/chenyaofo/pytorch-cifar-models.
+\newblock Accessed: Nov. 29, 2026.
+
+\bibitem{cifarten}
+{quietlychris (GitHub user)}, ``cifar-ten: Parses the {CIFAR}-10 dataset binary
+  files [online].'' Available: https://github.com/quietlychris/cifar-ten.
+\newblock Accessed: Nov. 29, 2026.
+
+\end{thebibliography}

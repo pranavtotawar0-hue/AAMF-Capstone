@@ -1,0 +1,56 @@
+\chapter{Conclusions and Future Directions}
+
+\section{Conclusions}
+\textbf{On the problem.} Chapter 2 established that adversarial robustness, drift detection and production monitoring developed as three fields with incompatible operating assumptions. The project's own measurements now support this on 4,000 held-out images rather than 20:
+\begin{itemize}
+\item confidence-type signals are inverted under PGD (AUROC $\le 0.035$);
+\item the per-sample detector decalibrates under drift (clean flag rate 21\% under contrast drift against a 5\% target);
+\item without an explicit exclusion rule, attacks on mildly shifted traffic masquerade as population drift.
+\end{itemize}
+
+\textbf{On the design.} A monitoring layer that reasons jointly about window-level and sample-level abnormality can be built around a fixed model with one instrumentation pass. It can be calibrated on clean data alone with an operating point that transfers (5.08\% realised against 5\% target), and it can respond by cause:
+\begin{itemize}
+\item withhold an attacked input and serve a fallback, raising served accuracy under PGD at 8/255 from 0\% to 77.8\%;
+\item request retraining for benign drift;
+\item refuse to retrain when drift and attack co-occur.
+\end{itemize}
+The running application was verified end to end through its real user interface.
+
+\textbf{On detection, and what the measurement changed.} The deployed detector (squeeze + class-conditional Mahalanobis, Fisher fusion) is strong against iterative attacks: 99.9\% of successful PGD-10 examples at 8/255, against 70.4\% for the mid-semester detector. It is weak against single-step FGSM (23--42\%) and against DeepFool (11.5\%), the unseen family. The ablation explains why: no single indicator covers every attack geometry, and a rule chosen on two families under-weights the third. Most importantly, a detector-aware attacker evades the monitor almost completely (99.8\% evasion at 8/255).
+
+\textbf{What is not concluded.} No claim is made about:
+\begin{itemize}
+\item robustness against adaptive adversaries;
+\item other architectures or datasets;
+\item production traffic volumes.
+\end{itemize}
+The Docker packaging was not tested.
+
+\section{Environmental, Economic and Societal Benefits}
+\textbf{Environmental.} The contribution is indirect and lies in avoided computation. Retraining is the most energy-intensive operation in a model's life cycle. A monitor that distinguishes sustained benign drift from attack bursts lets retraining be triggered when it is warranted and withheld when it is not, and the mixed-scenario experiment demonstrates both behaviours. The monitor's own cost is bounded and measured: $1.31\times$ inference without squeezing and $3.66\times$ with it. Selective uncertainty estimation was preferred to deep ensembles, which would multiply cost. It would overstate the case to call this an energy-efficiency contribution: FGSM inside drift still leads to a retraining request.
+
+\textbf{Economic.} The cost of an ML failure is paid for as long as it goes unnoticed. AAMF shortens that interval: a sustained-drift verdict arrives 256 samples after onset at $W=128$, and an attacked input is flagged in the same inference. It also identifies the cause, which saves diagnosis effort. The system is built entirely on open-source software and runs on a CPU and a free hosting tier, so teams without a budget for commercial monitoring platforms can reproduce it.
+
+\textbf{Societal.} ML systems increasingly mediate decisions that affect people, and the case for monitoring them is ultimately about accountability. A system that can say when its prediction should not be trusted can decline to act, and AAMF makes declining an explicit, audited outcome: every withheld prediction is stored with the scores and thresholds that produced it. This is a minimum precondition for contesting an automated decision, and it aligns with the post-market monitoring expectations of current regulation \cite{euaiact,nist1001}. The confidence result sharpens the point: a system that reported softmax confidence to its users would, under attack, report its least trustworthy predictions as its most certain. No claim is made about fairness or bias, which are separate problems.
+
+\textbf{Sustainable Development Goals.} The project relates to SDG 9 (Industry, Innovation and Infrastructure: reliable AI infrastructure), SDG 16 (Peace, Justice and Strong Institutions: accountable automated decisions) and SDG 4 (Quality Education: a small, fully inspectable teaching artefact for post-deployment ML reliability). \PH{Confirm SDG mapping required by the department format.}
+
+\section{Reflections}
+Four lessons stand out for the team.
+\begin{enumerate}
+\item \textbf{Measurement before claims.} The final semester began by finding that several mid-semester figures could not be traced to code. The most serious case was that the demonstration's adversarial detections were produced by comparing the attacked image's prediction with the clean image's: ground truth the monitor cannot have. Removing this and re-measuring everything was more valuable than any new feature.
+\item \textbf{Separate selection from evaluation.} Choosing the fusion rule on a development split with two attack families, and only then testing an unseen family, exposed a weakness (DeepFool) that evaluating on the same attacks would have hidden.
+\item \textbf{Statistics have sample-size assumptions.} The fixed PSI bands that looked like a standard turned out to be meaningless at 16-sample windows.
+\item \textbf{Test the running system, not just the code.} Unit tests passed while the dashboard still truncated KPI values; only the real-browser walkthrough found it.
+\end{enumerate}
+\PH{Add personal reflections from each member if required.}
+
+\section{Future Work}\label{sec:future}
+\begin{enumerate}
+\item \textbf{Validate the post-hoc configuration.} Validate \emph{squeeze + Mahalanobis + margin} (which detects DeepFool at 98\% in the ablation) on a further held-out family such as Carlini--Wagner $L_2$ \cite{carlini2017sp} or AutoAttack \cite{croce2020} before deploying it.
+\item \textbf{Adaptive robustness.} Use randomised or ensemble detectors whose parameters the attacker cannot predict, or train the detector against adaptive examples. Evaluate with expectation-over-transformation and BPDA-aware attacks \cite{athalye2018,tramer2020}.
+\item \textbf{Drift-aware recalibration.} During sustained benign drift, recalibrate per-sample thresholds on a small reviewed sample, to stop false positives from rising (21--44\% under strong corruptions).
+\item \textbf{Better FGSM sensitivity.} Explore input-space smoothness or second-layer feature statistics.
+\item \textbf{Generality.} Monitor a second architecture and dataset to test whether the indicator conclusions transfer.
+\item \textbf{Engineering.} Test the Docker images; add persistent hosted storage, authentication and retention for the dashboard; run squeezing asynchronously to reduce latency.
+\end{enumerate}

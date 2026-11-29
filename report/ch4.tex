@@ -52,7 +52,7 @@ The verdict is produced \emph{before} the response is served, which allows withh
 \subsection{Class and module design}
 Table~\ref{tab:modules} lists the Python modules with their responsibilities and principal interfaces. Every module that takes part in a decision (\texttt{detectors}, \texttt{drift}, \texttt{policy}, \texttt{pipeline} and \texttt{control}) is free of attack code.
 \begin{table}[H]\centering\caption{Modules of the \texttt{aamf} package and services}\label{tab:modules}
-\begin{tabularx}{\textwidth}{@{}p{2.6cm}Yp{4.4cm}@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}P{2.6cm}Y>{\raggedright\arraybackslash}P{4.4cm}@{}}\toprule
 Module & Responsibility & Principal interface\\\midrule
 \texttt{config} & Validated configuration, config hash & \texttt{MonitorConfig}, \texttt{load\_config}\\
 \texttt{data} & Lossless CIFAR-10 loader, seeded splits & \texttt{get\_split}, \texttt{split\_manifest}\\

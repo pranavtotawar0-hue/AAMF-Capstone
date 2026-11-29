@@ -136,7 +136,7 @@ The attacks are implemented directly in pixel space, with normalisation applied 
 \end{itemize}
 Both share \texttt{data/aamf.db}. Model weights (ResNet-20 1.1\,MB, fallback 1.0\,MB) and the clean-only calibration artefacts are committed to the repository, so the application runs without the dataset; the dataset is needed only for experiments and for the stream simulator. This setup was verified from a fresh clone and a fresh virtual environment (Section~\ref{sec:verify}).
 
-\textbf{Hosted deployment.} For panel access, the same dashboard runs on Streamlit Community Cloud from the entry point \texttt{deploy/streamlit\_app.py}. That entry point sets \texttt{AAMF\_API=inprocess}, so the dashboard calls the real FastAPI application through its in-process test client: the same routes, pipeline, ResNet-20, detectors, thresholds and fallback. On first start it fetches CIFAR-10 with the same checksum-verified script, and it falls back to the 20 bundled samples if the download fails. A CPU-only PyTorch build keeps the image within free-tier limits. No result is precomputed or hard-coded. \PH{Hosted URL and verification date are filled in after the live test: see Section~\ref{sec:verify}.}
+\textbf{Hosted deployment.} For panel access, the same dashboard runs on Streamlit Community Cloud from the entry point \texttt{deploy/streamlit\_app.py}. That entry point sets \texttt{AAMF\_API=inprocess}, so the dashboard calls the real FastAPI application through its in-process test client: the same routes, pipeline, ResNet-20, detectors, thresholds and fallback. On first start it fetches CIFAR-10 in a background thread with the same checksum-verified script (60\,s network timeout); until the download completes, or if it fails, the stream simulator uses the 20 bundled samples. A CPU-only PyTorch build keeps the image within free-tier limits. No result is precomputed or hard-coded. The hosted demonstration is at \url{https://aamf-cpg340.streamlit.app/} (see Section~\ref{sec:verify}). Free-tier apps sleep after inactivity, so the first visit may take about a minute to wake.
 
 The hosted mode has two limitations. The hosted SQLite file is ephemeral and is shared by all viewers. A Docker image and \texttt{docker-compose.yml} (API and dashboard as two services) are provided but were \emph{not} tested, because Docker was unavailable in the build environment.
 
@@ -197,7 +197,7 @@ The techniques are:
 \subsection{Test cases}
 Table~\ref{tab:tests} summarises the 51 automated test cases.
 \begin{table}[H]\centering\caption{Automated test cases (\texttt{tests/})}\label{tab:tests}
-\begin{tabularx}{\textwidth}{@{}p{3.1cm}cY@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}P{3.1cm}cY@{}}\toprule
 File & \# & Representative cases and expected result\\\midrule
 \texttt{test\_config} & 10 & defaults valid; 7 invalid settings rejected (incl.\ disabling retrain approval); unknown key rejected; config id changes\\
 \texttt{test\_detectors} & 5 & CDF monotone; realised FPR within 3--7\% for max/mean/Fisher on fresh data; max preserves a single strong signal while mean dilutes it; squeezers keep range; BH correct\\
@@ -223,7 +223,7 @@ File & \# & Representative cases and expected result\\\midrule
 \item the Overview KPIs equalled \texttt{/metrics/summary} exactly.
 \end{itemize}
 Two layout defects found during this test (truncated KPI tiles, alphabetical severity order) were fixed, and the test was re-run successfully.
-\item \textbf{Hosted application:} \PH{result of the live test of the hosted URL}.
+\item \textbf{Hosted application} (29 November 2026, through its real UI in a browser): the clean 256-sample stream flagged 15 non-adversarial inputs, with 92.2\% served accuracy and drift STABLE; the colour-drift 384-sample stream reached SUSTAINED and raised a retraining request; the mixed stream flagged 20 of 20 PGD inputs at MEDIUM/HIGH; the retraining request was approved and recorded as APPROVED\_RECORDED; and a PGD-attacked dog was classified \emph{deer} by the primary model, flagged HIGH and served as \emph{dog} by the fallback. These match the local walkthrough, which shows that the hosted instance runs the same pipeline on the real data. The hosted SQLite store is not persistent across restarts.
 \end{itemize}
 
 \section{Results and Discussions}
@@ -233,7 +233,7 @@ On the 4,000 clean evaluation images the primary model is 92.0\% accurate, which
 \subsection{Attack detection}
 Table~\ref{tab:det} and Figure~\ref{fig:det} give detection at the operating point on 1,000 evaluation images per condition.
 \begin{table}[H]\centering\caption{Detection at the clean-calibrated operating point (eval split; TPR over successful attacks)}\label{tab:det}
-\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
 Attack & $\epsilon$/255 & Prim.\ acc. & ASR & TPR@MED & TPR@HIGH & AUROC & Mid-sem TPR & Served acc.\\\midrule
 FGSM & 1 & 46.2\% & 49.9\% & 29.5\% & 10.0\% & 0.868 & 0.0\% & 49.7\%\\
 FGSM & 2 & 26.4\% & 71.4\% & 29.1\% & 10.5\% & 0.851 & 0.0\% & 32.2\%\\
@@ -354,8 +354,8 @@ The fallback is weaker on clean data (84.3\% against 92.0\%). On inputs attacked
 \subsection{Comparison with related work}
 Table~\ref{tab:compare} compares capabilities rather than accuracy figures: published detector results use other models, attacks and operating points, so a numeric comparison would be misleading.
 \begin{table}[H]\centering\caption{Capability comparison with related systems and methods}\label{tab:compare}
-\begin{tabularx}{\textwidth}{@{}Ycccccc@{}}\toprule
-System / work & Per-input adv.\ detection & Window drift & Clean-only operating point & Graded response & Unseen/adaptive evaluation & Live UI\\\midrule
+\begin{tabularx}{\textwidth}{@{}P{2.9cm}*{6}{>{\centering\arraybackslash}X}@{}}\toprule
+System / work & Per-input adv.\ detection & Window drift & Clean-only operating point & Graded response & Unseen/ adaptive eval. & Live UI\\\midrule
 MLflow \cite{zaharia2018} & -- & -- & -- & -- & -- & partial\\
 Alibi Detect \cite{klaise2020} & yes & yes & partial & -- & -- & --\\
 Feature squeezing \cite{xu2018} & yes & -- & yes & -- & partial & --\\
@@ -379,7 +379,7 @@ AAMF mid-semester & yes (1 ind.) & weak & -- & partial & -- & yes\\
 \section{Validation of Objectives}\label{sec:validation}
 Table~\ref{tab:validation} maps each approved objective to its measured evidence.
 \begin{table}[H]\centering\caption{Validation of the approved objectives}\label{tab:validation}
-\begin{tabularx}{\textwidth}{@{}lYp{2cm}@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}lYP{2cm}@{}}\toprule
 Objective & Evidence & Status\\\midrule
 O1 Real-time monitoring of performance and input characteristics & Single-pass instrumentation of every inference; 2.26--6.32\,ms per image on CPU; every inference persisted with indicators, thresholds and config hash; model checksum verified unchanged. & Met\\
 O2 Detect drift, adversarial inputs and degradation & 5.08\% FPR at a 5\% target; PGD 99.9\% at 8/255; drift detected at $W=128$ with no clean false alarms; FGSM, DeepFool and adaptive attacks are documented weaknesses. & Met with stated limits\\

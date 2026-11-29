@@ -17,15 +17,18 @@
 \usepackage{enumitem}\setlist{itemsep=1pt,topsep=3pt}
 \usepackage[font=footnotesize,labelfont=bf]{caption}   % 10pt captions (footnotesize at 12pt = 10pt)
 \usepackage{algorithm,algpseudocode}
+\usepackage{tikz}
 \usepackage{etoolbox}
 \usepackage{titlesec}
 \usepackage{tocloft}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{3em}\tolerance=2000\hbadness=10000
 
 % chapter names 16pt bold, section headings 14pt bold
-\titleformat{\chapter}[display]{\normalfont\fontsize{16}{20}\selectfont\bfseries\raggedleft}{CHAPTER \thechapter}{4pt}{\fontsize{16}{20}\selectfont\bfseries\MakeUppercase}[\vspace{2pt}\titlerule[2pt]]
+\titleformat{\chapter}[display]{\normalfont\fontsize{16}{20}\selectfont\bfseries\raggedleft}{CHAPTER \thechapter}{4pt}{\fontsize{16}{20}\selectfont\bfseries\MakeUppercase}[{\vspace{2pt}\titlerule[2pt]}]
 \titlespacing*{\chapter}{0pt}{0pt}{18pt}
 \titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.6em}{}

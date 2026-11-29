@@ -1,0 +1,109 @@
+\chapter{Project Metrics}
+
+\section{Challenges Faced}\label{sec:audit}
+\begin{enumerate}
+\item \textbf{Dataset access.} The official CIFAR-10 host and common mirrors were blocked in the build environment. The original binary batches were recovered from a public repository's history and verified by checksum and by reproducing the model's published 92.12\% accuracy.
+\item \textbf{Integrity of the inherited prototype.} The audit found a demonstration path that leaked ground truth into the detector, an attack mislabelled as FGSM, a drift statistic mislabelled as PSI, and report figures without result files. Each was corrected and is now guarded by a test (Table~\ref{tab:audit}).
+\item \textbf{Small-window statistics.} PSI and per-feature tests behave very differently at 16 and at 128 samples. Calibrating thresholds per window size and choosing the window from measured false-alarm rates resolved this.
+\item \textbf{Compute.} CPU-only execution limited each attack condition to 1,000 images and required a vectorised KS test (about 50 times faster) for the drift sweep.
+\item \textbf{Honest negative results.} Weak FGSM and DeepFool detection and complete adaptive evasion had to be reported, not engineered away. In particular, the configuration was not re-tuned after seeing DeepFool.
+\end{enumerate}
+
+\begin{table}[H]\centering\caption{Mid-semester audit findings and their resolution}\label{tab:audit}
+\begin{tabularx}{\textwidth}{@{}YY@{}}\toprule
+Finding in the mid-semester prototype & Resolution in the final system\\\midrule
+Attack demo forced the ADVERSARIAL label using the clean image's prediction (all 19 stored detections had score exactly 0.84) & Removed; every input goes through the real detector; integrity test\\
+``FGSM'' was a 7-step iterative attack & Real FGSM, PGD, DeepFool; single-step property tested\\
+``PSI'' was a rescaled mean-shift z-score; BH correction not implemented & Real PSI, KS + BH, $\chi^2$; thresholds calibrated per window size\\
+Fixed 0.80 threshold, editable by operators & Clean-quantile thresholds; not editable\\
+Global Gaussian on training embeddings; ``held-out'' FPR from training data & Class-conditional Mahalanobis; FPR measured on held-out test images\\
+Two forward passes; no fallback; no retraining queue; no tests & One pass; trained fallback; queue with approval; 51 tests\\
+Report figures without result files (e.g.\ 53-check audit, 540-input replay) & Every number regenerated from \texttt{results/final/}\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Relevant Subjects}
+\PH{Replace with the exact TIET course codes.}
+\begin{itemize}
+\item Machine Learning and Deep Learning: CNNs, ResNet, training, calibration.
+\item Probability and Statistics: hypothesis testing, KS, chi-square, multiple testing, empirical CDFs.
+\item Computer Vision and Image Processing: corruptions, filtering, feature squeezing.
+\item Software Engineering: SRS, UML, testing, configuration management.
+\item Database Management Systems: schema design, migration, queries.
+\item Computer Networks and Web Technologies: REST APIs, client--server dashboard.
+\item Information Security: threat models, adversarial attacks, audit logging.
+\item Optimisation: gradient-based attacks, projected gradient descent.
+\end{itemize}
+
+\section{Interdisciplinary Knowledge Sharing}
+The project combined:
+\begin{itemize}
+\item deep learning (model internals and gradients);
+\item statistics (two-sample testing under multiple comparisons, quantile calibration);
+\item security (threat modelling, adaptive attacks);
+\item software engineering (APIs, persistence, testing, deployment);
+\item human-computer interaction (an operator dashboard designed around actionable alerts).
+\end{itemize}
+Members shared knowledge across these boundaries through interface contracts fixed before implementation, code review, and the shared evaluation protocol. \PH{Add concrete examples from the team.}
+
+\section{Peer Assessment Matrix}
+Each member rates every other member's contribution from 1 (minimum) to 5 (maximum). The ratings must be filled in by the team; they are deliberately left blank.
+\begin{table}[H]\centering\caption{Peer assessment matrix (to be completed by the team)}\label{tab:peer}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Evaluation of $\downarrow$ / by $\rightarrow$ & A. Singh & P. Totawar & B. Shreyas & D. Kumar & P. Sriram\\\midrule
+Aditya Singh & -- & \PH{?} & \PH{?} & \PH{?} & \PH{?}\\
+Pranav Totawar & \PH{?} & -- & \PH{?} & \PH{?} & \PH{?}\\
+Bairy Shreyas & \PH{?} & \PH{?} & -- & \PH{?} & \PH{?}\\
+Dhruv Kumar & \PH{?} & \PH{?} & \PH{?} & -- & \PH{?}\\
+Pinninti Sriram & \PH{?} & \PH{?} & \PH{?} & \PH{?} & --\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Role Playing and Work Schedule}
+Table~\ref{tab:roles} lists the roles approved in the proposal, which are unchanged; final-semester activities are to be confirmed by the team. Figure~\ref{fig:gantt} gives the work schedule. The mid-semester milestones are taken from the mid-semester report; the final-semester bar dates must be confirmed.
+\begin{table}[H]\centering\caption{Roles of team members}\label{tab:roles}
+\begin{tabularx}{\textwidth}{@{}P{3.2cm}P{4.2cm}Y@{}}\toprule
+Member & Approved role & Final-semester work\\\midrule
+Pranav Totawar (102317274) & Model development and training & \PH{confirm}\\
+Bairy Shreyas (102317134) & Data preprocessing and drift detection & \PH{confirm}\\
+Pinninti Sriram (102317168) & Adversarial simulation and anomaly detection & \PH{confirm}\\
+Dhruv Kumar (102303376) & Dashboard and visualisation & \PH{confirm}\\
+Aditya Singh (102383007) & Integration, testing and documentation & \PH{confirm}\\\bottomrule
+\end{tabularx}\end{table}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.78cm,y=0.55cm,font=\footnotesize]
+\foreach \m/\l in {0/Jan,1/Feb,2/Mar,3/Apr,4/May,5/Jun,6/Jul,7/Aug,8/Sep,9/Oct,10/Nov,11/Dec}{\node at (\m+0.5,0.8){\l};\draw[gray!30](\m,0.4)--(\m,-9.6);}
+\foreach \y/\n/\s/\e/\c in {0/{WP1 Literature \& gaps}/0/2/gray,1/{WP2 Base model}/1/3/gray,2/{WP3 Monitoring core \& drift}/2/5/gray,3/{WP4 Attacks \& detection}/2/6/gray,4/{WP5--6 Dashboard \& response}/4/7/gray,5/{WP7 Mid-sem evaluation}/7/8/gray,6/{WP8 Audit \& data}/10.0/10.5/blue,7/{WP9 Critical-path rebuild}/10.3/11.0/blue,8/{WP10--12 Evaluation, UI, docs}/10.7/11.9/blue}{
+\node[anchor=east] at (-0.1,-\y){\n};\fill[\c!50](\s,-\y-0.35) rectangle (\e,-\y+0.35);}
+\end{tikzpicture}
+\caption{Work schedule (2026). Grey: mid-semester work packages; blue: final-semester work packages. \PH{Bar dates indicative; confirm with the team's actual plan.}}\label{fig:gantt}
+\end{figure}
+
+\section{Student Outcomes Description and Performance Indicators}
+Table~\ref{tab:so} maps the project to the student outcomes of UCS794 Capstone Project.
+{\footnotesize
+\begin{longtable}{@{}P{0.8cm}P{5.6cm}P{7.2cm}@{}}
+\caption{Student outcome (SO) mapping}\label{tab:so}\\\toprule
+SO & Description & Outcome in this project\\\midrule\endfirsthead
+\toprule SO & Description & Outcome\\\midrule\endhead
+1.1 & Identify and formulate problems in the computational domain & Formulated joint drift/adversarial monitoring with a cause-aware response (Section 1.4).\\
+1.2 & Apply engineering, science and mathematics to obtain analytical, numerical and statistical solutions & KS with BH correction, Fisher fusion, empirical quantile calibration, Mahalanobis with shrinkage covariance, gradient-based attacks.\\
+2.1 & Design computing systems and build prototypes meeting specifications & Five-layer architecture; working API and dashboard; hosted demonstration.\\
+2.2 & Analyse economic trade-offs in computing systems & Latency vs detection trade-off (squeezing $3.66\times$ vs $1.31\times$); CPU-only and free-tier operation.\\
+3.1 & Prepare documents to computing standards & IEEE 830 SRS, UML diagrams, IEEE-style references, this report.\\
+3.3 & Communicate effectively with peers & Interface contracts; shared evaluation protocol; reviews. \PH{confirm}\\
+4.1 & Ethical and professional responsibility & Removed a misleading demo path; reported negative results; human approval for retraining.\\
+4.3 & Evaluate solutions in environmental, societal and economic contexts & Section 6.2.\\
+5.1 & Participate in selecting ideas to meet objectives & Design selection on a development split. \PH{confirm}\\
+5.2 & Plan and execute tasks in a team & WBS and schedule (Table~\ref{tab:wbs}, Figure~\ref{fig:gantt}). \PH{confirm}\\
+6.1 & Perform experiments and analyse results & Nine experiments; every number generated from result files.\\
+6.2 & Analyse and interpret data and draw conclusions & Inferences (Section 5.6), including limits of the approach.\\
+7.1 & Explore resources for self-learning & Recovered the dataset; adopted adaptive-attack methodology from the literature.\\\bottomrule
+\end{longtable}}
+
+\section{Brief Analytical Assessment}
+The project met its four approved objectives with a working, tested and demonstrable system, and it measured the system honestly at a fixed clean false-positive rate on held-out data. Its strengths are the calibration discipline, the clear separation of selection from evaluation, cause-aware response, and complete reproducibility from one command. Its weaknesses are equally measured:
+\begin{itemize}
+\item poor FGSM and unseen-family (DeepFool) detection by the frozen configuration;
+\item detector decalibration under strong drift;
+\item no resistance to a detector-aware adversary.
+\end{itemize}
+The work therefore demonstrates that integrated, cause-aware monitoring is feasible and useful against non-adaptive threats and benign drift, and it identifies precisely where further research is needed before such a monitor could be trusted against an informed attacker.
