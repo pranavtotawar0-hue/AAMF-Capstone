@@ -70,6 +70,20 @@ def run_stream(dref, feats, preds, is_shift_after, w, ref_emb, onset):
     }
 
 
+def aggregate(df: pd.DataFrame) -> pd.DataFrame:
+    """Per (regime, shift, window): means over reps; delay averaged over reps that detected."""
+    agg = (df.groupby(["regime", "shift", "window"])
+             .agg(false_alarm_rate=("false_alarm_rate", "mean"), detection_rate=("detection_rate", "mean"),
+                  delay_mean=("delay", "mean"),              # pandas skips NaN (= not detected)
+                  detected_reps=("delay", lambda d: int(d.notna().sum())),
+                  reps=("delay", "size"),
+                  legacy_false_alarm_rate=("legacy_false_alarm_rate", "mean"),
+                  legacy_detection_rate=("legacy_detection_rate", "mean"))
+             .reset_index())
+    agg.to_csv(FINAL_RESULTS_DIR / "drift.csv", index=False)
+    return agg
+
+
 def main():
     seed_all()
     m = primary()
@@ -113,15 +127,7 @@ def main():
         print("rep", rep, "done", flush=True)
     df = pd.DataFrame(rows)
     df.to_csv(FINAL_RESULTS_DIR / "drift_raw.csv", index=False)
-    agg = (df.groupby(["regime", "shift", "window"])
-             .agg(false_alarm_rate=("false_alarm_rate", "mean"), detection_rate=("detection_rate", "mean"),
-                  delay_mean=("delay", lambda d: float(np.nanmean([x for x in d if x is not None]))
-                              if any(x is not None for x in d) else np.nan),
-                  detected_reps=("delay", lambda d: int(sum(x is not None for x in d))),
-                  legacy_false_alarm_rate=("legacy_false_alarm_rate", "mean"),
-                  legacy_detection_rate=("legacy_detection_rate", "mean"))
-             .reset_index())
-    agg.to_csv(FINAL_RESULTS_DIR / "drift.csv", index=False)
+    agg = aggregate(df)
     clean = agg[agg.regime == "none (clean)"]
     write_json("drift.json", {
         "meta": meta({"split": "eval", "n_pre": N_PRE, "n_post": N_POST, "ramp": RAMP, "consecutive": CONSEC,
@@ -135,4 +141,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--reaggregate" in sys.argv:  # rebuild drift.csv/json from drift_raw.csv without re-running
+        _df = pd.read_csv(FINAL_RESULTS_DIR / "drift_raw.csv")
+        _agg = aggregate(_df)
+        _c = _agg[_agg.regime == "none (clean)"]
+        write_json("drift.json", {"meta": meta({"split": "eval", "n_pre": N_PRE, "n_post": N_POST, "ramp": RAMP,
+                                                "consecutive": CONSEC, "alpha": ALPHA, "reps": REPS,
+                                                "reaggregated_from": "drift_raw.csv"}),
+                                  "clean_false_alarm_by_window": dict(zip(_c.window, _c.false_alarm_rate)),
+                                  "summary": _agg.to_dict(orient="records")})
+        print(_agg.to_string(max_rows=30))
+    else:
+        main()

@@ -1,0 +1,613 @@
+rep,regime,shift,window,false_alarm_rate,detection_rate,delay,false_sustained,legacy_false_alarm_rate,legacy_detection_rate
+0,none (clean),-,16,0.0078125,0.03125,112.0,False,0.2578125,0.328125
+0,sudden,colour@0.3,16,0.0078125,0.0625,,False,0.2578125,0.2734375
+0,gradual,colour@0.3,16,0.0078125,0.046875,112.0,False,0.2578125,0.28125
+0,sudden,colour@0.55,16,0.0078125,0.171875,112.0,False,0.2578125,0.234375
+0,gradual,colour@0.55,16,0.0078125,0.125,112.0,False,0.2578125,0.2578125
+0,sudden,colour@0.9,16,0.0078125,0.8671875,48.0,False,0.2578125,0.15625
+0,gradual,colour@0.9,16,0.0078125,0.578125,112.0,False,0.2578125,0.2109375
+0,sudden,brightness@1,16,0.0078125,0.03125,112.0,False,0.2578125,0.3125
+0,gradual,brightness@1,16,0.0078125,0.03125,112.0,False,0.2578125,0.3125
+0,sudden,brightness@3,16,0.0078125,0.03125,112.0,False,0.2578125,0.296875
+0,gradual,brightness@3,16,0.0078125,0.03125,112.0,False,0.2578125,0.296875
+0,sudden,brightness@5,16,0.0078125,0.0625,,False,0.2578125,0.2109375
+0,gradual,brightness@5,16,0.0078125,0.0390625,112.0,False,0.2578125,0.2109375
+0,sudden,contrast@1,16,0.0078125,0.0390625,,False,0.2578125,0.234375
+0,gradual,contrast@1,16,0.0078125,0.03125,112.0,False,0.2578125,0.2265625
+0,sudden,contrast@3,16,0.0078125,0.9765625,64.0,False,0.2578125,0.5234375
+0,gradual,contrast@3,16,0.0078125,0.6640625,656.0,False,0.2578125,0.40625
+0,sudden,contrast@5,16,0.0078125,1.0,32.0,False,0.2578125,1.0
+0,gradual,contrast@5,16,0.0078125,0.8203125,112.0,False,0.2578125,0.828125
+0,sudden,gaussian_blur@1,16,0.0078125,0.03125,112.0,False,0.2578125,0.3046875
+0,gradual,gaussian_blur@1,16,0.0078125,0.03125,112.0,False,0.2578125,0.3046875
+0,sudden,gaussian_blur@3,16,0.0078125,0.9765625,32.0,False,0.2578125,0.796875
+0,gradual,gaussian_blur@3,16,0.0078125,0.7109375,112.0,False,0.2578125,0.5703125
+0,sudden,gaussian_blur@5,16,0.0078125,1.0,32.0,False,0.2578125,1.0
+0,gradual,gaussian_blur@5,16,0.0078125,0.8046875,112.0,False,0.2578125,0.828125
+0,sudden,gaussian_noise@1,16,0.0078125,0.9453125,32.0,False,0.2578125,0.671875
+0,gradual,gaussian_noise@1,16,0.0078125,0.640625,288.0,False,0.2578125,0.5234375
+0,sudden,gaussian_noise@3,16,0.0078125,1.0,32.0,False,0.2578125,1.0
+0,gradual,gaussian_noise@3,16,0.0078125,0.765625,512.0,False,0.2578125,0.8046875
+0,sudden,gaussian_noise@5,16,0.0078125,1.0,32.0,False,0.2578125,1.0
+0,gradual,gaussian_noise@5,16,0.0078125,0.8125,368.0,False,0.2578125,0.859375
+0,class_prior,cat+dog 40%,16,0.0078125,0.21875,64.0,False,0.2578125,0.578125
+0,class_prior,cat+dog 60%,16,0.0078125,0.578125,48.0,False,0.2578125,0.9140625
+0,class_prior,cat+dog 80%,16,0.0078125,0.953125,32.0,False,0.2578125,1.0
+0,none (clean),-,32,0.0,0.015625,,False,0.03125,0.015625
+0,sudden,colour@0.3,32,0.0,0.03125,,False,0.03125,0.015625
+0,gradual,colour@0.3,32,0.0,0.015625,,False,0.03125,0.015625
+0,sudden,colour@0.55,32,0.0,0.453125,96.0,False,0.03125,0.015625
+0,gradual,colour@0.55,32,0.0,0.3125,928.0,False,0.03125,0.015625
+0,sudden,colour@0.9,32,0.0,1.0,64.0,False,0.03125,0.015625
+0,gradual,colour@0.9,32,0.0,0.65625,672.0,False,0.03125,0.015625
+0,sudden,brightness@1,32,0.0,0.0,,False,0.03125,0.015625
+0,gradual,brightness@1,32,0.0,0.0,,False,0.03125,0.015625
+0,sudden,brightness@3,32,0.0,0.0,,False,0.03125,0.015625
+0,gradual,brightness@3,32,0.0,0.0,,False,0.03125,0.015625
+0,sudden,brightness@5,32,0.0,0.09375,928.0,False,0.03125,0.015625
+0,gradual,brightness@5,32,0.0,0.078125,,False,0.03125,0.015625
+0,sudden,contrast@1,32,0.0,0.046875,,False,0.03125,0.015625
+0,gradual,contrast@1,32,0.0,0.046875,,False,0.03125,0.015625
+0,sudden,contrast@3,32,0.0,1.0,64.0,False,0.03125,0.375
+0,gradual,contrast@3,32,0.0,0.703125,576.0,False,0.03125,0.171875
+0,sudden,contrast@5,32,0.0,1.0,64.0,False,0.03125,1.0
+0,gradual,contrast@5,32,0.0,0.90625,288.0,False,0.03125,0.75
+0,sudden,gaussian_blur@1,32,0.0,0.015625,,False,0.03125,0.015625
+0,gradual,gaussian_blur@1,32,0.0,0.0,,False,0.03125,0.015625
+0,sudden,gaussian_blur@3,32,0.0,1.0,64.0,False,0.03125,0.78125
+0,gradual,gaussian_blur@3,32,0.0,0.734375,448.0,False,0.03125,0.4375
+0,sudden,gaussian_blur@5,32,0.0,1.0,64.0,False,0.03125,1.0
+0,gradual,gaussian_blur@5,32,0.0,0.875,288.0,False,0.03125,0.828125
+0,sudden,gaussian_noise@1,32,0.0,1.0,64.0,False,0.03125,0.4375
+0,gradual,gaussian_noise@1,32,0.0,0.75,576.0,False,0.03125,0.21875
+0,sudden,gaussian_noise@3,32,0.0,1.0,64.0,False,0.03125,1.0
+0,gradual,gaussian_noise@3,32,0.0,0.828125,416.0,False,0.03125,0.71875
+0,sudden,gaussian_noise@5,32,0.0,1.0,64.0,False,0.03125,1.0
+0,gradual,gaussian_noise@5,32,0.0,0.859375,416.0,False,0.03125,0.78125
+0,class_prior,cat+dog 40%,32,0.0,0.515625,288.0,False,0.03125,0.515625
+0,class_prior,cat+dog 60%,32,0.0,0.921875,64.0,False,0.03125,0.921875
+0,class_prior,cat+dog 80%,32,0.0,0.984375,64.0,False,0.03125,0.984375
+0,none (clean),-,64,0.0,0.0,,False,0.0,0.0
+0,sudden,colour@0.3,64,0.0,0.125,1024.0,False,0.0,0.0
+0,gradual,colour@0.3,64,0.0,0.09375,1024.0,False,0.0,0.0
+0,sudden,colour@0.55,64,0.0,0.9375,128.0,False,0.0,0.0
+0,gradual,colour@0.55,64,0.0,0.59375,960.0,False,0.0,0.0
+0,sudden,colour@0.9,64,0.0,1.0,128.0,False,0.0,0.0
+0,gradual,colour@0.9,64,0.0,0.84375,640.0,False,0.0,0.0
+0,sudden,brightness@1,64,0.0,0.0,,False,0.0,0.0
+0,gradual,brightness@1,64,0.0,0.0,,False,0.0,0.0
+0,sudden,brightness@3,64,0.0,0.03125,,False,0.0,0.0
+0,gradual,brightness@3,64,0.0,0.0,,False,0.0,0.0
+0,sudden,brightness@5,64,0.0,0.40625,384.0,False,0.0,0.0
+0,gradual,brightness@5,64,0.0,0.1875,1600.0,False,0.0,0.0
+0,sudden,contrast@1,64,0.0,0.125,,False,0.0,0.0
+0,gradual,contrast@1,64,0.0,0.09375,,False,0.0,0.0
+0,sudden,contrast@3,64,0.0,1.0,128.0,False,0.0,0.125
+0,gradual,contrast@3,64,0.0,0.8125,576.0,False,0.0,0.0
+0,sudden,contrast@5,64,0.0,1.0,128.0,False,0.0,1.0
+0,gradual,contrast@5,64,0.0,0.9375,256.0,False,0.0,0.78125
+0,sudden,gaussian_blur@1,64,0.0,0.0,,False,0.0,0.0
+0,gradual,gaussian_blur@1,64,0.0,0.0,,False,0.0,0.0
+0,sudden,gaussian_blur@3,64,0.0,1.0,128.0,False,0.0,0.71875
+0,gradual,gaussian_blur@3,64,0.0,0.78125,640.0,False,0.0,0.40625
+0,sudden,gaussian_blur@5,64,0.0,1.0,128.0,False,0.0,1.0
+0,gradual,gaussian_blur@5,64,0.0,0.9375,256.0,False,0.0,0.75
+0,sudden,gaussian_noise@1,64,0.0,1.0,128.0,False,0.0,0.1875
+0,gradual,gaussian_noise@1,64,0.0,0.84375,384.0,False,0.0,0.0625
+0,sudden,gaussian_noise@3,64,0.0,1.0,128.0,False,0.0,1.0
+0,gradual,gaussian_noise@3,64,0.0,0.90625,320.0,False,0.0,0.75
+0,sudden,gaussian_noise@5,64,0.0,1.0,128.0,False,0.0,1.0
+0,gradual,gaussian_noise@5,64,0.0,0.96875,192.0,False,0.0,0.75
+0,class_prior,cat+dog 40%,64,0.0,0.96875,128.0,False,0.0,0.34375
+0,class_prior,cat+dog 60%,64,0.0,1.0,128.0,False,0.0,0.90625
+0,class_prior,cat+dog 80%,64,0.0,1.0,128.0,False,0.0,1.0
+0,none (clean),-,128,0.0,0.1875,,False,0.0,0.0
+0,sudden,colour@0.3,128,0.0,0.5625,256.0,False,0.0,0.0
+0,gradual,colour@0.3,128,0.0,0.3125,1152.0,False,0.0,0.0
+0,sudden,colour@0.55,128,0.0,1.0,256.0,False,0.0,0.0
+0,gradual,colour@0.55,128,0.0,0.75,768.0,False,0.0,0.0
+0,sudden,colour@0.9,128,0.0,1.0,256.0,False,0.0,0.0
+0,gradual,colour@0.9,128,0.0,0.9375,384.0,False,0.0,0.0
+0,sudden,brightness@1,128,0.0,0.0625,,False,0.0,0.0
+0,gradual,brightness@1,128,0.0,0.0625,,False,0.0,0.0
+0,sudden,brightness@3,128,0.0,0.0625,,False,0.0,0.0
+0,gradual,brightness@3,128,0.0,0.0625,,False,0.0,0.0
+0,sudden,brightness@5,128,0.0,0.9375,256.0,False,0.0,0.0
+0,gradual,brightness@5,128,0.0,0.5625,1024.0,False,0.0,0.0
+0,sudden,contrast@1,128,0.0,0.375,384.0,False,0.0,0.0
+0,gradual,contrast@1,128,0.0,0.25,,False,0.0,0.0
+0,sudden,contrast@3,128,0.0,1.0,256.0,False,0.0,0.0
+0,gradual,contrast@3,128,0.0,0.9375,384.0,False,0.0,0.0
+0,sudden,contrast@5,128,0.0,1.0,256.0,False,0.0,1.0
+0,gradual,contrast@5,128,0.0,0.9375,384.0,False,0.0,0.75
+0,sudden,gaussian_blur@1,128,0.0,0.1875,,False,0.0,0.0
+0,gradual,gaussian_blur@1,128,0.0,0.125,,False,0.0,0.0
+0,sudden,gaussian_blur@3,128,0.0,1.0,256.0,False,0.0,0.875
+0,gradual,gaussian_blur@3,128,0.0,0.9375,384.0,False,0.0,0.5
+0,sudden,gaussian_blur@5,128,0.0,1.0,256.0,False,0.0,1.0
+0,gradual,gaussian_blur@5,128,0.0,0.9375,384.0,False,0.0,0.75
+0,sudden,gaussian_noise@1,128,0.0,1.0,256.0,False,0.0,0.125
+0,gradual,gaussian_noise@1,128,0.0,0.9375,384.0,False,0.0,0.0625
+0,sudden,gaussian_noise@3,128,0.0,1.0,256.0,False,0.0,1.0
+0,gradual,gaussian_noise@3,128,0.0,0.9375,384.0,False,0.0,0.6875
+0,sudden,gaussian_noise@5,128,0.0,1.0,256.0,False,0.0,1.0
+0,gradual,gaussian_noise@5,128,0.0,0.9375,384.0,False,0.0,0.6875
+0,class_prior,cat+dog 40%,128,0.0,1.0,256.0,False,0.0,0.0625
+0,class_prior,cat+dog 60%,128,0.0,1.0,256.0,False,0.0,1.0
+0,class_prior,cat+dog 80%,128,0.0,1.0,256.0,False,0.0,1.0
+0,none (clean),-,256,0.0,0.25,2048.0,False,0.0,0.0
+0,sudden,colour@0.3,256,0.0,0.75,512.0,False,0.0,0.0
+0,gradual,colour@0.3,256,0.0,0.375,1280.0,False,0.0,0.0
+0,sudden,colour@0.55,256,0.0,1.0,512.0,False,0.0,0.0
+0,gradual,colour@0.55,256,0.0,0.75,1024.0,False,0.0,0.0
+0,sudden,colour@0.9,256,0.0,1.0,512.0,False,0.0,0.0
+0,gradual,colour@0.9,256,0.0,0.875,768.0,False,0.0,0.0
+0,sudden,brightness@1,256,0.0,0.0,,False,0.0,0.0
+0,gradual,brightness@1,256,0.0,0.0,,False,0.0,0.0
+0,sudden,brightness@3,256,0.0,0.0,,False,0.0,0.0
+0,gradual,brightness@3,256,0.0,0.0,,False,0.0,0.0
+0,sudden,brightness@5,256,0.0,1.0,512.0,False,0.0,0.0
+0,gradual,brightness@5,256,0.0,0.75,1024.0,False,0.0,0.0
+0,sudden,contrast@1,256,0.0,0.875,512.0,False,0.0,0.0
+0,gradual,contrast@1,256,0.0,0.5,1280.0,False,0.0,0.0
+0,sudden,contrast@3,256,0.0,1.0,512.0,False,0.0,0.0
+0,gradual,contrast@3,256,0.0,1.0,512.0,False,0.0,0.0
+0,sudden,contrast@5,256,0.0,1.0,512.0,False,0.0,1.0
+0,gradual,contrast@5,256,0.0,1.0,512.0,False,0.0,0.75
+0,sudden,gaussian_blur@1,256,0.0,0.125,,False,0.0,0.0
+0,gradual,gaussian_blur@1,256,0.0,0.125,,False,0.0,0.0
+0,sudden,gaussian_blur@3,256,0.0,1.0,512.0,False,0.0,0.75
+0,gradual,gaussian_blur@3,256,0.0,1.0,512.0,False,0.0,0.375
+0,sudden,gaussian_blur@5,256,0.0,1.0,512.0,False,0.0,1.0
+0,gradual,gaussian_blur@5,256,0.0,1.0,512.0,False,0.0,0.75
+0,sudden,gaussian_noise@1,256,0.0,1.0,512.0,False,0.0,0.125
+0,gradual,gaussian_noise@1,256,0.0,0.875,768.0,False,0.0,0.125
+0,sudden,gaussian_noise@3,256,0.0,1.0,512.0,False,0.0,1.0
+0,gradual,gaussian_noise@3,256,0.0,1.0,512.0,False,0.0,0.625
+0,sudden,gaussian_noise@5,256,0.0,1.0,512.0,False,0.0,1.0
+0,gradual,gaussian_noise@5,256,0.0,1.0,512.0,False,0.0,0.75
+0,class_prior,cat+dog 40%,256,0.0,1.0,512.0,False,0.0,0.0
+0,class_prior,cat+dog 60%,256,0.0,1.0,512.0,False,0.0,1.0
+0,class_prior,cat+dog 80%,256,0.0,1.0,512.0,False,0.0,1.0
+0,none (clean),-,512,0.0,0.5,,False,0.0,0.0
+0,sudden,colour@0.3,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,colour@0.3,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,colour@0.55,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,colour@0.55,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,colour@0.9,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,colour@0.9,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,brightness@1,512,0.0,0.5,,False,0.0,0.0
+0,gradual,brightness@1,512,0.0,0.5,,False,0.0,0.0
+0,sudden,brightness@3,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,brightness@3,512,0.0,0.75,2048.0,False,0.0,0.0
+0,sudden,brightness@5,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,brightness@5,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,contrast@1,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,contrast@1,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,contrast@3,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,contrast@3,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,contrast@5,512,0.0,1.0,1024.0,False,0.0,1.0
+0,gradual,contrast@5,512,0.0,1.0,1024.0,False,0.0,0.75
+0,sudden,gaussian_blur@1,512,0.0,0.75,1024.0,False,0.0,0.0
+0,gradual,gaussian_blur@1,512,0.0,0.5,,False,0.0,0.0
+0,sudden,gaussian_blur@3,512,0.0,1.0,1024.0,False,0.0,1.0
+0,gradual,gaussian_blur@3,512,0.0,1.0,1024.0,False,0.0,0.5
+0,sudden,gaussian_blur@5,512,0.0,1.0,1024.0,False,0.0,1.0
+0,gradual,gaussian_blur@5,512,0.0,1.0,1024.0,False,0.0,0.75
+0,sudden,gaussian_noise@1,512,0.0,1.0,1024.0,False,0.0,0.0
+0,gradual,gaussian_noise@1,512,0.0,1.0,1024.0,False,0.0,0.0
+0,sudden,gaussian_noise@3,512,0.0,1.0,1024.0,False,0.0,1.0
+0,gradual,gaussian_noise@3,512,0.0,1.0,1024.0,False,0.0,0.75
+0,sudden,gaussian_noise@5,512,0.0,1.0,1024.0,False,0.0,1.0
+0,gradual,gaussian_noise@5,512,0.0,1.0,1024.0,False,0.0,0.75
+0,class_prior,cat+dog 40%,512,0.0,1.0,1024.0,False,0.0,0.0
+0,class_prior,cat+dog 60%,512,0.0,1.0,1024.0,False,0.0,1.0
+0,class_prior,cat+dog 80%,512,0.0,1.0,1024.0,False,0.0,1.0
+1,none (clean),-,16,0.0,0.015625,,False,0.25,0.25
+1,sudden,colour@0.3,16,0.0,0.0625,1648.0,False,0.25,0.1875
+1,gradual,colour@0.3,16,0.0,0.046875,1648.0,False,0.25,0.2109375
+1,sudden,colour@0.55,16,0.0,0.1953125,192.0,False,0.25,0.15625
+1,gradual,colour@0.55,16,0.0,0.1640625,1088.0,False,0.25,0.171875
+1,sudden,colour@0.9,16,0.0,0.78125,48.0,False,0.25,0.1171875
+1,gradual,colour@0.9,16,0.0,0.5625,608.0,False,0.25,0.1328125
+1,sudden,brightness@1,16,0.0,0.0078125,,False,0.25,0.25
+1,gradual,brightness@1,16,0.0,0.0078125,,False,0.25,0.25
+1,sudden,brightness@3,16,0.0,0.015625,,False,0.25,0.234375
+1,gradual,brightness@3,16,0.0,0.0234375,608.0,False,0.25,0.2265625
+1,sudden,brightness@5,16,0.0,0.0625,608.0,False,0.25,0.1796875
+1,gradual,brightness@5,16,0.0,0.046875,608.0,False,0.25,0.1796875
+1,sudden,contrast@1,16,0.0,0.03125,,False,0.25,0.2265625
+1,gradual,contrast@1,16,0.0,0.015625,,False,0.25,0.21875
+1,sudden,contrast@3,16,0.0,0.9375,32.0,False,0.25,0.5390625
+1,gradual,contrast@3,16,0.0,0.640625,592.0,False,0.25,0.375
+1,sudden,contrast@5,16,0.0,1.0,32.0,False,0.25,1.0
+1,gradual,contrast@5,16,0.0,0.828125,352.0,False,0.25,0.8203125
+1,sudden,gaussian_blur@1,16,0.0,0.0234375,608.0,False,0.25,0.2421875
+1,gradual,gaussian_blur@1,16,0.0,0.03125,608.0,False,0.25,0.2421875
+1,sudden,gaussian_blur@3,16,0.0,0.9765625,32.0,False,0.25,0.7890625
+1,gradual,gaussian_blur@3,16,0.0,0.6953125,576.0,False,0.25,0.5703125
+1,sudden,gaussian_blur@5,16,0.0,1.0,32.0,False,0.25,1.0
+1,gradual,gaussian_blur@5,16,0.0,0.8046875,352.0,False,0.25,0.8203125
+1,sudden,gaussian_noise@1,16,0.0,0.9296875,48.0,False,0.25,0.5703125
+1,gradual,gaussian_noise@1,16,0.0,0.625,624.0,False,0.25,0.40625
+1,sudden,gaussian_noise@3,16,0.0,1.0,32.0,False,0.25,1.0
+1,gradual,gaussian_noise@3,16,0.0,0.8046875,432.0,False,0.25,0.7890625
+1,sudden,gaussian_noise@5,16,0.0,1.0,32.0,False,0.25,1.0
+1,gradual,gaussian_noise@5,16,0.0,0.8203125,288.0,False,0.25,0.8359375
+1,class_prior,cat+dog 40%,16,0.0,0.171875,1008.0,False,0.25,0.578125
+1,class_prior,cat+dog 60%,16,0.0,0.5390625,96.0,False,0.25,0.90625
+1,class_prior,cat+dog 80%,16,0.0,0.9375,32.0,False,0.25,1.0
+1,none (clean),-,32,0.03125,0.015625,,False,0.046875,0.03125
+1,sudden,colour@0.3,32,0.03125,0.046875,,False,0.046875,0.0
+1,gradual,colour@0.3,32,0.03125,0.015625,,False,0.046875,0.015625
+1,sudden,colour@0.55,32,0.03125,0.5,96.0,False,0.046875,0.0
+1,gradual,colour@0.55,32,0.03125,0.3125,1024.0,False,0.046875,0.015625
+1,sudden,colour@0.9,32,0.03125,1.0,64.0,False,0.046875,0.0
+1,gradual,colour@0.9,32,0.03125,0.734375,640.0,False,0.046875,0.0
+1,sudden,brightness@1,32,0.03125,0.0,,False,0.046875,0.03125
+1,gradual,brightness@1,32,0.03125,0.0,,False,0.046875,0.03125
+1,sudden,brightness@3,32,0.03125,0.03125,,False,0.046875,0.015625
+1,gradual,brightness@3,32,0.03125,0.03125,,False,0.046875,0.03125
+1,sudden,brightness@5,32,0.03125,0.109375,384.0,False,0.046875,0.015625
+1,gradual,brightness@5,32,0.03125,0.03125,,False,0.046875,0.03125
+1,sudden,contrast@1,32,0.03125,0.03125,,False,0.046875,0.03125
+1,gradual,contrast@1,32,0.03125,0.015625,,False,0.046875,0.03125
+1,sudden,contrast@3,32,0.03125,1.0,64.0,False,0.046875,0.40625
+1,gradual,contrast@3,32,0.03125,0.765625,384.0,False,0.046875,0.234375
+1,sudden,contrast@5,32,0.03125,1.0,64.0,False,0.046875,1.0
+1,gradual,contrast@5,32,0.03125,0.90625,288.0,False,0.046875,0.78125
+1,sudden,gaussian_blur@1,32,0.03125,0.015625,,False,0.046875,0.03125
+1,gradual,gaussian_blur@1,32,0.03125,0.015625,,False,0.046875,0.03125
+1,sudden,gaussian_blur@3,32,0.03125,1.0,64.0,False,0.046875,0.765625
+1,gradual,gaussian_blur@3,32,0.03125,0.796875,384.0,False,0.046875,0.5
+1,sudden,gaussian_blur@5,32,0.03125,1.0,64.0,False,0.046875,1.0
+1,gradual,gaussian_blur@5,32,0.03125,0.859375,384.0,False,0.046875,0.8125
+1,sudden,gaussian_noise@1,32,0.03125,1.0,64.0,False,0.046875,0.34375
+1,gradual,gaussian_noise@1,32,0.03125,0.71875,608.0,False,0.046875,0.234375
+1,sudden,gaussian_noise@3,32,0.03125,1.0,64.0,False,0.046875,1.0
+1,gradual,gaussian_noise@3,32,0.03125,0.84375,384.0,False,0.046875,0.75
+1,sudden,gaussian_noise@5,32,0.03125,1.0,64.0,False,0.046875,1.0
+1,gradual,gaussian_noise@5,32,0.03125,0.859375,384.0,False,0.046875,0.8125
+1,class_prior,cat+dog 40%,32,0.03125,0.453125,96.0,False,0.046875,0.390625
+1,class_prior,cat+dog 60%,32,0.03125,0.875,64.0,False,0.046875,0.890625
+1,class_prior,cat+dog 80%,32,0.03125,1.0,64.0,False,0.046875,1.0
+1,none (clean),-,64,0.0,0.0,,False,0.0,0.0
+1,sudden,colour@0.3,64,0.0,0.21875,832.0,False,0.0,0.0
+1,gradual,colour@0.3,64,0.0,0.125,,False,0.0,0.0
+1,sudden,colour@0.55,64,0.0,0.96875,128.0,False,0.0,0.0
+1,gradual,colour@0.55,64,0.0,0.65625,832.0,False,0.0,0.0
+1,sudden,colour@0.9,64,0.0,1.0,128.0,False,0.0,0.0
+1,gradual,colour@0.9,64,0.0,0.84375,448.0,False,0.0,0.0
+1,sudden,brightness@1,64,0.0,0.0625,,False,0.0,0.0
+1,gradual,brightness@1,64,0.0,0.03125,,False,0.0,0.0
+1,sudden,brightness@3,64,0.0,0.0625,,False,0.0,0.0
+1,gradual,brightness@3,64,0.0,0.0625,,False,0.0,0.0
+1,sudden,brightness@5,64,0.0,0.4375,640.0,False,0.0,0.0
+1,gradual,brightness@5,64,0.0,0.3125,1728.0,False,0.0,0.0
+1,sudden,contrast@1,64,0.0,0.15625,,False,0.0,0.0
+1,gradual,contrast@1,64,0.0,0.09375,,False,0.0,0.0
+1,sudden,contrast@3,64,0.0,1.0,128.0,False,0.0,0.21875
+1,gradual,contrast@3,64,0.0,0.8125,576.0,False,0.0,0.09375
+1,sudden,contrast@5,64,0.0,1.0,128.0,False,0.0,1.0
+1,gradual,contrast@5,64,0.0,0.90625,320.0,False,0.0,0.78125
+1,sudden,gaussian_blur@1,64,0.0,0.03125,,False,0.0,0.0
+1,gradual,gaussian_blur@1,64,0.0,0.0,,False,0.0,0.0
+1,sudden,gaussian_blur@3,64,0.0,1.0,128.0,False,0.0,0.78125
+1,gradual,gaussian_blur@3,64,0.0,0.84375,576.0,False,0.0,0.40625
+1,sudden,gaussian_blur@5,64,0.0,1.0,128.0,False,0.0,1.0
+1,gradual,gaussian_blur@5,64,0.0,0.90625,320.0,False,0.0,0.71875
+1,sudden,gaussian_noise@1,64,0.0,1.0,128.0,False,0.0,0.125
+1,gradual,gaussian_noise@1,64,0.0,0.84375,448.0,False,0.0,0.0625
+1,sudden,gaussian_noise@3,64,0.0,1.0,128.0,False,0.0,1.0
+1,gradual,gaussian_noise@3,64,0.0,0.875,384.0,False,0.0,0.75
+1,sudden,gaussian_noise@5,64,0.0,1.0,128.0,False,0.0,1.0
+1,gradual,gaussian_noise@5,64,0.0,0.875,384.0,False,0.0,0.71875
+1,class_prior,cat+dog 40%,64,0.0,0.90625,128.0,False,0.0,0.28125
+1,class_prior,cat+dog 60%,64,0.0,1.0,128.0,False,0.0,0.96875
+1,class_prior,cat+dog 80%,64,0.0,1.0,128.0,False,0.0,1.0
+1,none (clean),-,128,0.0,0.0,,False,0.0,0.0
+1,sudden,colour@0.3,128,0.0,0.5625,256.0,False,0.0,0.0
+1,gradual,colour@0.3,128,0.0,0.3125,1280.0,False,0.0,0.0
+1,sudden,colour@0.55,128,0.0,1.0,256.0,False,0.0,0.0
+1,gradual,colour@0.55,128,0.0,0.8125,768.0,False,0.0,0.0
+1,sudden,colour@0.9,128,0.0,1.0,256.0,False,0.0,0.0
+1,gradual,colour@0.9,128,0.0,0.875,640.0,False,0.0,0.0
+1,sudden,brightness@1,128,0.0,0.0,,False,0.0,0.0
+1,gradual,brightness@1,128,0.0,0.0,,False,0.0,0.0
+1,sudden,brightness@3,128,0.0,0.125,,False,0.0,0.0
+1,gradual,brightness@3,128,0.0,0.125,,False,0.0,0.0
+1,sudden,brightness@5,128,0.0,0.875,256.0,False,0.0,0.0
+1,gradual,brightness@5,128,0.0,0.5625,1024.0,False,0.0,0.0
+1,sudden,contrast@1,128,0.0,0.5,640.0,False,0.0,0.0
+1,gradual,contrast@1,128,0.0,0.3125,1536.0,False,0.0,0.0
+1,sudden,contrast@3,128,0.0,1.0,256.0,False,0.0,0.0
+1,gradual,contrast@3,128,0.0,0.9375,384.0,False,0.0,0.0
+1,sudden,contrast@5,128,0.0,1.0,256.0,False,0.0,1.0
+1,gradual,contrast@5,128,0.0,0.9375,384.0,False,0.0,0.6875
+1,sudden,gaussian_blur@1,128,0.0,0.1875,,False,0.0,0.0
+1,gradual,gaussian_blur@1,128,0.0,0.0625,,False,0.0,0.0
+1,sudden,gaussian_blur@3,128,0.0,1.0,256.0,False,0.0,0.8125
+1,gradual,gaussian_blur@3,128,0.0,0.9375,384.0,False,0.0,0.375
+1,sudden,gaussian_blur@5,128,0.0,1.0,256.0,False,0.0,1.0
+1,gradual,gaussian_blur@5,128,0.0,0.9375,384.0,False,0.0,0.6875
+1,sudden,gaussian_noise@1,128,0.0,1.0,256.0,False,0.0,0.0
+1,gradual,gaussian_noise@1,128,0.0,0.9375,384.0,False,0.0,0.0
+1,sudden,gaussian_noise@3,128,0.0,1.0,256.0,False,0.0,1.0
+1,gradual,gaussian_noise@3,128,0.0,0.9375,384.0,False,0.0,0.6875
+1,sudden,gaussian_noise@5,128,0.0,1.0,256.0,False,0.0,1.0
+1,gradual,gaussian_noise@5,128,0.0,0.9375,384.0,False,0.0,0.8125
+1,class_prior,cat+dog 40%,128,0.0,1.0,256.0,False,0.0,0.0625
+1,class_prior,cat+dog 60%,128,0.0,1.0,256.0,False,0.0,1.0
+1,class_prior,cat+dog 80%,128,0.0,1.0,256.0,False,0.0,1.0
+1,none (clean),-,256,0.125,0.0,,False,0.0,0.0
+1,sudden,colour@0.3,256,0.125,0.75,1024.0,False,0.0,0.0
+1,gradual,colour@0.3,256,0.125,0.5,1280.0,False,0.0,0.0
+1,sudden,colour@0.55,256,0.125,1.0,512.0,False,0.0,0.0
+1,gradual,colour@0.55,256,0.125,0.75,1024.0,False,0.0,0.0
+1,sudden,colour@0.9,256,0.125,1.0,512.0,False,0.0,0.0
+1,gradual,colour@0.9,256,0.125,0.875,768.0,False,0.0,0.0
+1,sudden,brightness@1,256,0.125,0.0,,False,0.0,0.0
+1,gradual,brightness@1,256,0.125,0.0,,False,0.0,0.0
+1,sudden,brightness@3,256,0.125,0.125,,False,0.0,0.0
+1,gradual,brightness@3,256,0.125,0.125,,False,0.0,0.0
+1,sudden,brightness@5,256,0.125,1.0,512.0,False,0.0,0.0
+1,gradual,brightness@5,256,0.125,0.75,1024.0,False,0.0,0.0
+1,sudden,contrast@1,256,0.125,1.0,512.0,False,0.0,0.0
+1,gradual,contrast@1,256,0.125,0.75,1024.0,False,0.0,0.0
+1,sudden,contrast@3,256,0.125,1.0,512.0,False,0.0,0.0
+1,gradual,contrast@3,256,0.125,0.875,768.0,False,0.0,0.0
+1,sudden,contrast@5,256,0.125,1.0,512.0,False,0.0,1.0
+1,gradual,contrast@5,256,0.125,1.0,512.0,False,0.0,0.75
+1,sudden,gaussian_blur@1,256,0.125,0.125,,False,0.0,0.0
+1,gradual,gaussian_blur@1,256,0.125,0.0,,False,0.0,0.0
+1,sudden,gaussian_blur@3,256,0.125,1.0,512.0,False,0.0,0.75
+1,gradual,gaussian_blur@3,256,0.125,0.875,768.0,False,0.0,0.25
+1,sudden,gaussian_blur@5,256,0.125,1.0,512.0,False,0.0,1.0
+1,gradual,gaussian_blur@5,256,0.125,1.0,512.0,False,0.0,0.75
+1,sudden,gaussian_noise@1,256,0.125,1.0,512.0,False,0.0,0.0
+1,gradual,gaussian_noise@1,256,0.125,0.875,768.0,False,0.0,0.0
+1,sudden,gaussian_noise@3,256,0.125,1.0,512.0,False,0.0,1.0
+1,gradual,gaussian_noise@3,256,0.125,1.0,512.0,False,0.0,0.75
+1,sudden,gaussian_noise@5,256,0.125,1.0,512.0,False,0.0,1.0
+1,gradual,gaussian_noise@5,256,0.125,1.0,512.0,False,0.0,0.75
+1,class_prior,cat+dog 40%,256,0.125,1.0,512.0,False,0.0,0.0
+1,class_prior,cat+dog 60%,256,0.125,1.0,512.0,False,0.0,1.0
+1,class_prior,cat+dog 80%,256,0.125,1.0,512.0,False,0.0,1.0
+1,none (clean),-,512,0.0,0.25,,False,0.0,0.0
+1,sudden,colour@0.3,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,colour@0.3,512,0.0,0.75,1536.0,False,0.0,0.0
+1,sudden,colour@0.55,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,colour@0.55,512,0.0,1.0,1024.0,False,0.0,0.0
+1,sudden,colour@0.9,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,colour@0.9,512,0.0,1.0,1024.0,False,0.0,0.0
+1,sudden,brightness@1,512,0.0,0.25,,False,0.0,0.0
+1,gradual,brightness@1,512,0.0,0.25,,False,0.0,0.0
+1,sudden,brightness@3,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,brightness@3,512,0.0,0.75,1536.0,False,0.0,0.0
+1,sudden,brightness@5,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,brightness@5,512,0.0,0.75,1536.0,False,0.0,0.0
+1,sudden,contrast@1,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,contrast@1,512,0.0,0.75,1536.0,False,0.0,0.0
+1,sudden,contrast@3,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,contrast@3,512,0.0,1.0,1024.0,False,0.0,0.0
+1,sudden,contrast@5,512,0.0,1.0,1024.0,False,0.0,1.0
+1,gradual,contrast@5,512,0.0,1.0,1024.0,False,0.0,0.75
+1,sudden,gaussian_blur@1,512,0.0,0.75,1024.0,False,0.0,0.0
+1,gradual,gaussian_blur@1,512,0.0,0.5,1536.0,False,0.0,0.0
+1,sudden,gaussian_blur@3,512,0.0,1.0,1024.0,False,0.0,0.75
+1,gradual,gaussian_blur@3,512,0.0,1.0,1024.0,False,0.0,0.25
+1,sudden,gaussian_blur@5,512,0.0,1.0,1024.0,False,0.0,1.0
+1,gradual,gaussian_blur@5,512,0.0,1.0,1024.0,False,0.0,0.75
+1,sudden,gaussian_noise@1,512,0.0,1.0,1024.0,False,0.0,0.0
+1,gradual,gaussian_noise@1,512,0.0,1.0,1024.0,False,0.0,0.0
+1,sudden,gaussian_noise@3,512,0.0,1.0,1024.0,False,0.0,1.0
+1,gradual,gaussian_noise@3,512,0.0,1.0,1024.0,False,0.0,0.75
+1,sudden,gaussian_noise@5,512,0.0,1.0,1024.0,False,0.0,1.0
+1,gradual,gaussian_noise@5,512,0.0,1.0,1024.0,False,0.0,0.75
+1,class_prior,cat+dog 40%,512,0.0,1.0,1024.0,False,0.0,0.0
+1,class_prior,cat+dog 60%,512,0.0,1.0,1024.0,False,0.0,1.0
+1,class_prior,cat+dog 80%,512,0.0,1.0,1024.0,False,0.0,1.0
+2,none (clean),-,16,0.0078125,0.0234375,,False,0.265625,0.2421875
+2,sudden,colour@0.3,16,0.0078125,0.03125,,False,0.265625,0.234375
+2,gradual,colour@0.3,16,0.0078125,0.03125,,False,0.265625,0.265625
+2,sudden,colour@0.55,16,0.0078125,0.21875,112.0,False,0.265625,0.15625
+2,gradual,colour@0.55,16,0.0078125,0.140625,1072.0,False,0.265625,0.1796875
+2,sudden,colour@0.9,16,0.0078125,0.8671875,32.0,False,0.265625,0.1015625
+2,gradual,colour@0.9,16,0.0078125,0.5625,576.0,False,0.265625,0.1640625
+2,sudden,brightness@1,16,0.0078125,0.0234375,,False,0.265625,0.234375
+2,gradual,brightness@1,16,0.0078125,0.0234375,,False,0.265625,0.234375
+2,sudden,brightness@3,16,0.0078125,0.03125,,False,0.265625,0.1875
+2,gradual,brightness@3,16,0.0078125,0.03125,,False,0.265625,0.203125
+2,sudden,brightness@5,16,0.0078125,0.046875,,False,0.265625,0.1953125
+2,gradual,brightness@5,16,0.0078125,0.03125,,False,0.265625,0.1796875
+2,sudden,contrast@1,16,0.0078125,0.03125,,False,0.265625,0.2421875
+2,gradual,contrast@1,16,0.0078125,0.03125,,False,0.265625,0.265625
+2,sudden,contrast@3,16,0.0078125,0.9375,32.0,False,0.265625,0.6015625
+2,gradual,contrast@3,16,0.0078125,0.609375,704.0,False,0.265625,0.515625
+2,sudden,contrast@5,16,0.0078125,1.0,32.0,False,0.265625,1.0
+2,gradual,contrast@5,16,0.0078125,0.828125,368.0,False,0.265625,0.84375
+2,sudden,gaussian_blur@1,16,0.0078125,0.03125,,False,0.265625,0.25
+2,gradual,gaussian_blur@1,16,0.0078125,0.03125,,False,0.265625,0.25
+2,sudden,gaussian_blur@3,16,0.0078125,0.9921875,32.0,False,0.265625,0.8359375
+2,gradual,gaussian_blur@3,16,0.0078125,0.6640625,704.0,False,0.265625,0.6875
+2,sudden,gaussian_blur@5,16,0.0078125,1.0,32.0,False,0.265625,1.0
+2,gradual,gaussian_blur@5,16,0.0078125,0.8046875,352.0,False,0.265625,0.8515625
+2,sudden,gaussian_noise@1,16,0.0078125,0.9453125,32.0,False,0.265625,0.59375
+2,gradual,gaussian_noise@1,16,0.0078125,0.640625,576.0,False,0.265625,0.4296875
+2,sudden,gaussian_noise@3,16,0.0078125,1.0,32.0,False,0.265625,1.0
+2,gradual,gaussian_noise@3,16,0.0078125,0.78125,432.0,False,0.265625,0.828125
+2,sudden,gaussian_noise@5,16,0.0078125,1.0,32.0,False,0.265625,1.0
+2,gradual,gaussian_noise@5,16,0.0078125,0.8046875,288.0,False,0.265625,0.890625
+2,class_prior,cat+dog 40%,16,0.0078125,0.2109375,784.0,False,0.265625,0.6171875
+2,class_prior,cat+dog 60%,16,0.0078125,0.640625,144.0,False,0.265625,0.9609375
+2,class_prior,cat+dog 80%,16,0.0078125,0.921875,32.0,False,0.265625,0.9921875
+2,none (clean),-,32,0.015625,0.03125,,False,0.0,0.03125
+2,sudden,colour@0.3,32,0.015625,0.03125,,False,0.0,0.0
+2,gradual,colour@0.3,32,0.015625,0.015625,,False,0.0,0.015625
+2,sudden,colour@0.55,32,0.015625,0.515625,160.0,False,0.0,0.0
+2,gradual,colour@0.55,32,0.015625,0.34375,1184.0,False,0.0,0.0
+2,sudden,colour@0.9,32,0.015625,1.0,64.0,False,0.0,0.015625
+2,gradual,colour@0.9,32,0.015625,0.703125,800.0,False,0.0,0.015625
+2,sudden,brightness@1,32,0.015625,0.03125,,False,0.0,0.03125
+2,gradual,brightness@1,32,0.015625,0.03125,,False,0.0,0.03125
+2,sudden,brightness@3,32,0.015625,0.015625,,False,0.0,0.015625
+2,gradual,brightness@3,32,0.015625,0.03125,,False,0.0,0.03125
+2,sudden,brightness@5,32,0.015625,0.109375,,False,0.0,0.015625
+2,gradual,brightness@5,32,0.015625,0.0625,,False,0.0,0.015625
+2,sudden,contrast@1,32,0.015625,0.046875,,False,0.0,0.03125
+2,gradual,contrast@1,32,0.015625,0.046875,,False,0.0,0.015625
+2,sudden,contrast@3,32,0.015625,1.0,64.0,False,0.0,0.5
+2,gradual,contrast@3,32,0.015625,0.78125,384.0,False,0.0,0.25
+2,sudden,contrast@5,32,0.015625,1.0,64.0,False,0.0,1.0
+2,gradual,contrast@5,32,0.015625,0.90625,288.0,False,0.0,0.796875
+2,sudden,gaussian_blur@1,32,0.015625,0.03125,,False,0.0,0.046875
+2,gradual,gaussian_blur@1,32,0.015625,0.046875,,False,0.0,0.03125
+2,sudden,gaussian_blur@3,32,0.015625,1.0,64.0,False,0.0,0.8125
+2,gradual,gaussian_blur@3,32,0.015625,0.734375,512.0,False,0.0,0.546875
+2,sudden,gaussian_blur@5,32,0.015625,1.0,64.0,False,0.0,1.0
+2,gradual,gaussian_blur@5,32,0.015625,0.890625,288.0,False,0.0,0.828125
+2,sudden,gaussian_noise@1,32,0.015625,1.0,64.0,False,0.0,0.3125
+2,gradual,gaussian_noise@1,32,0.015625,0.734375,672.0,False,0.0,0.1875
+2,sudden,gaussian_noise@3,32,0.015625,1.0,64.0,False,0.0,1.0
+2,gradual,gaussian_noise@3,32,0.015625,0.8125,480.0,False,0.0,0.75
+2,sudden,gaussian_noise@5,32,0.015625,1.0,64.0,False,0.0,1.0
+2,gradual,gaussian_noise@5,32,0.015625,0.859375,384.0,False,0.0,0.78125
+2,class_prior,cat+dog 40%,32,0.015625,0.5,128.0,False,0.0,0.40625
+2,class_prior,cat+dog 60%,32,0.015625,0.953125,64.0,False,0.0,0.84375
+2,class_prior,cat+dog 80%,32,0.015625,1.0,64.0,False,0.0,1.0
+2,none (clean),-,64,0.0,0.09375,,False,0.0,0.0
+2,sudden,colour@0.3,64,0.0,0.15625,1280.0,False,0.0,0.0
+2,gradual,colour@0.3,64,0.0,0.09375,1280.0,False,0.0,0.0
+2,sudden,colour@0.55,64,0.0,0.9375,128.0,False,0.0,0.0
+2,gradual,colour@0.55,64,0.0,0.59375,576.0,False,0.0,0.0
+2,sudden,colour@0.9,64,0.0,1.0,128.0,False,0.0,0.0
+2,gradual,colour@0.9,64,0.0,0.8125,576.0,False,0.0,0.0
+2,sudden,brightness@1,64,0.0,0.0,,False,0.0,0.0
+2,gradual,brightness@1,64,0.0,0.0,,False,0.0,0.0
+2,sudden,brightness@3,64,0.0,0.0625,,False,0.0,0.0
+2,gradual,brightness@3,64,0.0,0.09375,,False,0.0,0.0
+2,sudden,brightness@5,64,0.0,0.40625,128.0,False,0.0,0.0
+2,gradual,brightness@5,64,0.0,0.3125,1152.0,False,0.0,0.0
+2,sudden,contrast@1,64,0.0,0.1875,,False,0.0,0.0
+2,gradual,contrast@1,64,0.0,0.09375,,False,0.0,0.0
+2,sudden,contrast@3,64,0.0,1.0,128.0,False,0.0,0.375
+2,gradual,contrast@3,64,0.0,0.8125,576.0,False,0.0,0.1875
+2,sudden,contrast@5,64,0.0,1.0,128.0,False,0.0,1.0
+2,gradual,contrast@5,64,0.0,0.9375,256.0,False,0.0,0.78125
+2,sudden,gaussian_blur@1,64,0.0,0.09375,,False,0.0,0.0
+2,gradual,gaussian_blur@1,64,0.0,0.09375,,False,0.0,0.0
+2,sudden,gaussian_blur@3,64,0.0,1.0,128.0,False,0.0,0.84375
+2,gradual,gaussian_blur@3,64,0.0,0.8125,576.0,False,0.0,0.46875
+2,sudden,gaussian_blur@5,64,0.0,1.0,128.0,False,0.0,1.0
+2,gradual,gaussian_blur@5,64,0.0,0.875,384.0,False,0.0,0.71875
+2,sudden,gaussian_noise@1,64,0.0,1.0,128.0,False,0.0,0.1875
+2,gradual,gaussian_noise@1,64,0.0,0.875,384.0,False,0.0,0.15625
+2,sudden,gaussian_noise@3,64,0.0,1.0,128.0,False,0.0,1.0
+2,gradual,gaussian_noise@3,64,0.0,0.875,384.0,False,0.0,0.71875
+2,sudden,gaussian_noise@5,64,0.0,1.0,128.0,False,0.0,1.0
+2,gradual,gaussian_noise@5,64,0.0,0.90625,320.0,False,0.0,0.75
+2,class_prior,cat+dog 40%,64,0.0,0.9375,128.0,False,0.0,0.28125
+2,class_prior,cat+dog 60%,64,0.0,1.0,128.0,False,0.0,1.0
+2,class_prior,cat+dog 80%,64,0.0,1.0,128.0,False,0.0,1.0
+2,none (clean),-,128,0.0,0.125,,False,0.0,0.0
+2,sudden,colour@0.3,128,0.0,0.625,1152.0,False,0.0,0.0
+2,gradual,colour@0.3,128,0.0,0.5,1152.0,False,0.0,0.0
+2,sudden,colour@0.55,128,0.0,1.0,256.0,False,0.0,0.0
+2,gradual,colour@0.55,128,0.0,0.75,768.0,False,0.0,0.0
+2,sudden,colour@0.9,128,0.0,1.0,256.0,False,0.0,0.0
+2,gradual,colour@0.9,128,0.0,0.875,512.0,False,0.0,0.0
+2,sudden,brightness@1,128,0.0,0.0,,False,0.0,0.0
+2,gradual,brightness@1,128,0.0,0.0,,False,0.0,0.0
+2,sudden,brightness@3,128,0.0,0.0,,False,0.0,0.0
+2,gradual,brightness@3,128,0.0,0.0,,False,0.0,0.0
+2,sudden,brightness@5,128,0.0,1.0,256.0,False,0.0,0.0
+2,gradual,brightness@5,128,0.0,0.75,896.0,False,0.0,0.0
+2,sudden,contrast@1,128,0.0,0.625,256.0,False,0.0,0.0
+2,gradual,contrast@1,128,0.0,0.3125,1152.0,False,0.0,0.0
+2,sudden,contrast@3,128,0.0,1.0,256.0,False,0.0,0.125
+2,gradual,contrast@3,128,0.0,0.9375,384.0,False,0.0,0.0625
+2,sudden,contrast@5,128,0.0,1.0,256.0,False,0.0,1.0
+2,gradual,contrast@5,128,0.0,1.0,256.0,False,0.0,0.75
+2,sudden,gaussian_blur@1,128,0.0,0.125,,False,0.0,0.0
+2,gradual,gaussian_blur@1,128,0.0,0.0625,,False,0.0,0.0
+2,sudden,gaussian_blur@3,128,0.0,1.0,256.0,False,0.0,0.8125
+2,gradual,gaussian_blur@3,128,0.0,0.9375,512.0,False,0.0,0.4375
+2,sudden,gaussian_blur@5,128,0.0,1.0,256.0,False,0.0,1.0
+2,gradual,gaussian_blur@5,128,0.0,0.9375,384.0,False,0.0,0.75
+2,sudden,gaussian_noise@1,128,0.0,1.0,256.0,False,0.0,0.125
+2,gradual,gaussian_noise@1,128,0.0,0.875,512.0,False,0.0,0.125
+2,sudden,gaussian_noise@3,128,0.0,1.0,256.0,False,0.0,1.0
+2,gradual,gaussian_noise@3,128,0.0,1.0,256.0,False,0.0,0.6875
+2,sudden,gaussian_noise@5,128,0.0,1.0,256.0,False,0.0,1.0
+2,gradual,gaussian_noise@5,128,0.0,1.0,256.0,False,0.0,0.75
+2,class_prior,cat+dog 40%,128,0.0,1.0,256.0,False,0.0,0.0625
+2,class_prior,cat+dog 60%,128,0.0,1.0,256.0,False,0.0,0.9375
+2,class_prior,cat+dog 80%,128,0.0,1.0,256.0,False,0.0,1.0
+2,none (clean),-,256,0.0,0.0,,False,0.0,0.0
+2,sudden,colour@0.3,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,colour@0.3,256,0.0,0.625,1280.0,False,0.0,0.0
+2,sudden,colour@0.55,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,colour@0.55,256,0.0,0.875,768.0,False,0.0,0.0
+2,sudden,colour@0.9,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,colour@0.9,256,0.0,1.0,512.0,False,0.0,0.0
+2,sudden,brightness@1,256,0.0,0.125,,False,0.0,0.0
+2,gradual,brightness@1,256,0.0,0.125,,False,0.0,0.0
+2,sudden,brightness@3,256,0.0,0.375,1280.0,False,0.0,0.0
+2,gradual,brightness@3,256,0.0,0.25,1280.0,False,0.0,0.0
+2,sudden,brightness@5,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,brightness@5,256,0.0,0.875,768.0,False,0.0,0.0
+2,sudden,contrast@1,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,contrast@1,256,0.0,0.625,1280.0,False,0.0,0.0
+2,sudden,contrast@3,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,contrast@3,256,0.0,1.0,512.0,False,0.0,0.0
+2,sudden,contrast@5,256,0.0,1.0,512.0,False,0.0,1.0
+2,gradual,contrast@5,256,0.0,1.0,512.0,False,0.0,0.75
+2,sudden,gaussian_blur@1,256,0.0,0.25,,False,0.0,0.0
+2,gradual,gaussian_blur@1,256,0.0,0.375,1280.0,False,0.0,0.0
+2,sudden,gaussian_blur@3,256,0.0,1.0,512.0,False,0.0,0.875
+2,gradual,gaussian_blur@3,256,0.0,0.875,768.0,False,0.0,0.5
+2,sudden,gaussian_blur@5,256,0.0,1.0,512.0,False,0.0,1.0
+2,gradual,gaussian_blur@5,256,0.0,1.0,512.0,False,0.0,0.75
+2,sudden,gaussian_noise@1,256,0.0,1.0,512.0,False,0.0,0.0
+2,gradual,gaussian_noise@1,256,0.0,0.875,768.0,False,0.0,0.0
+2,sudden,gaussian_noise@3,256,0.0,1.0,512.0,False,0.0,1.0
+2,gradual,gaussian_noise@3,256,0.0,1.0,512.0,False,0.0,0.75
+2,sudden,gaussian_noise@5,256,0.0,1.0,512.0,False,0.0,1.0
+2,gradual,gaussian_noise@5,256,0.0,1.0,512.0,False,0.0,0.75
+2,class_prior,cat+dog 40%,256,0.0,1.0,512.0,False,0.0,0.0
+2,class_prior,cat+dog 60%,256,0.0,1.0,512.0,False,0.0,1.0
+2,class_prior,cat+dog 80%,256,0.0,1.0,512.0,False,0.0,1.0
+2,none (clean),-,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,colour@0.3,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,colour@0.3,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,colour@0.55,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,colour@0.55,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,colour@0.9,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,colour@0.9,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,brightness@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,brightness@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,brightness@3,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,brightness@3,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,brightness@5,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,brightness@5,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,contrast@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,contrast@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,contrast@3,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,contrast@3,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,contrast@5,512,0.0,1.0,1024.0,False,0.0,1.0
+2,gradual,contrast@5,512,0.0,1.0,1024.0,False,0.0,0.75
+2,sudden,gaussian_blur@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,gaussian_blur@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,gaussian_blur@3,512,0.0,1.0,1024.0,False,0.0,1.0
+2,gradual,gaussian_blur@3,512,0.0,1.0,1024.0,False,0.0,0.5
+2,sudden,gaussian_blur@5,512,0.0,1.0,1024.0,False,0.0,1.0
+2,gradual,gaussian_blur@5,512,0.0,1.0,1024.0,False,0.0,0.75
+2,sudden,gaussian_noise@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,gradual,gaussian_noise@1,512,0.0,1.0,1024.0,False,0.0,0.0
+2,sudden,gaussian_noise@3,512,0.0,1.0,1024.0,False,0.0,1.0
+2,gradual,gaussian_noise@3,512,0.0,1.0,1024.0,False,0.0,0.75
+2,sudden,gaussian_noise@5,512,0.0,1.0,1024.0,False,0.0,1.0
+2,gradual,gaussian_noise@5,512,0.0,1.0,1024.0,False,0.0,0.75
+2,class_prior,cat+dog 40%,512,0.0,1.0,1024.0,False,0.0,0.0
+2,class_prior,cat+dog 60%,512,0.0,1.0,1024.0,False,0.0,1.0
+2,class_prior,cat+dog 80%,512,0.0,1.0,1024.0,False,0.0,1.0
