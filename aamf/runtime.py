@@ -158,3 +158,75 @@ def probe_accuracy() -> Dict:
         rows.append({"file": p.name, "truth": truth, "pred": pred, "ok": pred == truth,
                      "confidence": round(float(probs.max()), 3)})
     return {"n": len(rows), "correct": correct, "accuracy": round(correct / max(len(rows), 1), 4), "items": rows}
+
+
+def _stream_source(n: int, seed: int):
+    """Unlabelled-at-serving images for the live demo: CIFAR-10 eval split if present, else the 20 samples."""
+    import numpy as np
+
+    try:
+        from aamf.data import get_split, pixels
+
+        x, y = get_split("eval")
+        idx = np.random.default_rng(seed).choice(len(x), n, replace=False)
+        return pixels(x[idx]), y[idx], "cifar10-eval"
+    except Exception:
+        files = sorted(SAMPLE_DIR.glob("*.png"))
+        pix = torch.cat([to_pixels(f.read_bytes()) for f in files])
+        y = np.array([_label_from_name(f.name) for f in files])
+        idx = np.random.default_rng(seed).integers(0, len(files), n)
+        return pix[idx], y[idx], "samples"
+
+
+def stream(kind: str = "clean", n: int = 64, attack: str = "pgd", eps: float = 8 / 255, drift_kind: str = "colour",
+           severity: int = 3, strength: float = 0.7, adv_fraction: float = 0.1, seed: int = 0) -> Dict:
+    """Push a batch of simulated traffic through the live pipeline and summarise what the monitor did.
+
+    kind: clean | attack | drift | mixed (drift + adv_fraction attacked).  Ground truth is used
+    only for this summary, never by the monitor.
+    """
+    import numpy as np
+
+    if kind not in ("clean", "attack", "drift", "mixed"):
+        raise ValueError("kind must be clean|attack|drift|mixed")
+    if not 1 <= n <= 1000:
+        raise ValueError("n must be in [1, 1000]")
+    pix, y, src = _stream_source(n, seed)
+    is_adv = np.zeros(n, bool)
+    if kind in ("drift", "mixed"):
+        pix = make_drift(pix, drift_kind, strength, severity)
+    if kind == "attack":
+        is_adv[:] = True
+    elif kind == "mixed":
+        is_adv[np.random.default_rng(seed + 1).random(n) < adv_fraction] = True
+    if is_adv.any():
+        from aamf import attacks
+
+        m = pipeline().control.primary
+        sel = np.nonzero(is_adv)[0]
+        yt = torch.from_numpy(y[sel])
+        sub = pix[sel]
+        if attack == "fgsm":
+            adv = attacks.fgsm(m, sub, yt, eps)
+        elif attack == "pgd":
+            adv = attacks.pgd(m, sub, yt, eps, steps=10, generator=torch.Generator().manual_seed(seed))
+        else:
+            adv = attacks.deepfool(m, sub)
+        pix = pix.clone()
+        pix[sel] = adv
+    sev, served, correct, events = {}, {}, 0, []
+    flagged_adv = flagged_clean = 0
+    for i in range(n):
+        tag = f"stream:{kind}" + (f":{attack}" if is_adv[i] else "")
+        r = analyze_tensor(pix[i:i + 1], f"{src}#{i}", source=tag)
+        sev[r["severity"]] = sev.get(r["severity"], 0) + 1
+        served[r["served_by"]] = served.get(r["served_by"], 0) + 1
+        correct += int(r["class_id"] is not None and r["class_id"] == int(y[i]))
+        flag = r["severity"] in ("MEDIUM", "HIGH")
+        flagged_adv += int(flag and is_adv[i])
+        flagged_clean += int(flag and not is_adv[i])
+        events += [e["kind"] for e in r["system_events"]]
+    return {"kind": kind, "n": n, "source": src, "n_adversarial": int(is_adv.sum()),
+            "severity_counts": sev, "served_by": served, "served_accuracy": round(correct / n, 4),
+            "adv_flagged": flagged_adv, "non_adv_flagged": flagged_clean,
+            "drift_state": pipeline().drift.state, "system_events": events}

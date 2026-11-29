@@ -51,9 +51,9 @@
     th { color:var(--mute); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
     .table-wrap { overflow-x:auto; }
     .badge { display:inline-block; padding:1px 8px; font-size:11px; letter-spacing:.06em; }
-    .badge.NORMAL,.badge.RESOLVED,.badge.INFO { background:var(--ok-bg); color:var(--ok); }
+    .badge.NORMAL,.badge.RESOLVED,.badge.INFO,.badge.LOW { background:var(--ok-bg); color:var(--ok); }
     .badge.DRIFT,.badge.WARN,.badge.LOW_CONF,.badge.NEW,.badge.ACKNOWLEDGED { background:var(--warn-bg); color:var(--warn); }
-    .badge.ADVERSARIAL,.badge.CRITICAL,.badge.ESCALATED,.badge.HIGH { background:var(--bad-bg); color:var(--bad); }
+    .badge.ADVERSARIAL,.badge.CRITICAL,.badge.ESCALATED,.badge.HIGH,.badge.MEDIUM { background:var(--bad-bg); color:var(--bad); }
     .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px; }
     .grid button { border:1px solid var(--line); background:#fff; padding:4px; cursor:pointer; }
     .grid button.on { border-color:var(--ink); }
@@ -300,15 +300,17 @@
 
   function card(title, r) {
     r = r || {};
-    const shown = r.quarantined ? "withheld" : (r.class_name || "—");
-    return "<article><div class=\"col-head\"><h2>" + title + "</h2>" + badge(r.decision) + "</div>" +
+    const shown = r.quarantined ? ("withheld → " + (r.class_name || "abstain")) : (r.class_name || "—");
+    return "<article><div class=\"col-head\"><h2>" + title + "</h2>" + badge(r.severity) + "</div>" +
       (r.image ? '<img class="pix" src="' + r.image + '" alt="' + title + '" />' : "") +
       '<div class="result-class">' + shown + "</div>" +
-      '<p class="note">' + (r.quarantined ? "hidden: " + (r.hidden_class || "—") + " · " : "") +
+      '<p class="note">' + (r.quarantined ? "primary said " + (r.primary_class || "—") + " · " : "") +
       (r.reason || "") + "</p><div class=\"scores\">" +
       "<div>conf <b>" + fmt(r.confidence) + "</b></div>" +
-      "<div>PSI <b>" + fmt(r.psi, 3) + "</b></div>" +
-      "<div>adv <b>" + fmt(r.adv_score, 3) + "</b></div>" +
+      "<div>severity <b>" + (r.severity || "—") + "</b></div>" +
+      "<div>fused <b>" + fmt(r.fused_score, 2) + "</b></div>" +
+      "<div>served by <b>" + (r.served_by || "—") + "</b></div>" +
+      "<div>primary <b>" + (r.primary_class || "—") + "</b></div>" +
       "<div>ms <b>" + fmt(r.latency_ms, 0) + "</b></div></div></article>";
   }
 
@@ -322,7 +324,7 @@
     showView("infer");
     try {
       const res = await api("compare/sample/" + encodeURIComponent(name), { method: "POST" });
-      $("#compareRow").innerHTML = card("Clean", res.clean) + card("FGSM / PGD", res.fgsm) + card("Colour drift", res.drift);
+      $("#compareRow").innerHTML = card("Clean", res.clean) + card("PGD ε=8/255", res.attack) + card("Colour drift", res.drift);
       markStrip((res.fgsm && res.fgsm.quarantined) ? "ADVERSARIAL" : (res.drift && res.drift.decision) || (res.clean && res.clean.decision));
       if (hint) hint.textContent = "Same pixels. Left trusted · middle attacked · right shifted.";
     } catch (err) {

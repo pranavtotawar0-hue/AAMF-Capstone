@@ -42,6 +42,7 @@ from aamf.runtime import (
     simulate_attack,
     simulate_drift,
     simulate_fgsm,
+    stream,
 )
 from aamf.model import ModelLoadError
 from aamf.pipeline import ArtifactsMissing
@@ -302,6 +303,26 @@ def retrain_decide(request_id: str, body: RetrainDecision):
     if not row:
         raise HTTPException(404, "request not found")
     return row
+
+
+class StreamIn(BaseModel):
+    kind: str = "clean"
+    n: int = 64
+    attack: str = "pgd"
+    eps: float = 8 / 255
+    drift_kind: str = "colour"
+    severity: int = 3
+    strength: float = 0.7
+    adv_fraction: float = 0.1
+    seed: int = 0
+
+
+@app.post("/simulate/stream")
+def sim_stream(body: StreamIn):
+    _check_attack(body.attack, body.eps)
+    if body.drift_kind not in DRIFTS:
+        raise HTTPException(400, f"drift_kind must be one of {DRIFTS}")
+    return _safe(stream, **body.model_dump())
 
 
 @app.post("/reset")
