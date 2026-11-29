@@ -1,0 +1,157 @@
+\chapter{Requirement Analysis}
+
+\section{Literature Survey}\label{sec:litsurvey}
+\subsection{Related work}
+\textbf{Deployment failure.} A deployed model is one component of a larger system. Sculley et al.\ showed that the surrounding system dominates maintenance cost and that its failure modes are largely invisible to conventional testing \cite{sculley2015}. Breck et al.\ found monitoring to be the weakest dimension of production readiness \cite{breck2017}, and practitioner surveys agree that difficulties concentrate after the model ships \cite{paleyes2022}.
+
+\textbf{Adversarial examples.} Szegedy et al.\ showed that an imperceptibly different, misclassified image exists for almost any correctly classified one \cite{szegedy2014}. Goodfellow et al.\ explained this by near-linear behaviour in high dimensions and introduced FGSM \cite{goodfellow2015}. Kurakin et al.\ iterated it \cite{kurakin2017}, and Madry et al.\ formalised projected gradient descent (PGD) as the canonical first-order attack \cite{madry2018}. Carlini and Wagner's optimisation attack finds far smaller perturbations \cite{carlini2017sp}, DeepFool estimates the minimal perturbation that crosses the nearest decision boundary \cite{moosavi2016}, and parameter-free attack ensembles expose weak evaluations \cite{croce2020}. Attack libraries such as ART \cite{nicolae2018}, CleverHans \cite{papernot2018} and Foolbox \cite{rauber2017} fix parameter conventions that this project follows.
+
+\textbf{Adversarial detection.} Feature squeezing compares the prediction on an input with the predictions on bit-depth-reduced and median-smoothed copies \cite{xu2018}. Metzen et al.\ train an auxiliary detector network \cite{metzen2017}, Feinman et al.\ use density and uncertainty artefacts \cite{feinman2017}, and Lee et al.\ fit class-conditional Gaussians to deep features and score inputs by Mahalanobis distance, covering both out-of-distribution and adversarial inputs \cite{lee2018}. Related out-of-distribution scores include maximum softmax probability \cite{hendrycks2017}, energy \cite{liu2020} and $k$-nearest-neighbour distance in feature space \cite{sun2022}. Carlini and Wagner bypassed ten published detectors once the attacker knew them \cite{carlini2017aisec}. Athalye et al.\ showed that masked gradients give a false sense of security and introduced BPDA \cite{athalye2018}, and Tram\`er et al.\ formalised how to build adaptive attacks against defences \cite{tramer2020}.
+
+\textbf{Drift detection and uncertainty.} Gama et al.\ and Lu et al.\ survey concept-drift adaptation \cite{gama2014,lu2019}. DDM \cite{gama2004} and ADWIN \cite{bifet2007} monitor error rates or streams with adaptive windows, which requires labels or a scalar stream. Rabanser et al.\ found that label-free two-sample testing on representations, in particular per-dimension KS tests on softmax outputs with multiple-testing correction, is a strong detector of dataset shift \cite{rabanser2019}. The population stability index is the industry convention for distribution change, with bands of 0.10 and 0.25 \cite{siddiqi2006}. Model confidence is miscalibrated \cite{guo2017}. MC-dropout \cite{gal2016} and deep ensembles \cite{lakshminarayanan2017} estimate uncertainty better at a higher cost. Hendrycks and Dietterich standardised common corruptions as a non-adversarial robustness benchmark \cite{hendrycks2019}.
+
+\textbf{Monitoring systems.} MLflow provides experiment tracking, a model registry and deployment, but not input-level monitoring \cite{zaharia2018}. Alibi Detect, the closest prior system, offers outlier, adversarial and drift detectors side by side and leaves automated response as future work \cite{klaise2020}.
+
+\subsection{Research gaps of existing literature}
+Table~\ref{tab:lit} synthesises the load-bearing literature, allocated across team members as at the mid-semester evaluation. The last column states how each work is used. The gaps derived from it are stated in Section 1.3: incompatible assumptions between drift and adversarial detection (Gap 1), no adversarial threat model in monitoring platforms (Gap 2), confidence used despite being unreliable under attack (Gap 3), offline metrics instead of operating points (Gap 4), monitoring that ends in visualisation (Gap 5), and the lack of unseen-attack evaluation (Gap 6).
+
+{\footnotesize
+\begin{longtable}{@{}p{0.4cm}p{1.6cm}p{2.3cm}p{2.6cm}p{3.1cm}p{3.1cm}@{}}
+\caption{Comparative analysis of surveyed literature}\label{tab:lit}\\\toprule
+No. & Member & Work & Method & Key finding / limitation & Use in AAMF\\\midrule\endfirsthead
+\toprule No. & Member & Work & Method & Key finding / limitation & Use in AAMF\\\midrule\endhead
+1 & P. Sriram & Goodfellow et al.\ \cite{goodfellow2015} & FGSM, one signed-gradient step & Fast; weak against robust models & Baseline attack\\
+2 & P. Sriram & Madry et al.\ \cite{madry2018} & PGD with random start & Strong first-order adversary & Primary attack\\
+3 & P. Sriram & Xu et al.\ \cite{xu2018} & Feature squeezing & Cheap, no retraining; weak adaptively & Deployed indicator\\
+4 & P. Sriram & Lee et al.\ \cite{lee2018} & Class-conditional Mahalanobis & Unifies OOD and adversarial detection & Deployed indicator\\
+5 & B. Shreyas & Rabanser et al.\ \cite{rabanser2019} & Two-sample tests on representations & Label-free shift detection works best on model features & Drift features and KS + correction\\
+6 & B. Shreyas & Hendrycks \& Dietterich \cite{hendrycks2019} & Common corruptions & Standardised non-adversarial shifts & Controls and drift sources\\
+7 & D. Kumar & Hendrycks \& Gimpel \cite{hendrycks2017} & MSP baseline & Strong baseline; fooled by attacks & Indicator and baseline\\
+8 & A. Singh & Klaise et al.\ \cite{klaise2020} & Monitoring architecture & Detectors beside drift; response left open & Closest prior system (Gaps 2, 5)\\
+9 & P. Totawar & He et al.\ \cite{he2016} & Residual networks & Deep nets trainable via skip connections & Monitored ResNet-20\\
+10 & -- & Carlini \& Wagner \cite{carlini2017aisec} & Adaptive attacks on detectors & Ten detectors bypassed & Adaptive evaluation (Gap 4)\\
+11 & -- & Moosavi-Dezfooli et al.\ \cite{moosavi2016} & DeepFool & Minimal boundary-crossing perturbation & Unseen attack family\\
+12 & -- & Benjamini \& Hochberg \cite{benjamini1995} & FDR control & Powerful multiple testing & Per-feature KS correction\\\bottomrule
+\end{longtable}}
+\noindent\PH{Rows 9--12: confirm member allocation (new in the final semester).}
+
+\subsection{Detailed problem analysis}
+Read together rather than field by field, the surveyed work is consistent. A deployed network can be driven to confident error by a perturbation that no aggregate statistic will notice, and any detector evaluated without an adaptive adversary reports an optimistic bound \cite{szegedy2014,carlini2017aisec,athalye2018}. Unsupervised drift detection is feasible and is most sensitive in representation space, but it assumes change is benign \cite{gama2014,rabanser2019}. Raw confidence is usable but poorly calibrated, and it is inverted under attack \cite{guo2017,hendrycks2017}. Monitoring is the least mature lifecycle stage and automated response is essentially absent \cite{sculley2015,breck2017,klaise2020}.
+
+Three analytical consequences shaped the design:
+\begin{enumerate}
+\item \textbf{Two paths, one pass.} A window-level path and a per-sample path are both needed. They can share one forward pass, because the embedding that Mahalanobis distance requires is also a good drift feature \cite{rabanser2019}.
+\item \textbf{Clean-only operating point.} The operating point must be set on clean data alone, since an operator never has labelled adversarial traffic. Any fusion rule must therefore be parameter-free or fitted on clean data, which rules out a learned combiner.
+\item \textbf{Cause-aware response.} The response must depend on the cause. In particular, inputs that look adversarial must not feed the drift statistics, or an attack burst could trigger retraining on attacked data.
+\end{enumerate}
+
+\subsection{Survey of tools and technologies used}
+Table~\ref{tab:tools} records the technologies selected and the alternatives rejected. Selection was governed by three criteria: open source and free to use; runnable on a single CPU workstation; and inspectable, so that the detection logic can be audited.
+\begin{table}[H]\centering\caption{Tools and technologies selected}\label{tab:tools}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{3.6cm}Y@{}}\toprule
+Layer & Selected & Purpose; alternatives rejected\\\midrule
+Model & PyTorch \cite{paszke2019}, torchvision & Model, single-pass instrumentation, input gradients for attacks. TensorFlow is equivalent; PyTorch keeps the gradient path explicit.\\
+Statistics & SciPy \cite{virtanen2020}, NumPy & KS distribution, $\chi^2$; vectorised two-sample KS (checked against SciPy by a test).\\
+Classical ML & scikit-learn \cite{pedregosa2011} & Ledoit--Wolf shrinkage covariance \cite{ledoit2004} for Mahalanobis; ROC/AUROC.\\
+Attacks & Own implementation & FGSM, PGD, DeepFool and adaptive PGD written directly (following ART/CleverHans conventions \cite{nicolae2018,papernot2018}) to keep the gradient path auditable.\\
+Service & FastAPI \cite{fastapi} + Uvicorn & Validated REST API. Flask would need more manual validation.\\
+Dashboard & Streamlit \cite{streamlit} & Operator console in Python. A JS front end costs more to build; the mid-semester HTML page is kept as a lightweight client.\\
+Persistence & SQLite & Append-only event store with additive migration. PostgreSQL is heavier than a single-node prototype needs.\\
+Quality & pytest, Playwright & 51 automated tests; real-browser UI walkthrough.\\
+Documents & \LaTeX, TikZ, Matplotlib & Report, diagrams, figures generated from result files.\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Summary}
+AAMF builds on FGSM, PGD and DeepFool \cite{goodfellow2015,madry2018,moosavi2016}, feature squeezing \cite{xu2018}, Mahalanobis embedding distance \cite{lee2018}, KS testing with false-discovery-rate control \cite{massey1951,benjamini1995,rabanser2019} and the population stability index \cite{siddiqi2006}. It differs from prior work in three ways:
+\begin{enumerate}
+\item It places these components in one continuously running loop with a shared instrumentation path and a cause-aware graded response, unlike offline detector papers.
+\item It adds an adversarial threat model and per-input decisions, unlike monitoring platforms \cite{zaharia2018,klaise2020}.
+\item It reports every result at a clean-calibrated operating point, on data and an attack family that were not used for design, and it evaluates an adaptive attacker \cite{tramer2020}.
+\end{enumerate}
+
+\section{Software Requirements Specification}\label{sec:srs}
+\subsection{Introduction}
+\subsubsection{Purpose}
+This specification describes the functional and non-functional requirements of AAMF version 1.0 as a research prototype, following IEEE Std 830-1998 \cite{ieee830} with quality characteristics from ISO/IEC 25010:2023 \cite{iso25010}. It covers the monitoring layer, detectors, response policy, persistence, API, dashboard and the attack/drift simulator. The simulator is an evaluation instrument with no path to live traffic.
+\subsubsection{Intended audience and reading suggestions}
+Mentors and the evaluation panel should read Sections 2.2.2 and 2.2.4 with Chapter 5. Implementers should read Section 2.2.3. Operators need Section 2.2.3.1 and Section 5.3.4.
+\subsubsection{Project scope}
+The system observes one deployed CNN classifier and answers two questions continuously (has the input population changed, and can this prediction be trusted?), converting the answers into a graded action. It does not train, repair, certify or defend the monitored model, and it does not operate at production scale.
+
+\subsection{Overall Description}
+\subsubsection{Product perspective}
+AAMF wraps an existing model rather than replacing any component of it. Its only coupling to the monitored system is the inference path: it reads the input tensor, the logits and the penultimate embedding of one forward pass. When the policy withholds a prediction, the response is produced through a narrow model-control interface that can serve a fallback prediction but cannot modify the primary model. A parameter checksum verifies the latter at run time.
+\subsubsection{Product features}
+Table~\ref{tab:fr} lists the functional requirements, traced to objectives, with their verified status.
+\begin{table}[H]\centering\caption{Functional requirements}\label{tab:fr}
+\begin{tabularx}{\textwidth}{@{}lYlp{3.2cm}@{}}\toprule
+ID & Requirement & Obj. & Status / evidence\\\midrule
+FR1 & Serve a prediction from one forward pass, capturing logits, embedding and latency. & O1 & Done; integrity test\\
+FR2 & Compute calibrated per-sample indicators and fuse them under a configurable rule. & O2 & Done; Table~\ref{tab:det}\\
+FR3 & Set thresholds from clean calibration data only, at configured FPRs. & O2 & Done; 5.08\% realised\\
+FR4 & Test drift over tumbling windows (KS + BH, $\chi^2$, PSI) with a persistence rule. & O2 & Done; Section~\ref{sec:res-drift}\\
+FR5 & Exclude suspicious inputs from the drift window. & O2, O4 & Done; pipeline test\\
+FR6 & Map score and drift state to NORMAL/LOW/MEDIUM/HIGH and an action. & O4 & Done; policy tests\\
+FR7 & Withhold the primary prediction on HIGH and serve the fallback (or abstain if none). & O4 & Done; UI walkthrough\\
+FR8 & Queue a retraining request for approval on sustained drift; block it under elevated suspicious traffic. & O4 & Done; mixed streams\\
+FR9 & Raise one alert per MEDIUM/HIGH decision with acknowledge/resolve/escalate. & O3, O4 & Done; API test\\
+FR10 & Persist every decision with indicators, thresholds, action and config hash. & O1 & Done; SQLite schema\\
+FR11 & Dashboard: KPIs, score series, drift windows, alerts, retrain queue, simulation console, experiments. & O3 & Done; 14 screenshots\\
+FR12 & Simulate FGSM/PGD/DeepFool, corruptions, drift and mixed streams. & O2 & Done; experiments\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{External Interface Requirements}
+\subsubsection{User interfaces}
+A browser-based Streamlit console with a navigation column and seven pages: Overview, Live Inference, Simulation Console, Drift, Alerts \& Response, Experiments and Settings. Confidence is presented as a monitored quantity, never as a probability of correctness \cite{guo2017}. Every alert can be traced to the indicator percentiles and thresholds that produced it in one interaction. Detection thresholds are shown but are not editable, because they are outputs of calibration.
+\subsubsection{Hardware interfaces}
+No special hardware. All measurements were taken on a 2-core x86-64 CPU without a GPU \PH{add team development machine specification if different results are quoted}. The dashboard is served over HTTP on the local host.
+\subsubsection{Software interfaces}
+\begin{itemize}
+\item REST endpoints: \texttt{/predict}, \texttt{/simulate/\{attack,drift,stream\}}, \texttt{/compare/sample}, \texttt{/metrics/summary}, \texttt{/alerts}, \texttt{/drift/windows}, \texttt{/events}, \texttt{/retrain}, \texttt{/config} and \texttt{/models}.
+\item Internal contracts: \texttt{MonitoringPipeline.process}, \texttt{EventSink}, \texttt{ModelControl}, \texttt{Calibrator} and \texttt{DriftMonitor}.
+\item Dependencies are pinned in \texttt{requirements.txt}.
+\end{itemize}
+
+\subsection{Other Non-functional Requirements}
+\subsubsection{Performance requirements}
+\begin{table}[H]\centering\caption{Performance requirements and measured values}\label{tab:nfrp}
+\begin{tabularx}{\textwidth}{@{}lYp{5.2cm}@{}}\toprule
+ID & Requirement & Measured (batch 1, 1 CPU thread)\\\midrule
+NFR-P1 & Monitoring overhead small relative to inference, excluding methods that need extra passes. & Bare 1.73\,ms; monitor without squeezing 2.26\,ms (1.31$\times$). Met.\\
+NFR-P2 & Extra-pass indicators clearly costed; selective execution available. & Deployed (squeezing) 6.32\,ms (3.66$\times$); selective (max rule) 2.57\,ms median. Reported.\\
+NFR-P3 & Drift statistics per window, not per sample; bounded memory. & Tumbling windows of 128; window buffers bounded. Met.\\\bottomrule
+\end{tabularx}\end{table}
+\subsubsection{Safety requirements}
+\begin{itemize}
+\item \textbf{S1.} The monitor never modifies the model; verified by a parameter checksum test.
+\item \textbf{S2.} A detector failure degrades to passive serving with a \texttt{degraded} flag rather than interrupting service; covered by a test.
+\item \textbf{S3.} Every withheld prediction produces a persisted alert.
+\item \textbf{S4.} Retraining is never automatic. Approval is recorded only, and the configuration validator refuses to disable this.
+\item \textbf{S5.} Thresholds favour serving (5\% and 1\% FPR) unless configured otherwise.
+\end{itemize}
+\subsubsection{Security requirements}
+\begin{itemize}
+\item Append-only event writes with configuration hash and model version; configuration changes are logged as events.
+\item The API binds to localhost by default with restricted CORS.
+\item Uploads are size-limited and validated; sample paths are protected against traversal (tested).
+\item Raw inputs are not persisted.
+\item Operators cannot lower the detector threshold.
+\end{itemize}
+
+\section{Cost Analysis}
+Direct monetary cost is close to zero: all software and data are open source, and computation ran on existing machines and free tiers. Following the mid-semester convention, the notional cost of effort is estimated from student hours at an indicative INR 250 per hour and mentor hours at INR 1,500 per hour. These are planning figures, not salaries paid to anyone. \PH{Insert final semester hours per member and recompute the notional total; mid-semester estimate: INR 3,74,100 notional, INR 1,500 out of pocket.} Hosting the demonstration on a free tier adds no cost (Section~\ref{sec:deploy}). In production the dominant recurring cost would shift from effort to compute, since squeezing triples per-inference cost (Table~\ref{tab:nfrp}).
+
+\section{Risk Analysis}
+Table~\ref{tab:risk} updates the mid-semester risk register with the observed outcomes.
+\begin{table}[H]\centering\caption{Risk register and outcomes}\label{tab:risk}
+\begin{tabularx}{\textwidth}{@{}lYlY@{}}\toprule
+ID & Risk & Level & Outcome\\\midrule
+R1 & Detector FPR too high to be usable & High & Did not materialise: 5.08\% realised vs 5\% target on unseen clean data.\\
+R2 & Detection too weak against strong attacks & High & Partly: PGD 99.9\% at 8/255; FGSM 23--42\%; DeepFool 11.5\%.\\
+R3 & Dataset unavailable in the build environment & High & Materialised and resolved: lossless binaries recovered and verified (Section~\ref{sec:data}).\\
+R4 & Integration of modules late or mismatched & High & Resolved by rebuilding the critical path behind tests.\\
+R5 & Drift detector insensitive or noisy & Medium & Resolved at $W\ge 64$; fixed PSI bands fail at small windows (explained).\\
+R6 & Overhead too high for real-time use & Medium & Partly: 3.66$\times$ with squeezing, 1.31$\times$ without.\\
+R7 & Adaptive attacker defeats detector & High & Materialised: up to 99.8\% evasion (Section~\ref{sec:adaptive}). Reported as the main limitation.\\
+R8 & Results reported without support & Medium & Mitigated: every number generated from \texttt{results/final/}; audit of mid-semester claims.\\\bottomrule
+\end{tabularx}\end{table}

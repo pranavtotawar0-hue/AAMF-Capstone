@@ -1,0 +1,145 @@
+\chapter{Methodology Adopted}
+
+\section{Investigative Techniques}
+\textbf{Investigative technique involved: EXPERIMENTAL.}
+
+AAMF is an experimental investigation in the sense of the university classification: an organised investigation with a control condition, designed to test hypotheses, with explicit independent and dependent variables. The central hypothesis is that \emph{a monitoring configuration calibrated only on clean data can detect abnormal inputs and populations at a false-positive rate fixed in advance, and can respond differently to their causes.} This cannot be derived from the design. It must be measured by deliberately creating abnormal conditions whose ground truth is known by construction and observing the monitor's behaviour.
+
+The \textbf{independent variables} are:
+\begin{itemize}
+\item the abnormality type: clean, Gaussian noise, seven common corruptions, FGSM, PGD-10, DeepFool, adaptive PGD;
+\item its magnitude: $L_\infty$ budget $\epsilon\in\{1,2,4,8,16\}/255$, noise $\sigma$, or corruption severity 1--5;
+\item the drift regime and strength: sudden, gradual or class-prior; colour shift $0.3$--$0.9$ or corruption severity 1--5;
+\item the window size: 16--512 samples;
+\item the attack fraction in mixed streams;
+\item the composition of the indicator set and the fusion rule.
+\end{itemize}
+
+The \textbf{dependent variables} are:
+\begin{itemize}
+\item the TPR on successful adversarial examples at the calibrated threshold;
+\item the realised FPR on clean traffic;
+\item AUROC, as a threshold-free secondary summary;
+\item the drift detection rate, false-alarm rate and delay;
+\item the retraining events raised;
+\item the primary and served accuracy;
+\item the added latency.
+\end{itemize}
+
+The \textbf{control condition} is clean held-out traffic.
+
+Four controls are fixed across every condition:
+\begin{enumerate}
+\item The monitored model is a single fixed artefact, checksummed and never retrained.
+\item Thresholds are calibrated once, on clean calibration data, and never adjusted per condition.
+\item The indicator set and fusion rule are chosen on a separate development split using only FGSM and PGD. DeepFool is never used for any design decision, so it serves as an unseen family.
+\item Seeds, splits (stored as hashes) and preprocessing are fixed and recorded in every result file.
+\end{enumerate}
+
+Two subordinate techniques support the experiment. A \emph{descriptive} element documents the constructed artefact: architecture, interfaces and diagrams (Chapter 4). A \emph{comparative} element weighs design alternatives against stated criteria: nine indicators, three fusion rules, the mid-semester detector and drift statistic against the final ones, and window sizes. The comparative results are reported as part of the experiment, not as independent claims.
+
+\section{Proposed Solution}
+\subsection{End-to-end flow}
+\begin{enumerate}
+\item \textbf{Input acquisition.} An image arrives from a client or from the simulator.
+\item \textbf{Preprocessing.} Both paths go through the same preprocessing: resize to $32{\times}32$, scale to $[0,1]$, and normalise with the CIFAR-10 channel statistics at the single forward pass. Sharing this step is a requirement, because a preprocessing difference between paths would appear to every detector as drift \cite{sculley2015}.
+\item \textbf{Inference.} One forward pass of the ResNet-20 yields the logits, the 64-d penultimate embedding and the prediction.
+\item \textbf{Per-sample indicators.} These are computed and converted to clean-data p-values, then fused.
+\item \textbf{Drift window.} In parallel, non-suspicious samples enter a drift window that is tested whenever it fills.
+\item \textbf{Policy.} The policy maps the fused score and the drift state to a severity and an action.
+\item \textbf{Persistence and presentation.} The decision, indicators, thresholds and configuration hash are persisted and read by the API and dashboard.
+\end{enumerate}
+Figure~\ref{fig:workflow} in Chapter 5 gives the full procedural flowchart.
+
+\subsection{Per-sample detection}
+Nine indicators are implemented, each oriented so that a larger value means more anomalous:
+\begin{itemize}
+\item maximum softmax probability (as $1-\max p$) \cite{hendrycks2017};
+\item predictive entropy;
+\item negative logit margin;
+\item free energy $-\log\sum_j e^{z_j}$ \cite{liu2020};
+\item feature-squeezing disagreement: the maximum $L_1$ distance between the softmax of $x$ and of its 5-bit and $2{\times}2$-median-filtered versions \cite{xu2018};
+\item class-conditional Mahalanobis distance with a tied Ledoit--Wolf covariance \cite{lee2018,ledoit2004};
+\item the mid-semester global (class-agnostic) Mahalanobis distance, kept for comparison;
+\item cosine distance to the 10th nearest clean training embedding \cite{sun2022};
+\item an embedding-noise instability score.
+\end{itemize}
+The instability score honestly replaces MC-dropout \cite{gal2016}: the deployed ResNet-20 has no dropout layer, so the score perturbs the embedding instead and re-runs only the linear head.
+
+\textbf{Clean-only calibration.} The 5,000-image clean calibration split is divided into two stratified halves, A and B:
+\begin{itemize}
+\item On half A, each indicator's empirical CDF $\hat F_k$ is stored, giving a p-value $p_k(x) = (1+\#\{a\in A: s_k(a)\ge s_k(x)\})/(|A|+1)$.
+\item The fused score is computed on half B, and the LOW, MEDIUM and HIGH thresholds are its $80$th, $95$th and $99$th percentiles. These correspond to 20\%, 5\% and 1\% clean FPR.
+\end{itemize}
+Neither the normalisation nor the thresholds are judged on the data that set them, and the realised FPR is then measured on the separate evaluation split.
+
+\textbf{Fusion.} Three parameter-free rules are compared: \emph{max} of normalised scores (equivalent to the smallest p-value), \emph{mean} (the original equal-weight design) and Fisher's combination $F=-2\sum_k\log p_k$ \cite{fisher1925}. A learned combiner is rejected deliberately, because it would need adversarial training data and would contradict clean-only calibration.
+
+\textbf{Design selection.} All 470 combinations of one to four indicators (from eight) and three fusion rules were scored on the development split by their mean TPR over successful FGSM and PGD-10 examples at $\epsilon\in\{2,4,8,16\}/255$. The winner, \emph{squeeze + class-conditional Mahalanobis with Fisher fusion}, was frozen before any evaluation-split experiment.
+
+\subsection{Window-level drift detection}
+The monitored features of every non-suspicious sample are its 64-d embedding, its 10 softmax probabilities and its maximum softmax probability, following the finding that representation-space and softmax tests are the most sensitive label-free shift detectors \cite{rabanser2019}. When a tumbling window of $W=128$ samples fills, three tests are run:
+\begin{enumerate}
+\item A two-sample KS test \cite{massey1951} per feature against a clean reference, which is the calibration half A, not training data.
+\item A chi-square test of the predicted-class histogram against the reference class proportions, aimed at class-prior drift.
+\item The mean PSI over reference-decile bins \cite{siddiqi2006}.
+\end{enumerate}
+The KS and chi-square p-values form one family controlled by Benjamini--Hochberg at $\alpha=0.01$ \cite{benjamini1995}.
+
+The PSI is compared with the 99th percentile of its own distribution on clean windows of the same size. The industry bands of 0.10 and 0.25 assume large samples, and with $W$ samples in 10 bins a clean window's expected PSI grows roughly like $9/W$: the measured clean mean is 1.55 at $W=16$ and 0.076 at $W=128$. This is why the mid-semester statistic could not work at its 16-sample window.
+
+A window is \emph{flagged} if any test rejects. Two consecutive flagged windows make drift \emph{sustained}.
+
+\subsection{Response policy}
+The policy (Algorithm~\ref{alg:policy}) implements the response table of the proposal:
+\begin{itemize}
+\item \textbf{HIGH} when the fused score crosses the 1\% threshold, or crosses the 5\% threshold during sustained drift or inside a cluster of suspicious inputs.
+\item \textbf{MEDIUM} when it crosses the 5\% threshold.
+\item \textbf{LOW} for borderline scores, drift warnings or low confidence.
+\item \textbf{NORMAL} otherwise.
+\end{itemize}
+HIGH withholds the primary prediction and serves the fallback classifier through the model-control interface, or abstains if no fallback is loaded. When drift first becomes sustained, a retraining request is queued for human approval, unless the recent share of MEDIUM/HIGH inputs exceeds three times the target FPR. In that case the request is replaced by a \texttt{RETRAIN\_BLOCKED} event, because retraining on possibly attacked traffic is harmful \cite{breck2017}.
+
+\subsection{Evaluation protocol}
+The data splits, fixed by seed and recorded as hashes, are:
+\begin{itemize}
+\item \textbf{Reference:} 10,000 CIFAR-10 training images, used for the class Gaussians and the kNN bank.
+\item \textbf{Calibration:} 5,000 test images (A/B halves), used clean only.
+\item \textbf{Development:} 1,000 test images, used for design selection.
+\item \textbf{Evaluation:} the remaining 4,000 test images, used for every reported number.
+\end{itemize}
+Attacks are run on a seeded subset of 1,000 evaluation images per condition. TPR counts only \emph{successful} adversarial examples (correctly classified when clean, misclassified when attacked), since an unsuccessful attack is harmless.
+
+\section{Work Breakdown Structure}
+Table~\ref{tab:wbs} gives the work breakdown for the full project. WP1--WP7 were planned and executed before the mid-semester evaluation and are summarised from that report. WP8--WP12 constitute the final semester.
+
+{\footnotesize
+\begin{longtable}{@{}p{0.9cm}p{3.3cm}p{5.6cm}p{2.4cm}p{1.5cm}@{}}
+\caption{Work breakdown structure}\label{tab:wbs}\\\toprule
+WP & Work package & Constituent tasks & Responsible & Status\\\midrule\endfirsthead
+\toprule WP & Work package & Constituent tasks & Responsible & Status\\\midrule\endhead
+WP1 & Problem study and literature review & adversarial survey; drift and monitoring survey; gap analysis & P. Sriram; B. Shreyas, A. Singh; all & Done\\
+WP2 & Base model & loading and preprocessing; ResNet-20 weights; baseline export & B. Shreyas; P. Totawar & Done\\
+WP3 & Monitoring core and drift (prototype) & inference hook; reference profiler; drift statistic; persistence & A. Singh; B. Shreyas & Done\\
+WP4 & Adversarial simulation and detection (prototype) & FGSM/PGD; indicators; evaluation on probe & P. Sriram & Done\\
+WP5 & Dashboard (prototype) & layout; charts; drill-down & D. Kumar & Done\\
+WP6 & Response and integration (prototype) & policy cascade; alerts; integration & A. Singh; all & Done\\
+WP7 & Mid-semester evaluation & experiments; report & all & Done\\
+WP8 & Audit and data & repository audit; lossless CIFAR-10 recovery; fixed splits & \PH{member} & Done\\
+WP9 & Critical-path rebuild & single-pass pipeline; indicators; clean-only calibration; drift tests; policy; fallback; model control; persistence & \PH{member(s)} & Done\\
+WP10 & Evaluation suite & selection; detection; drift sweep; mixed; adaptive; latency; fallback & \PH{member(s)} & Done\\
+WP11 & Interface and verification & dashboard rebuild; API validation; 51 tests; real-browser walkthrough; hosted demo & \PH{member(s)} & Done\\
+WP12 & Documentation & report; slides; poster; video script & all & Done\\\bottomrule
+\end{longtable}}
+\noindent\PH{Confirm final-semester ownership of WP8--WP12 with the team.}
+
+\section{Tools and Technologies Used}
+The technologies of Table~\ref{tab:tools} are used as follows:
+\begin{itemize}
+\item \textbf{PyTorch} \cite{paszke2019} defines and serves the monitored network. The model wrapper exposes a single \texttt{forward\_features} pass returning logits and embedding, and \texttt{torch.autograd} supplies the input gradients that FGSM, PGD, DeepFool and the adaptive attack require. Attacks are written directly rather than taken from a library, so the gradient path is auditable.
+\item \textbf{The monitored model} is the CIFAR ResNet-20 of He et al.\ \cite{he2016}: a $3{\times}3$ convolution to 16 channels, three stages of three residual basic blocks at 16, 32 and 64 channels, global average pooling to a 64-d embedding and a linear head, totalling 272,474 parameters. Its pretrained weights come from a public model collection \cite{chenyaofo} and were not retrained.
+\item \textbf{The fallback} is a different, smaller CNN (four convolution blocks with max-pooling, 242,826 parameters). It was trained for 15 epochs on the CIFAR-10 training set with crop, flip and Gaussian-noise augmentation, and selected on calibration-split accuracy.
+\item \textbf{Statistics.} SciPy \cite{virtanen2020} provides the KS distribution and chi-square; scikit-learn \cite{pedregosa2011} provides the shrinkage covariance and AUROC.
+\item \textbf{Serving and interface.} FastAPI \cite{fastapi} serves the REST API, Streamlit \cite{streamlit} renders the operator console, and SQLite stores events.
+\item \textbf{Testing.} pytest runs the 51 automated tests, and Playwright drives the real dashboard in Chrome for the UI walkthrough.
+\end{itemize}

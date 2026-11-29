@@ -1,0 +1,24 @@
+\documentclass[border=6pt]{standalone}
+\input{_style}
+\begin{document}
+\begin{tikzpicture}[x=27mm,y=-7mm]
+\foreach \i/\n in {0/Operator\\(dashboard),1/FastAPI,2/Simulator,3/Pipeline,4/ResNet-20,5/Policy,6/Model\\control,7/SQLite}{
+  \node[box, minimum width=22mm] (h\i) at (\i,0) {\n};
+  \draw[dashed, gray] (h\i.south) -- (\i,17);}
+\newcommand{\msg}[4]{\draw[arr] (#1,#3) -- node[lbl,above]{\scriptsize #4} (#2,#3);}
+\msg{0}{1}{1.5}{POST /simulate/attack (pgd, $\epsilon$)}
+\msg{1}{2}{2.5}{make\_attack}
+\msg{2}{4}{3.5}{gradients (PGD-10)}
+\msg{2}{3}{4.7}{process(adv pixels)}
+\msg{3}{4}{5.9}{forward\_features}
+\draw[darr] (4,7) -- node[lbl,above]{\scriptsize logits, embedding} (3,7);
+\draw[arr] (3,8) -- ++(0.25,0) -- ++(0,0.8) -- node[lbl,below]{\scriptsize indicators + Fisher fusion} (3,8.8);
+\msg{3}{5}{10}{decide(F, conf, drift state)}
+\draw[darr] (5,11) -- node[lbl,above]{\scriptsize HIGH, WITHHOLD\_FALLBACK} (3,11);
+\msg{3}{6}{12}{fallback\_predict}
+\draw[darr] (6,13) -- node[lbl,above]{\scriptsize fallback class} (3,13);
+\msg{3}{7}{14}{prediction + alert}
+\draw[darr] (3,15) -- node[lbl,above]{\scriptsize record (served by fallback)} (1,15);
+\draw[darr] (1,16) -- node[lbl,above]{\scriptsize JSON response} (0,16);
+\end{tikzpicture}
+\end{document}

@@ -165,8 +165,10 @@ def _stream_source(n: int, seed: int):
     import numpy as np
 
     try:
-        from aamf.data import get_split, pixels
+        from aamf.config import CIFAR_DIR
+        from aamf.data import get_split, load_cifar10, pixels
 
+        load_cifar10.cache_clear() if not (CIFAR_DIR / "test_batch.bin").exists() else None
         x, y = get_split("eval")
         idx = np.random.default_rng(seed).choice(len(x), n, replace=False)
         return pixels(x[idx]), y[idx], "cifar10-eval"

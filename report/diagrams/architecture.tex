@@ -1,0 +1,44 @@
+\documentclass[border=6pt]{standalone}
+\input{_style}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+% L1 serving
+\node[box=gray] (client) {Client upload /\\ API request};
+\node[box=gray, below=of client] (sim) {Simulator\\{\scriptsize FGSM · PGD · DeepFool}\\{\scriptsize drift · corruptions · streams}};
+\node[box, right=10mm of client] (pre) {Shared preprocessing\\{\scriptsize resize $32{\times}32$, $[0,1]$, normalise}};
+\node[box, right=of pre] (cnn) {ResNet-20 (primary)\\{\scriptsize one forward pass $\rightarrow$}\\{\scriptsize logits + 64-d embedding}};
+% L3 analysis
+\node[box=teal, below=14mm of pre] (ind) {Per-sample indicators\\{\scriptsize squeeze (2 extra passes)}\\{\scriptsize class-cond.\ Mahalanobis}};
+\node[box=teal, right=of ind] (drift) {Drift window ($W{=}128$)\\{\scriptsize KS + Benjamini--Hochberg}\\{\scriptsize $\chi^2$ class prior · PSI}};
+% L4 decision
+\node[box=orange, below=of ind] (fuse) {Fusion (Fisher) vs\\clean-calibrated thresholds\\{\scriptsize LOW 20\% · MED 5\% · HIGH 1\% FPR}};
+\node[box=orange, right=of fuse] (pol) {Response policy\\{\scriptsize NORMAL · LOW · MEDIUM · HIGH}\\{\scriptsize retrain request / block}};
+\node[box=red, right=of pol] (ctl) {Model control\\{\scriptsize withhold primary}\\{\scriptsize serve fallback SmallCNN}};
+% L5 persistence
+\node[box=violet, below=of fuse] (db) {SQLite event store\\{\scriptsize predictions · alerts · drift windows}\\{\scriptsize system events · retrain queue}};
+\node[box=violet, right=of db] (api) {FastAPI service};
+\node[box=violet, right=of api] (dash) {Streamlit operator\\dashboard};
+% clean-only calibration
+\node[box=green, left=10mm of fuse] (cal) {Clean-only artefacts\\{\scriptsize reference profile · calibrator}\\{\scriptsize drift reference (no attacks)}};
+\draw[arr] (client) -- (pre);
+\draw[arr] (sim.east) -| ($(pre.south west)+(4mm,0)$);
+\draw[arr] (pre) -- (cnn);
+\draw[arr] (cnn.south) |- ($(ind.north)+(0,5mm)$) -- (ind.north);
+\draw[arr] (cnn.south) -- ++(0,-5mm) -| (drift.north);
+\draw[arr] (ind) -- (fuse);
+\draw[arr] (fuse) -- (pol);
+\draw[arr] (drift) -- node[lbl,right]{drift state} (pol);
+\draw[arr] (pol) -- (ctl);
+\draw[darr] (pol.south) -- ++(0,-3mm) -| (db.north);
+\draw[arr] (db) -- (api);
+\draw[arr] (api) -- (dash);
+\draw[darr] (cal) -- (fuse);
+\draw[darr] (pol.east) ++(0,2mm) -- ++(4mm,0) |- node[lbl,right,pos=0.25]{\scriptsize only NORMAL/LOW inputs enter} (drift.east);
+\begin{scope}[on background layer]
+\node[lay, fit=(client)(sim)(pre)(cnn), label={[font=\scriptsize\bfseries]north west:L1--L2 Serving \& instrumentation}] {};
+\node[lay, fit=(ind)(drift), label={[font=\scriptsize\bfseries]north east:L3 Analysis}] {};
+\node[lay, fit=(fuse)(pol)(ctl)(cal), label={[font=\scriptsize\bfseries]south west:L4 Decision \& response}] {};
+\node[lay, fit=(db)(api)(dash), label={[font=\scriptsize\bfseries]south east:L5 Persistence \& presentation}] {};
+\end{scope}
+\end{tikzpicture}
+\end{document}

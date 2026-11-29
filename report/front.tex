@@ -1,0 +1,129 @@
+\pagenumbering{roman}
+%---------------- cover / title page (structure of the TIET template)
+\begin{titlepage}
+\centering
+{\fontsize{18}{22}\selectfont\bfseries ADVERSARIAL-AWARE MONITORING FRAMEWORK\\[2pt] FOR ROBUST MACHINE LEARNING SYSTEMS\par}
+\vspace{14pt}
+{\fontsize{14}{17}\selectfont Capstone Project Report\par}
+\vspace{4pt}
+{\fontsize{14}{17}\selectfont\bfseries End-Semester Evaluation\par}
+\vspace{18pt}
+{\bfseries Submitted by:\par}\vspace{4pt}
+\begin{tabular}{@{}ll@{}}
+\normalsize (102383007) & \normalsize Aditya Singh\\
+\normalsize (102317274) & \normalsize Pranav Totawar\\
+\normalsize (102317134) & \normalsize Bairy Shreyas\\
+\normalsize (102303376) & \normalsize Dhruv Kumar\\
+\normalsize (102317168) & \normalsize Pinninti Sriram\\
+\end{tabular}\par
+\vspace{12pt}
+BE Third Year, COE/CSE\par
+\vspace{4pt}{\bfseries CPG No: 340}\par
+\vspace{16pt}
+{\bfseries Under the Mentorship of}\par\vspace{4pt}
+\begin{tabular}{@{}c@{\hspace{3cm}}c@{}}
+\normalsize Dr. Ashish Bajaj & \normalsize Dr. Jayendra Barua\\
+\normalsize Assistant Professor & \normalsize Assistant Professor\\
+\end{tabular}\par
+\vfill
+\includegraphics[width=3.2cm]{tiet_logo.png}\par\vspace{10pt}
+Computer Science and Engineering Department\par
+Thapar Institute of Engineering and Technology, Patiala\par
+\vspace{4pt}December 2026 \PH{confirm submission month}\par
+\end{titlepage}
+\setcounter{page}{1}
+
+%---------------- abstract
+\chapter*{ABSTRACT}\addcontentsline{toc}{chapter}{ABSTRACT}
+Machine-learning models that perform well offline frequently become unreliable after deployment, through two different mechanisms: the input population drifts away from the training distribution, and individual inputs are deliberately perturbed so that the model misclassifies them with high confidence. Production monitoring platforms address the first and ignore the second; adversarial-detection research addresses the second offline, without a monitoring loop or a response. This report presents the end-semester state of the Adversarial-Aware Monitoring Framework (AAMF), a monitoring layer around a deployed CIFAR-10 ResNet-20 classifier. From a single forward pass per inference, AAMF computes per-sample anomaly indicators and window-level drift statistics, fuses the per-sample evidence into one score whose thresholds are calibrated on clean data only, and maps both signals to a graded response: serve, annotate, flag, or withhold the prediction and serve a substitute from a separately trained fallback classifier. Sustained drift queues a retraining request for human approval, and the request is blocked when the drifting traffic also contains an elevated share of suspicious inputs.
+
+All results are measured on 4,000 held-out, lossless CIFAR-10 test images that played no part in any design decision. The primary model's accuracy on the full test set was measured at 92.12\%. The clean-calibrated operating point realises a 5.08\% false-positive rate against a 5\% target. At that operating point the deployed detector (feature squeezing plus class-conditional Mahalanobis distance with Fisher fusion) detects 99.9\% of successful PGD-10 examples at $\epsilon=8/255$ (the mid-semester detector: 70.4\%), but only 23--42\% of FGSM examples and 11.5\% of DeepFool examples, an attack family withheld from all design choices. The drift path detects the project's own colour-shift drift, which was undetectable at mid-semester, in every run at a 128-sample window with no clean false alarms. Withholding plus fallback raises the accuracy served under PGD from 0\% to 77.8\%. A detector-aware white-box attacker evades the monitor almost completely, so every detection figure is an upper bound for non-adaptive attackers.
+
+\noindent\textbf{Keywords:} adversarial machine learning, concept drift, ML monitoring, anomaly detection, Mahalanobis distance, feature squeezing, graded automated response.
+
+%---------------- declaration
+\chapter*{DECLARATION}\addcontentsline{toc}{chapter}{DECLARATION}
+We hereby declare that the design principles and working prototype model of the project entitled \textbf{Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems} is an authentic record of our own work carried out in the Computer Science and Engineering Department, TIET, Patiala, under the guidance of Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua during \PH{semester, e.g.\ 7th semester} (2026).
+
+\vspace{8pt}\noindent Date: \PH{date}\\[6pt]
+\begin{tabular}{p{3cm}p{5cm}p{4cm}}
+\toprule \textbf{Roll No.} & \textbf{Name} & \textbf{Signature}\\\midrule
+102383007 & Aditya Singh & \\
+102317274 & Pranav Totawar & \\
+102317134 & Bairy Shreyas & \\
+102303376 & Dhruv Kumar & \\
+102317168 & Pinninti Sriram & \\\bottomrule
+\end{tabular}
+
+\vspace{20pt}\noindent Counter Signed By:\\[24pt]
+\begin{tabular}{@{}p{7cm}p{7cm}@{}}
+\textbf{Faculty Mentor:} & \textbf{Co-Mentor:}\\[20pt]
+Dr.\ Ashish Bajaj & Dr.\ Jayendra Barua\\
+Assistant Professor & Assistant Professor\\
+CSED, TIET, Patiala & CSED, TIET, Patiala\\
+\end{tabular}
+
+%---------------- acknowledgement
+\chapter*{ACKNOWLEDGEMENT}\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
+We would like to express our thanks to our mentors, Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua, Computer Science and Engineering Department, TIET, Patiala. Their guidance during problem formulation, design review and the mentor evaluations shaped the scope of this project and the evaluation discipline adopted in the final semester.
+
+We are also thankful to \PH{Name of the Head of Department}, Head, Computer Science and Engineering Department, the entire faculty and staff of the Computer Science and Engineering Department, and our friends who devoted their valuable time and helped us in all possible ways towards the successful completion of this project.
+
+Lastly, we would like to thank our families for their unyielding love and encouragement.
+
+\vspace{8pt}\noindent Date: \PH{date}\\[6pt]
+\begin{tabular}{p{3cm}p{5cm}p{4cm}}
+\toprule \textbf{Roll No.} & \textbf{Name} & \textbf{Signature}\\\midrule
+102383007 & Aditya Singh & \\
+102317274 & Pranav Totawar & \\
+102317134 & Bairy Shreyas & \\
+102303376 & Dhruv Kumar & \\
+102317168 & Pinninti Sriram & \\\bottomrule
+\end{tabular}
+
+{\singlespacing
+\tableofcontents
+\listoffigures\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoftables\addcontentsline{toc}{chapter}{LIST OF TABLES}}
+
+\chapter*{LIST OF ABBREVIATIONS}\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
+{\singlespacing
+\begin{tabular}{@{}p{2.6cm}p{11cm}@{}}
+AAMF & Adversarial-Aware Monitoring Framework\\
+ADWIN & Adaptive Windowing\\
+API & Application Programming Interface\\
+ASR & Attack Success Rate\\
+AUROC & Area Under the Receiver Operating Characteristic Curve\\
+BH & Benjamini--Hochberg (false-discovery-rate procedure)\\
+BPDA & Backward Pass Differentiable Approximation\\
+CDF & Cumulative Distribution Function\\
+CIFAR & Canadian Institute For Advanced Research (dataset)\\
+CNN & Convolutional Neural Network\\
+CPU & Central Processing Unit\\
+C\&W & Carlini and Wagner (attack)\\
+CVD & Colour-Vision Deficiency\\
+DDM & Drift Detection Method\\
+DFD & Data Flow Diagram\\
+FGSM & Fast Gradient Sign Method\\
+FPR & False Positive Rate\\
+FR / NFR & Functional / Non-Functional Requirement\\
+HTTP & Hypertext Transfer Protocol\\
+IEEE & Institute of Electrical and Electronics Engineers\\
+ISO/IEC & International Organization for Standardization / International Electrotechnical Commission\\
+KPI & Key Performance Indicator\\
+KS & Kolmogorov--Smirnov (test)\\
+kNN & $k$-Nearest Neighbours\\
+MC & Monte Carlo\\
+ML & Machine Learning\\
+MSP & Maximum Softmax Probability\\
+NIST & National Institute of Standards and Technology\\
+OOD & Out-of-Distribution\\
+PGD & Projected Gradient Descent\\
+PSI & Population Stability Index\\
+SQL & Structured Query Language\\
+SRS & Software Requirements Specification\\
+TPR & True Positive Rate\\
+UI & User Interface\\
+UML & Unified Modeling Language\\
+WBS & Work Breakdown Structure\\
+\end{tabular}}

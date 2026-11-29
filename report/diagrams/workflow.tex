@@ -1,0 +1,33 @@
+\documentclass[border=6pt]{standalone}
+\input{_style}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm]
+\tikzset{dec/.style={diamond, aspect=2.4, draw=orange!70!black, fill=orange!12, font=\small, align=center, inner sep=1pt}}
+\node[box=gray] (in) {Image arrives (client or simulator)};
+\node[box, below=of in] (val) {Validate: decodable, $3{\times}32{\times}32$, finite, in $[0,1]$};
+\node[box, below=of val] (fw) {Single forward pass: logits $z$, embedding $e$, prediction $\hat y$};
+\node[box=teal, below=of fw] (ind) {Indicators $s_k$: squeeze (2 passes), Mahalanobis};
+\node[box=teal, below=of ind] (fu) {$p_k$ from clean CDF; fused $F=-2\sum_k \log p_k$};
+\node[dec, below=of fu] (h) {$F\ge\tau_{H}$, or\\$F\ge\tau_M$ \& (drift sustained\\or cluster)?};
+\node[box=red, right=12mm of h] (H) {HIGH: withhold $\hat y$,\\serve fallback, HIGH alert};
+\node[dec, below=7mm of h] (m) {$F\ge\tau_M$?};
+\node[box=orange, right=12mm of m] (M) {MEDIUM: serve + flag + alert};
+\node[dec, below=7mm of m] (l) {$F\ge\tau_L$, drift warn,\\or conf.\ $<0.5$?};
+\node[box=yellow, right=12mm of l] (L) {LOW: serve + annotation};
+\node[box=green, below=7mm of l] (N) {NORMAL: serve};
+\node[box=violet, left=14mm of m] (dw) {Push features to drift window\\(only if NORMAL/LOW)};
+\node[dec, below=6mm of dw] (wf) {Window full?};
+\node[box=violet, below=6mm of wf] (wt) {KS-BH, $\chi^2$, PSI test\\$\rightarrow$ STABLE / WARN / SUSTAINED};
+\node[dec, below=6mm of wt] (rq) {Newly sustained?\\suspicious rate $>3\times$FPR?};
+\node[box=gray, below=6mm of rq] (ev) {RETRAIN\_REQUESTED (approval)\\or RETRAIN\_BLOCKED};
+\node[box=violet] (db) at ($(N |- ev.south)+(0,-14mm)$) {Persist prediction, indicators, thresholds, action, config id; alert if MEDIUM/HIGH};
+\draw[arr] (in)--(val); \draw[arr] (val)--(fw); \draw[arr] (fw)--(ind); \draw[arr] (ind)--(fu); \draw[arr] (fu)--(h);
+\draw[arr] (h)--node[lbl,above]{yes}(H); \draw[arr] (h)--node[lbl,right]{no}(m);
+\draw[arr] (m)--node[lbl,above]{yes}(M); \draw[arr] (m)--node[lbl,right]{no}(l);
+\draw[arr] (l)--node[lbl,above]{yes}(L); \draw[arr] (l)--node[lbl,right]{no}(N);
+\draw[arr] (N)--(db); \draw[arr] (L.east)-|++(6mm,-30mm)|-(db.east); \draw[arr] (M.east)-|++(9mm,0)|-(db.east); \draw[arr] (H.east)-|++(12mm,0)|-(db.east);
+\draw[darr] (fu.west) -| (dw.north);
+\draw[arr] (dw)--(wf); \draw[arr] (wf)--node[lbl,right]{yes}(wt); \draw[arr] (wt)--(rq); \draw[arr] (rq)--node[lbl,right]{yes}(ev);
+\draw[darr] (ev.south) -- node[lbl,right]{event} (ev.south |- db.north);
+\end{tikzpicture}
+\end{document}

@@ -13,6 +13,7 @@ ResNet-20 reproduces its published 92.12% test accuracy on them
 original, uncompressed images (not a JPEG re-encoding).
 """
 import hashlib
+import socket
 import shutil
 import subprocess
 import sys
@@ -89,6 +90,7 @@ def try_mirror(tmp: Path) -> bool:
 
 
 def main() -> int:
+    socket.setdefaulttimeout(60)  # never hang forever on a slow/blocked host
     if verify():
         print("CIFAR-10 binaries already present and verified:", CIFAR_DIR)
         return 0

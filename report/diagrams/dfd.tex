@@ -1,0 +1,39 @@
+\documentclass[border=6pt]{standalone}
+\input{_style}
+\begin{document}
+\begin{tikzpicture}
+\tikzset{proc/.style={circle, draw=blue!70!black, fill=blue!10, align=center, font=\scriptsize, minimum size=17mm, inner sep=1pt},
+ store/.style={draw=violet!70!black, fill=violet!8, font=\scriptsize, align=left, minimum width=34mm, minimum height=6mm},
+ ext/.style={draw, fill=gray!15, font=\small, minimum height=9mm, align=center}}
+\node[ext] (ev) at (2.4,0) {Evaluator\\(simulator)};
+\node[store] (d1) at (7.4,0) {D1 Clean reference \& calibration};
+\node[ext] (cl) at (0,-2.4) {Client};
+\node[proc] (p1) at (2.4,-2.4) {1.0\\Pre-\\process};
+\node[proc] (p2) at (4.9,-2.4) {2.0\\Classify\\(1 pass)};
+\node[proc] (p3) at (7.4,-2.4) {3.0\\Compute\\indicators};
+\node[proc] (p4) at (4.9,-5.0) {4.0\\Drift\\window test};
+\node[proc] (p5) at (7.4,-5.0) {5.0\\Fuse \&\\decide};
+\node[proc] (p6) at (10.0,-5.0) {6.0\\Respond};
+\node[store] (d3) at (6.0,-7.3) {D3 Drift windows, events, retrain queue};
+\node[store] (d2) at (10.6,-7.3) {D2 Predictions \& alerts};
+\node[proc] (p7) at (2.4,-7.3) {7.0\\Render\\dashboard};
+\node[ext] (op) at (0,-7.3) {Operator};
+\draw[arr] (cl)--node[lbl,above]{image}(p1);
+\draw[arr] (ev)--node[lbl,right]{perturbed image}(p1);
+\draw[arr] (p1)--node[lbl,above]{tensor}(p2);
+\draw[arr] (p2)--node[lbl,above]{logits, emb.}(p3);
+\draw[arr] (p2)--node[lbl,left]{features}(p4);
+\draw[arr] (p3)--node[lbl,right]{scores}(p5);
+\draw[arr] (p4)--node[lbl,above]{state}(p5);
+\draw[arr] (p5)--node[lbl,above]{severity}(p6);
+\draw[arr] (d1)--node[lbl,right]{CDFs, Gaussians}(p3);
+\draw[arr] (6.0,-0.3) -- node[lbl,left,pos=0.25]{drift ref.} (6.0,-3.9) -- (p4.north east);
+\draw[arr] (p6) -- (p6 |- d2.north);
+\draw[arr] (p4) -- (p4 |- d3.north);
+\draw[arr] (p5)--(d3.north -| p5);
+\draw[arr] (d3.west) -- (p7.east);
+\draw[arr] (d2.south) -- ++(0,-0.6) -| node[lbl,below,pos=0.25]{history} (p7.south);
+\draw[arr] (p7)--node[lbl,above]{KPIs}(op);
+\draw[arr] (p6.east) -- ++(0.5,0) |- node[lbl,above,pos=0.75]{prediction or fallback} ($(cl.north)+(0,0.9)$) -- (cl.north);
+\end{tikzpicture}
+\end{document}
