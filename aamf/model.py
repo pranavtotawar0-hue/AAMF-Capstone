@@ -36,6 +36,14 @@ class SmallCNN(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.fc(self.embed(x))
 
+    def forward_features(self, x: torch.Tensor):
+        """Single pass returning (logits, embedding)."""
+        e = self.embed(x)
+        return self.fc(e), e
+
+    def head(self, e: torch.Tensor) -> torch.Tensor:
+        return self.fc(e)
+
 
 class _BasicBlock(nn.Module):
     def __init__(self, in_planes, planes, stride=1):
@@ -107,9 +115,61 @@ class ResNet20Wrap(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x)
 
+    def forward_features(self, x: torch.Tensor):
+        """Single forward pass returning (logits, 64-d embedding).
+
+        The mid-semester runtime called ``model(x)`` and ``model.embed(x)``
+        separately (two full passes); this computes both from one pass.
+        """
+        e = self.embed(x)
+        return self.net.fc(e), e
+
+    def head(self, e: torch.Tensor) -> torch.Tensor:
+        return self.net.fc(e)
+
 
 def load_resnet20(pretrained: bool = False) -> ResNet20Wrap:
+    """Build the ResNet-20 skeleton. Weights come from the checkpoint file."""
     return ResNet20Wrap(CifarResNet20())
+
+
+class ModelLoadError(RuntimeError):
+    pass
+
+
+def load_checkpoint(path, expected_arch=None):
+    """Load a checkpoint dict, raising a clear error if it is missing/corrupt."""
+    from pathlib import Path
+
+    p = Path(path)
+    if not p.exists():
+        raise ModelLoadError(f"checkpoint not found: {p}")
+    try:
+        ckpt = torch.load(p, map_location="cpu", weights_only=False)
+    except Exception as e:  # truncated / wrong format
+        raise ModelLoadError(f"could not read checkpoint {p}: {e}") from e
+    if not isinstance(ckpt, dict) or "state_dict" not in ckpt:
+        raise ModelLoadError(f"{p} is not an AAMF checkpoint (no state_dict)")
+    arch = ckpt.get("arch", "smallcnn")
+    if expected_arch and arch != expected_arch:
+        raise ModelLoadError(f"{p}: expected arch {expected_arch}, found {arch}")
+    try:
+        model = build_model(arch, state_dict=ckpt["state_dict"])
+    except RuntimeError as e:
+        raise ModelLoadError(f"{p}: weights do not match arch {arch}: {e}") from e
+    model.eval()
+    return model, ckpt
+
+
+def state_checksum(model: nn.Module) -> str:
+    """SHA1 over the parameters — used to prove the monitor never mutates the model (NFR-S1)."""
+    import hashlib
+
+    h = hashlib.sha1()
+    for k, v in sorted(model.state_dict().items()):
+        h.update(k.encode())
+        h.update(v.detach().cpu().numpy().tobytes())
+    return h.hexdigest()[:16]
 
 
 def build_model(arch: str = "resnet20", state_dict=None):

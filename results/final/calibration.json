@@ -1,0 +1,140 @@
+{
+  "meta": {
+    "generated_utc": "2026-11-29 10:30:37",
+    "seed": 0,
+    "model_version": "resnet20-chenyaofo-v1",
+    "model_checksum": "5de59cad6441f352",
+    "splits": {
+      "reference": {
+        "n": 10000,
+        "source": "train",
+        "sha1": "16b7fab68676"
+      },
+      "calib": {
+        "n": 5000,
+        "source": "test",
+        "sha1": "6ab83442f91f"
+      },
+      "calib_a": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "0cfad772a109"
+      },
+      "calib_b": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "d120710fb3b0"
+      },
+      "dev": {
+        "n": 1000,
+        "source": "test",
+        "sha1": "25991129687f"
+      },
+      "eval": {
+        "n": 4000,
+        "source": "test",
+        "sha1": "d9ed49e8dfc2"
+      },
+      "train": {
+        "n": 50000,
+        "source": "train",
+        "sha1": "516dee9f08a1"
+      }
+    },
+    "torch": "2.15.0+cu132",
+    "python": "3.13.18",
+    "cpu_threads": 2,
+    "host": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
+  },
+  "config_id": "039293ff6a",
+  "deployed": {
+    "medium": {
+      "target_fpr": 0.05,
+      "threshold": 0.9856,
+      "realised_fpr_calib_b": 0.0528,
+      "realised_fpr_eval": 0.05125
+    },
+    "high": {
+      "target_fpr": 0.01,
+      "threshold": 0.9968,
+      "realised_fpr_calib_b": 0.0112,
+      "realised_fpr_eval": 0.0115
+    },
+    "low": {
+      "target_fpr": 0.2,
+      "threshold": 0.9396,
+      "realised_fpr_calib_b": 0.2004,
+      "realised_fpr_eval": 0.1875
+    },
+    "indicators": [
+      "maha",
+      "squeeze",
+      "knn",
+      "margin"
+    ],
+    "fusion_rule": "max"
+  },
+  "per_indicator": {
+    "msp": {
+      "calib_a_mean": 0.03724578874111176,
+      "calib_a_std": 0.10535607834931254,
+      "eval_fpr_at_5pct": 0.0435
+    },
+    "entropy": {
+      "calib_a_mean": 0.10183765375496101,
+      "calib_a_std": 0.24552779868492436,
+      "eval_fpr_at_5pct": 0.0385
+    },
+    "margin": {
+      "calib_a_mean": -9.510580601263046,
+      "calib_a_std": 4.957171164918077,
+      "eval_fpr_at_5pct": 0.04225
+    },
+    "energy": {
+      "calib_a_mean": -12.073290984153747,
+      "calib_a_std": 3.7293618534873456,
+      "eval_fpr_at_5pct": 0.043
+    },
+    "squeeze": {
+      "calib_a_mean": 0.3313666255149685,
+      "calib_a_std": 0.5853373984650394,
+      "eval_fpr_at_5pct": 0.045
+    },
+    "maha": {
+      "calib_a_mean": 7.774642300318942,
+      "calib_a_std": 1.6186420629338218,
+      "eval_fpr_at_5pct": 0.04925
+    },
+    "maha_global": {
+      "calib_a_mean": 7.221076669250398,
+      "calib_a_std": 1.3718715629350247,
+      "eval_fpr_at_5pct": 0.05525
+    },
+    "knn": {
+      "calib_a_mean": 0.025018835830688476,
+      "calib_a_std": 0.02115428860033312,
+      "eval_fpr_at_5pct": 0.041
+    },
+    "instability": {
+      "calib_a_mean": 0.01432573820117546,
+      "calib_a_std": 0.03622161571925715,
+      "eval_fpr_at_5pct": 0.04075
+    }
+  },
+  "psi_null_q99": {
+    "16": 1.9094757562231317,
+    "32": 0.6922461005936039,
+    "64": 0.2148284555766447,
+    "128": 0.09522891278744987,
+    "256": 0.04888582253078078,
+    "512": 0.02373351715868504
+  },
+  "psi_null_mean": {
+    "16": 1.5539942713876633,
+    "32": 0.5009222010214247,
+    "64": 0.16378985695925125,
+    "128": 0.07633323256340264,
+    "256": 0.03871638261311931,
+    "512": 0.020111230530086753
+  }
+}

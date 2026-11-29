@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/cifar10/
+data/quarantine/
+data/aamf_*.db
+data/*.db-journal
+results/final/cache/
+*.log
