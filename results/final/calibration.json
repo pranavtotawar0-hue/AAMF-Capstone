@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_utc": "2026-11-29 10:30:37",
+    "generated_utc": "2026-11-29 10:42:09",
     "seed": 0,
     "model_version": "resnet20-chenyaofo-v1",
     "model_checksum": "5de59cad6441f352",
@@ -46,33 +46,31 @@
     "cpu_threads": 2,
     "host": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
   },
-  "config_id": "039293ff6a",
+  "config_id": "fa08b9952a",
   "deployed": {
     "medium": {
       "target_fpr": 0.05,
-      "threshold": 0.9856,
-      "realised_fpr_calib_b": 0.0528,
-      "realised_fpr_eval": 0.05125
+      "threshold": 9.860610035816837,
+      "realised_fpr_calib_b": 0.05,
+      "realised_fpr_eval": 0.05075
     },
     "high": {
       "target_fpr": 0.01,
-      "threshold": 0.9968,
-      "realised_fpr_calib_b": 0.0112,
-      "realised_fpr_eval": 0.0115
+      "threshold": 13.283784827594172,
+      "realised_fpr_calib_b": 0.01,
+      "realised_fpr_eval": 0.01
     },
     "low": {
       "target_fpr": 0.2,
-      "threshold": 0.9396,
-      "realised_fpr_calib_b": 0.2004,
-      "realised_fpr_eval": 0.1875
+      "threshold": 6.451612839282358,
+      "realised_fpr_calib_b": 0.2,
+      "realised_fpr_eval": 0.20175
     },
     "indicators": [
-      "maha",
       "squeeze",
-      "knn",
-      "margin"
+      "maha"
     ],
-    "fusion_rule": "max"
+    "fusion_rule": "fisher"
   },
   "per_indicator": {
     "msp": {

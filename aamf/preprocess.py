@@ -75,3 +75,37 @@ def apply_drift(t: torch.Tensor, strength: float = 0.55) -> torch.Tensor:
     mean = torch.tensor(CIFAR_MEAN, device=t.device).view(1, 3, 1, 1)
     std = torch.tensor(CIFAR_STD, device=t.device).view(1, 3, 1, 1)
     return (x - mean) / std
+
+
+# ---------------------------------------------------------------------------
+# Pixel-space helpers used by the final pipeline (no normalisation: the
+# pipeline normalises once, right before the single forward pass).
+# ---------------------------------------------------------------------------
+_to_pixels = transforms.Compose([transforms.Resize((32, 32)), transforms.ToTensor()])
+
+
+def to_pixels(src: Union[bytes, str, Image.Image]) -> torch.Tensor:
+    """Image -> float pixels in [0,1], shape (1,3,32,32).  Raises ValueError on bad input."""
+    try:
+        img = load_image(src)
+    except Exception as e:
+        raise ValueError(f"could not decode image: {e}") from e
+    return _to_pixels(img).unsqueeze(0)
+
+
+def pixels_to_data_url(pix: torch.Tensor, size: int = 128) -> str:
+    import base64
+
+    arr = (pix[0].clamp(0, 1).permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)
+    im = Image.fromarray(arr).resize((size, size), Image.NEAREST)
+    buf = BytesIO()
+    im.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def colour_shift(pix: torch.Tensor, strength: float = 0.55, seed: int = 0) -> torch.Tensor:
+    """Pixel-space version of the mid-semester ``apply_drift`` colour/gamma shift."""
+    shift = torch.tensor([0.18, -0.12, 0.22]).view(1, 3, 1, 1)
+    x = (pix + strength * shift).clamp(0, 1).pow(1.0 + 0.6 * strength)
+    g = torch.Generator().manual_seed(seed)
+    return (x + torch.randn(x.shape, generator=g) * (0.04 * strength)).clamp(0, 1)

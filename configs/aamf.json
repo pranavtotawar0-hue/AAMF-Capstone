@@ -1,0 +1,8 @@
+{
+  "indicators": [
+    "squeeze",
+    "maha"
+  ],
+  "fusion_rule": "fisher",
+  "window_size": 128
+}

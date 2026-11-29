@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -15,37 +17,70 @@ from aamf.config import SAMPLE_DIR
 
 WEB = ROOT / "web"
 from aamf.db import (
+    decide_retrain_request,
     get_thresholds,
     init_db,
     list_alerts,
+    list_drift_windows,
+    list_retrain_requests,
+    list_system_events,
+    record_config_change,
+    reset_runtime_tables,
     list_predictions,
     summary,
     update_alert,
     update_thresholds,
 )
 from aamf.runtime import (
+    ATTACKS,
+    DRIFTS,
     analyze_bytes,
-    analyze_path,
     compare_bytes,
     load_runtime,
+    pipeline,
     probe_accuracy,
+    simulate_attack,
     simulate_drift,
     simulate_fgsm,
 )
+from aamf.model import ModelLoadError
+from aamf.pipeline import ArtifactsMissing
 
-app = FastAPI(title="AAMF API", version="0.9.0")
+MAX_UPLOAD = 5 * 1024 * 1024
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    init_db()
+    load_runtime()
+    yield
+
+
+app = FastAPI(title="AAMF API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://127.0.0.1:8501", "http://localhost:8501", "http://127.0.0.1:8000"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-@app.on_event("startup")
-def _startup():
-    init_db()
-    load_runtime()
+async def _read(file: UploadFile) -> bytes:
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "empty file")
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "file too large (5 MB max)")
+    return data
+
+
+def _safe(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except (ModelLoadError, ArtifactsMissing) as e:
+        raise HTTPException(503, str(e))
 
 
 @app.get("/health")
@@ -72,35 +107,56 @@ def sample_file(name: str):
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
-    data = await file.read()
-    if not data:
-        raise HTTPException(400, "empty file")
-    return analyze_bytes(data, image_name=file.filename or "upload")
+    data = await _read(file)
+    return _safe(analyze_bytes, data, image_name=file.filename or "upload")
+
+
+def _check_attack(attack: str, eps: float):
+    if attack not in ATTACKS:
+        raise HTTPException(400, f"attack must be one of {ATTACKS}")
+    if not 0 <= eps <= 32 / 255:
+        raise HTTPException(400, "eps must be in [0, 32/255]")
 
 
 @app.post("/simulate/fgsm")
-async def sim_fgsm(file: UploadFile = File(...), eps: float = 0.04):
-    data = await file.read()
-    return simulate_fgsm(data, image_name=file.filename or "upload", eps=eps)
+async def sim_fgsm(file: UploadFile = File(...), eps: float = 8 / 255):
+    _check_attack("fgsm", eps)
+    data = await _read(file)
+    return _safe(simulate_fgsm, data, image_name=file.filename or "upload", eps=eps)
+
+
+@app.post("/simulate/attack")
+async def sim_attack(file: UploadFile = File(...), attack: str = "pgd", eps: float = 8 / 255):
+    _check_attack(attack, eps)
+    data = await _read(file)
+    return _safe(simulate_attack, data, attack, eps, file.filename or "upload")
 
 
 @app.post("/simulate/drift")
-async def sim_drift(file: UploadFile = File(...), strength: float = 0.7):
-    data = await file.read()
-    return simulate_drift(data, image_name=file.filename or "upload", strength=strength)
+async def sim_drift(file: UploadFile = File(...), strength: float = 0.7, kind: str = "colour", severity: int = 3):
+    if kind not in DRIFTS or not 1 <= severity <= 5 or not 0 <= strength <= 2:
+        raise HTTPException(400, f"kind in {DRIFTS}, severity 1-5, strength 0-2")
+    data = await _read(file)
+    return _safe(simulate_drift, data, image_name=file.filename or "upload", strength=strength, kind=kind,
+                 severity=severity)
+
+
+def _sample_path(name: str):
+    path = (SAMPLE_DIR / name).resolve()
+    if path.parent != SAMPLE_DIR.resolve() or path.suffix.lower() != ".png" or not path.exists():
+        raise HTTPException(404, f"sample {name} not found")
+    return path
 
 
 @app.post("/predict/sample/{name}")
-def predict_sample(name: str, mode: str = "clean"):
-    path = SAMPLE_DIR / name
-    if not path.exists():
-        raise HTTPException(404, f"sample {name} not found")
-    data = path.read_bytes()
-    if mode == "fgsm":
-        return simulate_fgsm(data, image_name=name)
+def predict_sample(name: str, mode: str = "clean", eps: float = 8 / 255):
+    data = _sample_path(name).read_bytes()
+    if mode in ATTACKS:
+        _check_attack(mode, eps)
+        return _safe(simulate_attack, data, mode, eps, name)
     if mode == "drift":
-        return simulate_drift(data, image_name=name)
-    return analyze_bytes(data, image_name=name)
+        return _safe(simulate_drift, data, image_name=name)
+    return _safe(analyze_bytes, data, image_name=name)
 
 
 @app.get("/samples")
@@ -110,11 +166,9 @@ def samples():
 
 
 @app.post("/compare/sample/{name}")
-def compare_sample(name: str):
-    path = SAMPLE_DIR / name
-    if not path.exists():
-        raise HTTPException(404, f"sample {name} not found")
-    return compare_bytes(path.read_bytes(), name=name)
+def compare_sample(name: str, attack: str = "pgd", eps: float = 8 / 255):
+    _check_attack(attack, eps)
+    return _safe(compare_bytes, _sample_path(name).read_bytes(), name=name, attack=attack, eps=eps)
 
 
 @app.get("/probe")
@@ -178,7 +232,10 @@ def escalate(alert_id: str, body: AlertAction = AlertAction()):
 
 @app.get("/config")
 def cfg_get():
-    return get_thresholds()
+    """Legacy threshold row plus the live, calibrated monitor configuration."""
+    p = pipeline()
+    return {**get_thresholds(), "live": {**p.cfg.to_dict(), "config_id": p.cfg.config_id,
+                                         "thresholds": p.th.__dict__}}
 
 
 class ThresholdIn(BaseModel):
@@ -193,13 +250,66 @@ class ThresholdIn(BaseModel):
 @app.put("/config")
 def cfg_put(body: ThresholdIn):
     payload = {k: v for k, v in body.model_dump().items() if v is not None}
-    return update_thresholds(payload)
+    payload.pop("adv_th", None)  # detector thresholds come from clean calibration, not operators
+    row = update_thresholds(payload)
+    live = {}
+    if "window_size" in payload:
+        live["window_size"] = int(payload["window_size"])
+    for k in ("psi_warn", "psi_crit", "min_conf"):
+        if k in payload:
+            live[k] = float(payload[k])
+    if live:
+        try:
+            p = load_runtime(**live)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        record_config_change(p.cfg.config_id, {"event": "operator_update", **payload})
+    return row
 
 
 @app.get("/models")
 def models():
     s = summary(50)
-    return {"live": s.get("model"), "items": [s.get("model")]}
+    return {"live": s.get("model"), "items": [s.get("model")], "control": pipeline().control.info(),
+            "primary_unchanged": pipeline().control.verify_primary_unchanged()}
+
+
+@app.get("/events")
+def events(limit: int = 100):
+    return {"items": list_system_events(limit)}
+
+
+@app.get("/drift/windows")
+def drift_windows(limit: int = 200):
+    p = pipeline()
+    return {"items": list_drift_windows(limit), "state": p.drift.state, "fill": p.drift.fill(),
+            "window_size": p.drift.w}
+
+
+@app.get("/retrain")
+def retrain_list():
+    return {"items": list_retrain_requests(), "note": "approval is recorded only; no code path starts training"}
+
+
+class RetrainDecision(BaseModel):
+    approve: bool
+    note: Optional[str] = ""
+
+
+@app.post("/retrain/{request_id}")
+def retrain_decide(request_id: str, body: RetrainDecision):
+    row = decide_retrain_request(request_id, body.approve, "operator", body.note or "")
+    if not row:
+        raise HTTPException(404, "request not found")
+    return row
+
+
+@app.post("/reset")
+def reset():
+    """Clear live traffic tables and restart the monitor state (demo helper)."""
+    reset_runtime_tables()
+    load_runtime()
+    return {"ok": True}
 
 
 app.mount("/assets", StaticFiles(directory=str(WEB / "assets")), name="assets")

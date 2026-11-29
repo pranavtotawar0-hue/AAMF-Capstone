@@ -79,9 +79,9 @@ class MonitorConfig:
     # ---- detection ----
     target_fpr: float = 0.05            # per-sample MEDIUM threshold on clean calibration data
     high_fpr: float = 0.01              # stricter HIGH band (one fifth of target)
-    fusion_rule: str = "max"            # max | mean | fisher  (see aamf.detectors.fuse)
+    fusion_rule: str = "fisher"         # max | mean | fisher  (chosen on dev split, results/final/selection.json)
     low_fpr: float = 0.20               # LOW ("borderline") band, annotation only
-    indicators: List[str] = field(default_factory=lambda: ["maha", "squeeze", "knn", "margin"])
+    indicators: List[str] = field(default_factory=lambda: ["squeeze", "maha"])
     instability_passes: int = 8
     instability_sigma: float = 0.25     # noise std relative to per-dim embedding std
     selective_instability: bool = True  # only run instability for borderline samples

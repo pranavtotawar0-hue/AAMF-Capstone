@@ -139,7 +139,7 @@ class WindowResult:
         return self.__dict__.copy()
 
 
-def test_window(ref: DriftReference, window: np.ndarray, pred: np.ndarray, alpha: float = 0.01,
+def evaluate_window(ref: DriftReference, window: np.ndarray, pred: np.ndarray, alpha: float = 0.01,
                 psi_null_q: float = 0.99, use_psi: bool = True, use_ks: bool = True,
                 use_chi2: bool = True) -> WindowResult:
     n = len(window)
@@ -196,7 +196,7 @@ class DriftMonitor:
         self._pred.append(int(pred))
         if len(self._feat) < self.w:
             return None
-        res = test_window(self.ref, np.stack(self._feat), np.asarray(self._pred), self.alpha)
+        res = evaluate_window(self.ref, np.stack(self._feat), np.asarray(self._pred), self.alpha)
         self._feat.clear()
         self._pred.clear()
         self.run = self.run + 1 if res.flagged else 0
