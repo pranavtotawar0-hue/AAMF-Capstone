@@ -55,7 +55,7 @@ def fig_detection():
     df = a[a.condition == "DeepFool"]
     if len(df):
         ax.axhline(float(df.flag_rate_medium.iloc[0]), color=S[2], lw=2, ls=":",
-                   label=f"DeepFool (unseen, unbounded) — {float(df.flag_rate_medium.iloc[0]):.2f}")
+                   label=f"DeepFool (unseen family, unbounded): {float(df.flag_rate_medium.iloc[0]):.2f}")
     clean = pd.read_json(R / "detection.json", typ="series")["clean"]
     ax.axhline(clean["fpr_medium"], color=INK2, lw=1, ls="-.", label=f"clean FPR {clean['fpr_medium']:.3f}")
     ax.set_xscale("log", base=2)
@@ -64,7 +64,7 @@ def fig_detection():
     ax.set_ylabel("TPR on successful attacks")
     ax.set_ylim(0, 1.02)
     ax.set_title("Detection at the 5% clean-FPR operating point (eval split)", loc="left")
-    ax.legend(fontsize=8, loc="center right")
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
     save(fig, "fig1_detection_vs_eps.png")
 
 
@@ -83,7 +83,7 @@ def fig_indicators():
         ax.set_xlim(0, 1.05)
         ax.set_title(f"{c}" + (f" ε={int(e)}/255" if e else ""), loc="left", fontsize=10)
         ax.set_xlabel("AUROC (clean vs successful attack)")
-    fig.suptitle("Individual indicators — AUROC < 0.5 means the signal is inverted", x=0.01, ha="left")
+    fig.suptitle("Individual indicators — AUROC < 0.5 means the signal is inverted", x=0.01, ha="left", y=1.04)
     save(fig, "fig2_indicator_auroc.png")
 
 
@@ -106,7 +106,7 @@ def fig_fusion():
         ax.set_ylim(0, 1.05)
     np.atleast_1d(axes)[0].set_ylabel("TPR @ 5% clean FPR")
     np.atleast_1d(axes)[0].legend(title="fusion rule", fontsize=8)
-    fig.suptitle("Fusion rules by indicator set (rightmost set = the mid-sem design's indicators)", x=0.01, ha="left")
+    fig.suptitle("Fusion rules by indicator set (rightmost set = the mid-sem design's indicators)", x=0.01, ha="left", y=1.06)
     save(fig, "fig3_fusion_rules.png")
 
 
@@ -154,20 +154,27 @@ def fig_mixed():
 
 def fig_adaptive():
     a = pd.read_csv(R / "adaptive.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.3), sharey=True)
-    for ax, eps in zip(axes, sorted(a.eps_255.unique())):
-        q = a[a.eps_255 == eps].sort_values("lambda")
-        lam = q["lambda"].replace(0, 0.03)
-        for i, (col, lab) in enumerate([("attack_success_rate", "attack success"),
-                                        ("tpr_medium_on_successful", "detected (of successful)"),
-                                        ("evasion_rate", "success AND undetected")]):
-            ax.plot(lam, q[col], "-o", color=S[i], label=lab)
-        ax.set_xscale("log")
-        ax.set_xlabel("λ (weight on detector evasion; 0 plotted at 0.03)")
-        ax.set_title(f"Adaptive PGD-20, ε={int(eps)}/255", loc="left")
-        ax.set_ylim(0, 1.05)
-    axes[0].set_ylabel("rate")
-    axes[0].legend(fontsize=8)
+    objs = [("ce", "cross-entropy objective (PGD-20)"), ("margin", "C&W hinge objective (PGD-50, κ=5)")]
+    eps_list = sorted(a.eps_255.unique())
+    fig, axes = plt.subplots(2, len(eps_list), figsize=(9, 6), sharey=True, sharex=True)
+    for r, (obj, title) in enumerate(objs):
+        for c, eps in enumerate(eps_list):
+            ax = axes[r, c]
+            q = a[(a.objective == obj) & (a.eps_255 == eps)].sort_values("lambda")
+            lam = q["lambda"].replace(0, 0.03)
+            for i, (col, lab) in enumerate([("attack_success_rate", "attack success"),
+                                            ("tpr_medium_on_successful", "detected (of successful)"),
+                                            ("evasion_rate", "success AND undetected")]):
+                ax.plot(lam, q[col], "-o", color=S[i], label=lab)
+            ax.set_xscale("log")
+            ax.set_ylim(0, 1.05)
+            ax.set_title(f"{title}, ε={int(eps)}/255", loc="left", fontsize=9)
+            if r == 1:
+                ax.set_xlabel("λ (detector-evasion weight; λ=0 plotted at 0.03)")
+        axes[r, 0].set_ylabel("rate")
+    axes[0, 0].legend(fontsize=8, loc="center left")
+    fig.suptitle("Adaptive white-box attack against the deployed detector (eval, n=500)", x=0.01, ha="left", y=1.01)
+    fig.tight_layout()
     save(fig, "fig6_adaptive.png")
 
 

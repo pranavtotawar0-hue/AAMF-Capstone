@@ -1,0 +1,12 @@
+condition,primary,fallback
+clean (4000),0.92,0.843
+FGSM@8 vs primary (transfer),0.152,0.741
+PGD-10@4 vs primary (transfer),0.0,0.801
+PGD-10@8 vs primary (transfer),0.0,0.784
+PGD-10@16 vs primary (transfer),0.0,0.76
+DeepFool vs primary (transfer),0.061,0.831
+gaussian_noise@3,0.261,0.802
+brightness@3,0.911,0.822
+contrast@3,0.731,0.569
+gaussian_blur@3,0.638,0.743
+jpeg@3,0.74,0.798

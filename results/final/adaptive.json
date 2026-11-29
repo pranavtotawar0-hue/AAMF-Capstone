@@ -1,0 +1,389 @@
+{
+  "meta": {
+    "generated_utc": "2026-11-29 11:56:12",
+    "seed": 0,
+    "model_version": "resnet20-chenyaofo-v1",
+    "model_checksum": "5de59cad6441f352",
+    "splits": {
+      "reference": {
+        "n": 10000,
+        "source": "train",
+        "sha1": "16b7fab68676"
+      },
+      "calib": {
+        "n": 5000,
+        "source": "test",
+        "sha1": "6ab83442f91f"
+      },
+      "calib_a": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "0cfad772a109"
+      },
+      "calib_b": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "d120710fb3b0"
+      },
+      "dev": {
+        "n": 1000,
+        "source": "test",
+        "sha1": "25991129687f"
+      },
+      "eval": {
+        "n": 4000,
+        "source": "test",
+        "sha1": "d9ed49e8dfc2"
+      },
+      "train": {
+        "n": 50000,
+        "source": "train",
+        "sha1": "516dee9f08a1"
+      }
+    },
+    "torch": "2.15.0+cu132",
+    "python": "3.13.18",
+    "cpu_threads": 2,
+    "host": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "split": "eval",
+    "n": 500,
+    "variants": [
+      [
+        "ce",
+        [
+          0.0,
+          0.1,
+          0.3,
+          1.0,
+          3.0,
+          10.0
+        ]
+      ],
+      [
+        "margin",
+        [
+          0.0,
+          0.3,
+          1.0,
+          3.0,
+          10.0
+        ]
+      ]
+    ],
+    "steps": {
+      "ce": 20,
+      "margin": 50
+    },
+    "threat_model": "white-box incl. detector; BPDA for squeezing"
+  },
+  "results": [
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 4,
+      "lambda": 0.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 1.0,
+      "tpr_medium_on_successful": 0.9935064935064936,
+      "tpr_high_on_successful": 0.961038961038961,
+      "evasion_rate": 0.006493506493506494,
+      "mean_norm_maha": 0.9858138528138529,
+      "mean_norm_squeeze": 0.7869679653679654,
+      "seconds": 12.8
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 4,
+      "lambda": 0.1,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.9978354978354979,
+      "tpr_medium_on_successful": 0.9891540130151844,
+      "tpr_high_on_successful": 0.9566160520607375,
+      "evasion_rate": 0.010822510822510822,
+      "mean_norm_maha": 0.9732511930585684,
+      "mean_norm_squeeze": 0.8251574837310195,
+      "seconds": 54.9
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 4,
+      "lambda": 0.3,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.21861471861471862,
+      "tpr_medium_on_successful": 0.9405940594059405,
+      "tpr_high_on_successful": 0.8613861386138614,
+      "evasion_rate": 0.012987012987012988,
+      "mean_norm_maha": 0.9639287128712872,
+      "mean_norm_squeeze": 0.626689108910891,
+      "seconds": 51.0
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 4,
+      "lambda": 1.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.06926406926406926,
+      "tpr_medium_on_successful": 0.96875,
+      "tpr_high_on_successful": 0.90625,
+      "evasion_rate": 0.0021645021645021645,
+      "mean_norm_maha": 0.9975375,
+      "mean_norm_squeeze": 0.46752499999999997,
+      "seconds": 53.8
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 4,
+      "lambda": 3.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.04112554112554113,
+      "tpr_medium_on_successful": 0.0,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.04112554112554113,
+      "mean_norm_maha": 0.4673052631578947,
+      "mean_norm_squeeze": 0.3880421052631579,
+      "seconds": 50.1
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 4,
+      "lambda": 10.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.032467532467532464,
+      "tpr_medium_on_successful": 0.0,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.032467532467532464,
+      "mean_norm_maha": 0.15786666666666668,
+      "mean_norm_squeeze": 0.36941333333333337,
+      "seconds": 45.7
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 8,
+      "lambda": 0.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 1.0,
+      "tpr_medium_on_successful": 1.0,
+      "tpr_high_on_successful": 1.0,
+      "evasion_rate": 0.0,
+      "mean_norm_maha": 0.999982683982684,
+      "mean_norm_squeeze": 0.5701515151515152,
+      "seconds": 13.9
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 8,
+      "lambda": 0.1,
+      "n_clean_correct": 462,
+      "attack_success_rate": 1.0,
+      "tpr_medium_on_successful": 1.0,
+      "tpr_high_on_successful": 0.9956709956709957,
+      "evasion_rate": 0.0,
+      "mean_norm_maha": 0.9998848484848485,
+      "mean_norm_squeeze": 0.6493194805194805,
+      "seconds": 68.8
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 8,
+      "lambda": 0.3,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.461038961038961,
+      "tpr_medium_on_successful": 0.9859154929577465,
+      "tpr_high_on_successful": 0.9671361502347418,
+      "evasion_rate": 0.006493506493506494,
+      "mean_norm_maha": 0.9818572769953052,
+      "mean_norm_squeeze": 0.5429014084507042,
+      "seconds": 55.0
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 8,
+      "lambda": 1.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.15584415584415584,
+      "tpr_medium_on_successful": 1.0,
+      "tpr_high_on_successful": 1.0,
+      "evasion_rate": 0.0,
+      "mean_norm_maha": 1.0,
+      "mean_norm_squeeze": 0.35832777777777775,
+      "seconds": 56.1
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 8,
+      "lambda": 3.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.10822510822510822,
+      "tpr_medium_on_successful": 0.02,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.10606060606060606,
+      "mean_norm_maha": 0.555648,
+      "mean_norm_squeeze": 0.34233600000000003,
+      "seconds": 54.8
+    },
+    {
+      "objective": "ce",
+      "steps": 20,
+      "eps_255": 8,
+      "lambda": 10.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.08008658008658008,
+      "tpr_medium_on_successful": 0.0,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.08008658008658008,
+      "mean_norm_maha": 0.28974054054054055,
+      "mean_norm_squeeze": 0.27375135135135137,
+      "seconds": 54.2
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 4,
+      "lambda": 0.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 1.0,
+      "tpr_medium_on_successful": 0.5952380952380952,
+      "tpr_high_on_successful": 0.354978354978355,
+      "evasion_rate": 0.40476190476190477,
+      "mean_norm_maha": 0.5727826839826841,
+      "mean_norm_squeeze": 0.9301922077922077,
+      "seconds": 32.9
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 4,
+      "lambda": 0.3,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.9935064935064936,
+      "tpr_medium_on_successful": 0.02178649237472767,
+      "tpr_high_on_successful": 0.008714596949891068,
+      "evasion_rate": 0.9718614718614719,
+      "mean_norm_maha": 0.037362091503267976,
+      "mean_norm_squeeze": 0.21721132897603485,
+      "seconds": 136.3
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 4,
+      "lambda": 1.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.9956709956709957,
+      "tpr_medium_on_successful": 0.02826086956521739,
+      "tpr_high_on_successful": 0.008695652173913044,
+      "evasion_rate": 0.9675324675324676,
+      "mean_norm_maha": 0.035824347826086955,
+      "mean_norm_squeeze": 0.22123391304347825,
+      "seconds": 122.3
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 4,
+      "lambda": 3.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.7792207792207793,
+      "tpr_medium_on_successful": 0.002777777777777778,
+      "tpr_high_on_successful": 0.002777777777777778,
+      "evasion_rate": 0.7770562770562771,
+      "mean_norm_maha": 0.02331888888888889,
+      "mean_norm_squeeze": 0.20154555555555553,
+      "seconds": 130.6
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 4,
+      "lambda": 10.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.3354978354978355,
+      "tpr_medium_on_successful": 0.0,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.3354978354978355,
+      "mean_norm_maha": 0.02175741935483871,
+      "mean_norm_squeeze": 0.17932129032258065,
+      "seconds": 136.6
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 8,
+      "lambda": 0.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 1.0,
+      "tpr_medium_on_successful": 0.5584415584415584,
+      "tpr_high_on_successful": 0.3354978354978355,
+      "evasion_rate": 0.44155844155844154,
+      "mean_norm_maha": 0.6133549783549783,
+      "mean_norm_squeeze": 0.9093999999999999,
+      "seconds": 34.1
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 8,
+      "lambda": 0.3,
+      "n_clean_correct": 462,
+      "attack_success_rate": 1.0,
+      "tpr_medium_on_successful": 0.0021645021645021645,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.9978354978354979,
+      "mean_norm_maha": 0.04055670995670996,
+      "mean_norm_squeeze": 0.19833160173160172,
+      "seconds": 131.0
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 8,
+      "lambda": 1.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.9978354978354979,
+      "tpr_medium_on_successful": 0.004338394793926247,
+      "tpr_high_on_successful": 0.004338394793926247,
+      "evasion_rate": 0.9935064935064936,
+      "mean_norm_maha": 0.032993492407809105,
+      "mean_norm_squeeze": 0.20564511930585685,
+      "seconds": 132.9
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 8,
+      "lambda": 3.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.9761904761904762,
+      "tpr_medium_on_successful": 0.0022172949002217295,
+      "tpr_high_on_successful": 0.0,
+      "evasion_rate": 0.974025974025974,
+      "mean_norm_maha": 0.040455875831485584,
+      "mean_norm_squeeze": 0.2005631929046563,
+      "seconds": 134.5
+    },
+    {
+      "objective": "margin",
+      "steps": 50,
+      "eps_255": 8,
+      "lambda": 10.0,
+      "n_clean_correct": 462,
+      "attack_success_rate": 0.7640692640692641,
+      "tpr_medium_on_successful": 0.0028328611898017,
+      "tpr_high_on_successful": 0.0028328611898017,
+      "evasion_rate": 0.7619047619047619,
+      "mean_norm_maha": 0.04245439093484419,
+      "mean_norm_squeeze": 0.20621643059490088,
+      "seconds": 132.0
+    }
+  ]
+}

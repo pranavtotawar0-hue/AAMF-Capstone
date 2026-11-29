@@ -1,0 +1,17 @@
+config,median_ms,p95_ms,x_bare
+bare_inference,1.726,1.841,1.0
+bare_inference_plus_embedding,1.735,1.846,1.01
+forward+msp,1.934,2.182,1.12
+forward+entropy,1.864,2.041,1.08
+forward+margin,1.929,2.115,1.12
+forward+energy,1.873,2.036,1.09
+forward+maha,1.969,2.173,1.14
+forward+maha_global,1.938,2.081,1.12
+forward+knn,2.195,2.402,1.27
+forward+squeeze,5.725,5.917,3.32
+forward+instability,2.203,2.308,1.28
+"pipeline_deployed(squeeze+maha,fisher)",6.319,6.546,3.66
+pipeline_without_squeeze(maha),2.263,2.377,1.31
+pipeline_+instability_always(fisher),6.351,7.491,3.68
+"pipeline_max(maha,knn,squeeze)_selective",2.571,6.62,1.49
+"pipeline_max(maha,knn,squeeze)_always",6.028,6.467,3.49

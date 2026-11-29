@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "generated_utc": "2026-11-29 11:59:13",
+    "seed": 0,
+    "model_version": "resnet20-chenyaofo-v1",
+    "model_checksum": "5de59cad6441f352",
+    "splits": {
+      "reference": {
+        "n": 10000,
+        "source": "train",
+        "sha1": "16b7fab68676"
+      },
+      "calib": {
+        "n": 5000,
+        "source": "test",
+        "sha1": "6ab83442f91f"
+      },
+      "calib_a": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "0cfad772a109"
+      },
+      "calib_b": {
+        "n": 2500,
+        "source": "test",
+        "sha1": "d120710fb3b0"
+      },
+      "dev": {
+        "n": 1000,
+        "source": "test",
+        "sha1": "25991129687f"
+      },
+      "eval": {
+        "n": 4000,
+        "source": "test",
+        "sha1": "d9ed49e8dfc2"
+      },
+      "train": {
+        "n": 50000,
+        "source": "train",
+        "sha1": "516dee9f08a1"
+      }
+    },
+    "torch": "2.15.0+cu132",
+    "python": "3.13.18",
+    "cpu_threads": 1,
+    "host": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
+  },
+  "info": {
+    "fallback_arch": "smallcnn",
+    "fallback_params": 242826,
+    "primary_params": 272474,
+    "fallback_epochs": 15,
+    "fallback_selected_on": "calib",
+    "fallback_train_log": [
+      {
+        "epoch": 1,
+        "train_loss": 1.6408,
+        "train_acc": 0.4313,
+        "calib_acc": 0.5824,
+        "elapsed_s": 65.7
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.3342,
+        "train_acc": 0.5714,
+        "calib_acc": 0.605,
+        "elapsed_s": 126.9
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.2088,
+        "train_acc": 0.6295,
+        "calib_acc": 0.6438,
+        "elapsed_s": 188.4
+      },
+      {
+        "epoch": 4,
+        "train_loss": 1.1263,
+        "train_acc": 0.667,
+        "calib_acc": 0.6818,
+        "elapsed_s": 252.8
+      },
+      {
+        "epoch": 5,
+        "train_loss": 1.0687,
+        "train_acc": 0.6926,
+        "calib_acc": 0.7088,
+        "elapsed_s": 315.7
+      },
+      {
+        "epoch": 6,
+        "train_loss": 1.0306,
+        "train_acc": 0.7111,
+        "calib_acc": 0.7168,
+        "elapsed_s": 378.5
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.996,
+        "train_acc": 0.7255,
+        "calib_acc": 0.7628,
+        "elapsed_s": 440.8
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.976,
+        "train_acc": 0.7317,
+        "calib_acc": 0.7502,
+        "elapsed_s": 504.0
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.9542,
+        "train_acc": 0.7427,
+        "calib_acc": 0.7568,
+        "elapsed_s": 565.7
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.9295,
+        "train_acc": 0.754,
+        "calib_acc": 0.7682,
+        "elapsed_s": 628.3
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.907,
+        "train_acc": 0.7633,
+        "calib_acc": 0.7696,
+        "elapsed_s": 689.0
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.8745,
+        "train_acc": 0.7794,
+        "calib_acc": 0.7948,
+        "elapsed_s": 748.0
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.847,
+        "train_acc": 0.7891,
+        "calib_acc": 0.8118,
+        "elapsed_s": 809.8
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.8096,
+        "train_acc": 0.8048,
+        "calib_acc": 0.8224,
+        "elapsed_s": 881.5
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.7872,
+        "train_acc": 0.8139,
+        "calib_acc": 0.8268,
+        "elapsed_s": 939.3
+      }
+    ],
+    "fallback_latency": {
+      "median_ms": 0.786,
+      "p95_ms": 0.855
+    }
+  },
+  "accuracy": [
+    {
+      "condition": "clean (4000)",
+      "primary": 0.92,
+      "fallback": 0.843
+    },
+    {
+      "condition": "FGSM@8 vs primary (transfer)",
+      "primary": 0.152,
+      "fallback": 0.741
+    },
+    {
+      "condition": "PGD-10@4 vs primary (transfer)",
+      "primary": 0.0,
+      "fallback": 0.801
+    },
+    {
+      "condition": "PGD-10@8 vs primary (transfer)",
+      "primary": 0.0,
+      "fallback": 0.784
+    },
+    {
+      "condition": "PGD-10@16 vs primary (transfer)",
+      "primary": 0.0,
+      "fallback": 0.76
+    },
+    {
+      "condition": "DeepFool vs primary (transfer)",
+      "primary": 0.061,
+      "fallback": 0.831
+    },
+    {
+      "condition": "gaussian_noise@3",
+      "primary": 0.261,
+      "fallback": 0.802
+    },
+    {
+      "condition": "brightness@3",
+      "primary": 0.911,
+      "fallback": 0.822
+    },
+    {
+      "condition": "contrast@3",
+      "primary": 0.731,
+      "fallback": 0.569
+    },
+    {
+      "condition": "gaussian_blur@3",
+      "primary": 0.638,
+      "fallback": 0.743
+    },
+    {
+      "condition": "jpeg@3",
+      "primary": 0.74,
+      "fallback": 0.798
+    }
+  ],
+  "note": "Attacks are crafted against the primary; fallback numbers are transfer accuracy. The fallback is not adversarially trained and no robustness is claimed."
+}

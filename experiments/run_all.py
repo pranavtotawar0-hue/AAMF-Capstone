@@ -26,6 +26,7 @@ STAGES = [
     ("adaptive", ["experiments/exp_adaptive.py"]),
     ("perf", ["experiments/exp_fallback_perf.py"]),
     ("figures", ["experiments/make_figures.py"]),
+    ("results_md", ["experiments/write_results_md.py"]),
 ]
 
 
