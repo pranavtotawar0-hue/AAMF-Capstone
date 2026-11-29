@@ -48,3 +48,14 @@ def test_monitor_needs_consecutive_windows():
 def test_psi_null_shrinks_with_window():
     r, _ = ref_and_null()
     assert r.psi_threshold(128, 0.99) < r.psi_threshold(64, 0.99)
+
+
+def test_vectorised_ks_matches_scipy():
+    from scipy.stats import ks_2samp
+    from aamf.drift import ks_asymp_pvalues
+    rng = np.random.default_rng(3)
+    ref = rng.normal(size=(500, 4))
+    win = rng.normal(0.2, 1.1, size=(40, 4))
+    mine = ks_asymp_pvalues(np.sort(ref, 0), win)
+    want = [ks_2samp(ref[:, j], win[:, j], method="asymp").pvalue for j in range(4)]
+    assert np.allclose(mine, want, rtol=1e-6, atol=1e-9)

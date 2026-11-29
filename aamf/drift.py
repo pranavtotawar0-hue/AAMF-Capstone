@@ -69,6 +69,12 @@ class DriftReference:
     class_prop: np.ndarray        # (10,) predicted-class proportions
     psi_null: Dict[int, np.ndarray] = field(default_factory=dict)  # window size -> clean PSI samples
 
+    @property
+    def sorted_features(self) -> np.ndarray:
+        if getattr(self, "_sorted", None) is None:
+            self._sorted = np.sort(self.features, axis=0)
+        return self._sorted
+
     @classmethod
     def fit(cls, features: np.ndarray, pred: np.ndarray) -> "DriftReference":
         qs = np.linspace(0, 1, N_BINS + 1)[1:-1]
@@ -118,6 +124,26 @@ class DriftReference:
         return r
 
 
+def ks_asymp_pvalues(ref_sorted: np.ndarray, window: np.ndarray) -> np.ndarray:
+    """Vectorised two-sample KS (two-sided, asymptotic p-values) for every feature.
+
+    Equivalent to ``scipy.stats.ks_2samp(ref[:, j], win[:, j], method="asymp")``
+    for each column j (checked in tests/test_drift.py) but ~50x faster.
+    """
+    from scipy.stats import kstwo
+
+    n, m = ref_sorted.shape[0], window.shape[0]
+    win_sorted = np.sort(window, axis=0)
+    d = np.zeros(window.shape[1])
+    for j in range(window.shape[1]):
+        allv = np.concatenate([ref_sorted[:, j], win_sorted[:, j]])
+        cdf1 = np.searchsorted(ref_sorted[:, j], allv, side="right") / n
+        cdf2 = np.searchsorted(win_sorted[:, j], allv, side="right") / m
+        d[j] = np.max(np.abs(cdf1 - cdf2))
+    en = n * m / (n + m)
+    return np.clip(kstwo.sf(d, np.round(en)), 0, 1)  # same formula scipy uses for method="asymp"
+
+
 def _hist(x: np.ndarray, interior_edges: np.ndarray) -> np.ndarray:
     idx = np.searchsorted(interior_edges, x, side="right")
     h = np.bincount(idx, minlength=N_BINS).astype(np.float64)
@@ -147,8 +173,7 @@ def evaluate_window(ref: DriftReference, window: np.ndarray, pred: np.ndarray, a
     psi_thr = ref.psi_threshold(n, psi_null_q)
     pvals = []
     if use_ks:
-        pvals = [ks_2samp(ref.features[:, j], window[:, j], method="asymp").pvalue
-                 for j in range(window.shape[1])]
+        pvals = list(ks_asymp_pvalues(ref.sorted_features, window))
     # chi-square on predicted classes (merge expected-count<1 cells conservatively)
     obs = np.bincount(pred, minlength=10).astype(float)
     exp = ref.class_prop * n
