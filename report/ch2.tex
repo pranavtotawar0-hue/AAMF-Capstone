@@ -124,16 +124,27 @@ NFR-P3 & Drift statistics per window, not per sample; bounded memory. & Tumbling
 \end{itemize}
 
 \section{Cost Analysis}
-All software and data are open source and computation ran on existing machines and free tiers, so direct cost is close to zero. The mid-semester report estimated the notional cost of effort with indicative rates (planning figures, not salaries); that estimate is retained for the whole project, because final-semester hours were not logged separately (Table~\ref{tab:cost}). The arithmetic was re-checked: the two effort lines sum to INR 3,45,000, and the remaining INR 29,100 of the mid-semester total is its allowance for amortised workstations. Free-tier hosting adds no cost (Section~\ref{sec:deploy}). In production the recurring cost would shift to compute, since feature squeezing roughly triples per-inference cost (Table~\ref{tab:nfrp}).
-\begin{table}[!htbp]\centering\caption{Notional project cost (mid-semester estimate, retained)}\label{tab:cost}
+The TIET format asks for a cost analysis without prescribing its form, so the two kinds of cost are kept separate (Table~\ref{tab:cost}).
+
+\textbf{Actual expenditure.} The team spent almost no money. All software, libraries, model weights and data are free and open source; computation ran on existing machines and free cloud tiers; and the hosted demonstration uses the free tier of Streamlit Community Cloud. The only expected cash cost is printing and binding the report, estimated at about INR 1,500 in the mid-semester report.
+
+\textbf{Notional effort estimate.} To indicate what similar work would cost if it were paid for, the mid-semester report valued its planning estimate of effort at indicative rates. This is an imputed valuation of time, \emph{not} money spent and not salaries paid to anyone. Final-semester hours were not logged separately, so no further hours are added. The mid-semester total also included an INR 29,100 allowance for amortised workstations whose basis was not recorded; it is excluded here because it cannot be verified.
+
+\begin{table}[!htbp]\centering\caption{Cost analysis: actual expenditure and notional effort, shown separately}\label{tab:cost}
 \begin{tabular}{|l|r|r|r|}\hline
-\textbf{Item} & \textbf{Quantity} & \textbf{Rate (INR)} & \textbf{Amount (INR)}\\\hline
-Student effort & 1,200 h & 250 & 3,00,000\\\hline
-Mentor effort & 30 h & 1,500 & 45,000\\\hline
-Amortised workstations (mid-semester allowance) & -- & -- & 29,100\\\hline
-\textbf{Notional total} & & & \textbf{3,74,100}\\\hline
-Actual out-of-pocket (printing, binding) & & & about 1,500\\\hline
+\multicolumn{4}{|l|}{\textbf{(a) Actual out-of-pocket expenditure}}\\\hline
+\textbf{Item} & & & \textbf{Amount (INR)}\\\hline
+Software, libraries, model weights, dataset & \multicolumn{2}{c|}{open source} & 0\\\hline
+Computation and hosting & \multicolumn{2}{c|}{existing machines; free tiers} & 0\\\hline
+Report printing and binding (estimate) & & & about 1,500\\\hline
+\textbf{Total actual expenditure} & & & \textbf{about 1,500}\\\hline
+\multicolumn{4}{|l|}{\textbf{(b) Notional effort valuation (imputed; not money spent)}}\\\hline
+\textbf{Item} & \textbf{Hours (estimate)} & \textbf{Rate (INR/h)} & \textbf{Value (INR)}\\\hline
+Student effort & 1,200 & 250 & 3,00,000\\\hline
+Mentor effort & 30 & 1,500 & 45,000\\\hline
+\textbf{Total notional effort value} & & & \textbf{3,45,000}\\\hline
 \end{tabular}\end{table}
+In production the recurring cost would be compute rather than effort: the deployed detector costs $3.66\times$ bare inference, mostly because of feature squeezing (Table~\ref{tab:nfrp}).
 
 \section{Risk Analysis}
 Table~\ref{tab:risk} updates the mid-semester risk register with the observed outcomes.

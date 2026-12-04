@@ -4,7 +4,6 @@ Only these remain. Each is red text in square brackets in `main.pdf`.
 
 | Where | What |
 |---|---|
-| Acknowledgement (front.tex:77) | `[Name of Head, CSED]`, `[Designation]` |
 | Declaration and Acknowledgement | Date line (left blank to be written when signed) and signatures of all five members and both mentors |
 | Appendix B (appB.tex) | Official plagiarism report from the university tool |
 
