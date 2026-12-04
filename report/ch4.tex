@@ -1,4 +1,4 @@
-\chapter{Design Specifications}
+\chapter{DESIGN SPECIFICATIONS}
 
 \section{System Architecture}
 Figure~\ref{fig:arch} shows the layered architecture of the final system. The layers have strictly downward dependencies, so two properties are structural rather than incidental: one shared instrumentation path serves all detectors, and a detector can be added without touching the monitoring core.
@@ -19,7 +19,21 @@ The clean-only artefacts (reference profile, calibrator and drift reference) are
 \textbf{Deployment topology.} Locally, the system runs as two processes, the FastAPI service and the Streamlit console, on one machine with one SQLite file. For hosting, an \emph{in-process} mode runs the same FastAPI application inside the Streamlit process through its test client, giving the same endpoints and pipeline in a single container (Section~\ref{sec:deploy}).
 
 \section{Design Level Diagrams}
-\subsection{Data flow diagram}
+\subsection{Use-Case Diagram}
+Figure~\ref{fig:usecase} shows who uses the system and for what. There are four actors:
+\begin{itemize}
+\item the \textbf{client application} submits images and receives predictions;
+\item the \textbf{ML operator} watches the dashboard, handles alerts and decides on retraining;
+\item the \textbf{evaluator} drives the traffic simulator during testing and demonstrations;
+\item the \textbf{reviewer} reads the stored history of decisions afterwards.
+\end{itemize}
+Scoring is \guillemotleft include\guillemotright d in every prediction, so no client request can skip the monitor. Serving the fallback \guillemotleft extend\guillemotright s scoring and happens only when the severity is HIGH.
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{usecase.pdf}
+\caption{Use-case diagram of AAMF.}\label{fig:usecase}
+\end{figure}
+
+\subsection{Data Flow Diagram}
 Figure~\ref{fig:dfd} decomposes the system into seven processes and three stores.
 \begin{figure}[H]\centering
 \includegraphics[width=0.95\textwidth]{dfd.pdf}
@@ -34,7 +48,7 @@ Figure~\ref{fig:dfd} decomposes the system into seven processes and three stores
 \end{itemize}
 Two design decisions are visible here. Both detection paths read the same store D1, so recalibration means recomputing a single set of artefacts. The dashboard has no edge to processes 3.0--6.0, which is the read-path separation that lets the presentation layer restart without affecting detection.
 
-\subsection{Sequence diagram}
+\subsection{Sequence Diagram}
 Figure~\ref{fig:seq} traces the significant case: an operator asks the simulator for a PGD attack on a sample and the monitor withholds the result.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{sequence.pdf}
@@ -49,27 +63,33 @@ The sequence runs as follows:
 \end{enumerate}
 The verdict is produced \emph{before} the response is served, which allows withholding rather than after-the-fact annotation. Because the perturbed input goes through the normal path, the evaluator measures the deployed detection path, not a detached offline classifier. An ordinary client inference is the same sequence without the first two messages.
 
-\subsection{Class and module design}
+\subsection{Class and Module Design}
 Table~\ref{tab:modules} lists the Python modules with their responsibilities and principal interfaces. Every module that takes part in a decision (\texttt{detectors}, \texttt{drift}, \texttt{policy}, \texttt{pipeline} and \texttt{control}) is free of attack code.
 \begin{table}[H]\centering\caption{Modules of the \texttt{aamf} package and services}\label{tab:modules}
-\begin{tabularx}{\textwidth}{@{}P{2.6cm}Y>{\raggedright\arraybackslash}P{4.4cm}@{}}\toprule
-Module & Responsibility & Principal interface\\\midrule
-\texttt{config} & Validated configuration, config hash & \texttt{MonitorConfig}, \texttt{load\_config}\\
-\texttt{data} & Lossless CIFAR-10 loader, seeded splits & \texttt{get\_split}, \texttt{split\_manifest}\\
-\texttt{model} & ResNet-20, fallback CNN, safe loading, checksum & \texttt{forward\_features}, \texttt{load\_checkpoint}\\
-\texttt{detectors} & 9 indicators, calibration, fusion & \texttt{compute\_indicators}, \texttt{Calibrator}, \texttt{fuse}\\
-\texttt{drift} & KS/BH, $\chi^2$, PSI; windowed monitor & \texttt{evaluate\_window}, \texttt{DriftMonitor}\\
-\texttt{policy} & Severity ladder, retrain logic & \texttt{PolicyEngine.decide}, \texttt{on\_drift\_state}\\
-\texttt{control} & Primary + fallback (IModelControl) & \texttt{fallback\_predict}, \texttt{verify\_primary\_unchanged}\\
-\texttt{pipeline} & End-to-end processing & \texttt{MonitoringPipeline.process}\\
-\texttt{db} & Schema, migration, sink, queries & \texttt{SqliteSink}, \texttt{summary}\\
-\texttt{attacks} & Simulator only & \texttt{fgsm}, \texttt{pgd}, \texttt{deepfool}, \texttt{corrupt}\\
-\texttt{runtime} & Process-wide pipeline, simulators & \texttt{analyze\_bytes}, \texttt{simulate\_attack}, \texttt{stream}\\
-\texttt{api/main} & REST service with input validation & FastAPI routes\\
-\texttt{dashboard/app} & Operator console & 7 Streamlit pages\\\bottomrule
+\begin{tabularx}{\textwidth}{|P{2.6cm}|Y|>{\raggedright\arraybackslash}P{5.0cm}|}\hline
+Module & Responsibility & Principal interface\\\hline
+\texttt{config} & Validated configuration, config hash & \texttt{MonitorConfig}, \texttt{load\_config}\\\hline
+\texttt{data} & Lossless CIFAR-10 loader, seeded splits & \texttt{get\_split}, \texttt{split\_manifest}\\\hline
+\texttt{model} & ResNet-20, fallback CNN, safe loading, checksum & \texttt{forward\_features}, \texttt{load\_checkpoint}\\\hline
+\texttt{detectors} & 9 indicators, calibration, fusion & \texttt{compute\_indicators}, \texttt{Calibrator}, \texttt{fuse}\\\hline
+\texttt{drift} & KS/BH, $\chi^2$, PSI; windowed monitor & \texttt{evaluate\_window}, \texttt{DriftMonitor}\\\hline
+\texttt{policy} & Severity ladder, retrain logic & \texttt{PolicyEngine.decide}, \texttt{on\_drift\_state}\\\hline
+\texttt{control} & Primary + fallback (IModelControl) & \texttt{fallback\_predict}, \texttt{verify\_primary\_unchanged}\\\hline
+\texttt{pipeline} & End-to-end processing & \texttt{MonitoringPipeline.process}\\\hline
+\texttt{db} & Schema, migration, sink, queries & \texttt{SqliteSink}, \texttt{summary}\\\hline
+\texttt{attacks} & Simulator only & \texttt{fgsm}, \texttt{pgd}, \texttt{deepfool}, \texttt{corrupt}\\\hline
+\texttt{runtime} & Process-wide pipeline, simulators & \texttt{analyze\_bytes}, \texttt{simulate\_attack}, \texttt{stream}\\\hline
+\texttt{api/main} & REST service with input validation & FastAPI routes\\\hline
+\texttt{dashboard/app} & Operator console & 7 Streamlit pages\\\hline
 \end{tabularx}\end{table}
 
-\subsection{Database design}
+Figure~\ref{fig:class} shows the main classes behind these modules and how they are connected. \texttt{MonitoringPipeline} is the only class that sees the whole request. It asks the \texttt{Calibrator} for p-values, the \texttt{DriftMonitor} for the window state and the \texttt{PolicyEngine} for a decision, then uses \texttt{ModelControl} to serve either the primary or the fallback prediction. Persistence goes through the \texttt{EventSink} interface. The tests replace it with a null sink, so the decision logic can be tested without a database.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{classdiag.pdf}
+\caption{Class diagram of the core monitoring classes (arrows: uses; open triangle: implements).}\label{fig:class}
+\end{figure}
+
+\subsection{Database Design}
 The SQLite schema is additive over the mid-semester schema: old rows remain readable and new columns are added by a migration at start-up.
 \begin{itemize}
 \item \texttt{prediction}: one row per inference, holding primary and served class, served-by, fallback class, fused score, severity, decision, action, drift state, indicator JSON, latency and config id.
@@ -79,6 +99,12 @@ The SQLite schema is additive over the mid-semester schema: old rows remain read
 \item \texttt{retrain\_request}: PENDING\_APPROVAL, APPROVED\_RECORDED or REJECTED.
 \item \texttt{config\_event}: every configuration change.
 \end{itemize}
+
+Figure~\ref{fig:erd} shows the same schema as an entity--relationship diagram. A prediction may produce one monitoring event, and that event produces exactly one alert. Drift windows raise system events, and a sustained-drift event creates a retraining request. Every table carries the configuration id that was active when the row was written, so any old decision can be matched to the thresholds that produced it.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{erd.pdf}
+\caption{Entity--relationship diagram of the SQLite event store.}\label{fig:erd}
+\end{figure}
 
 \section{User Interface Diagrams}
 The dashboard is the operator's entire view of the framework, so its design is functional rather than cosmetic. Three principles from the mid-semester design were kept and are now realised:

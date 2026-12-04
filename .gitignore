@@ -9,3 +9,8 @@ data/*.db-journal
 results/final/cache/
 *.log
 data/aamf.db
+*.aux
+*.toc
+*.lof
+*.lot
+*.out

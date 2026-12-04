@@ -1,0 +1,17 @@
+\documentclass[border=6pt]{standalone}
+\input{_style_t1}
+\begin{document}
+\begin{tikzpicture}[root/.style={box=teal,font=\small\bfseries,text width=44mm},
+ wp/.style={box=#1,font=\scriptsize\bfseries,text width=31mm,minimum height=9mm},
+ task/.style={draw=gray!60,fill=white,font=\scriptsize,execute at begin node={\hyphenpenalty=10000},text width=33mm,align=left,inner sep=3pt,rounded corners=2pt}]
+\node[root] (r) at (7.6,0) {AAMF (CPG 340)\\Capstone 2026};
+\foreach \i/\n/\c/\t in {0/{Study \& review}/gray/{WP1 Problem study and literature review\\WP7 Mid-semester evaluation},
+ 1/{Model \& data}/blue/{WP2 Base model\\WP8 Audit and lossless data},
+ 2/{Monitoring core}/orange/{WP3 Drift (prototype)\\WP4 Attacks and detection (prototype)\\WP9 Critical-path rebuild},
+ 3/{Response \& interface}/green/{WP5 Dashboard (prototype)\\WP6 Response and integration\\WP11 Interface and verification},
+ 4/{Evaluation \& docs}/red/{WP10 Evaluation suite\\WP12 Documentation}}{
+  \node[wp=\c] (w\i) at (\i*3.8,-1.9) {\n};
+  \node[task,anchor=north] at (\i*3.8,-2.75) {\t};
+  \draw[thick,draw=black!60] (r.south) -- ++(0,-0.45) -| (w\i.north);}
+\end{tikzpicture}
+\end{document}

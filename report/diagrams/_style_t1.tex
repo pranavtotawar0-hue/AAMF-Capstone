@@ -1,0 +1,12 @@
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric,backgrounds}
+\renewcommand{\familydefault}{\sfdefault}
+\tikzset{
+  box/.style={draw=#1!70!black, fill=#1!12, rounded corners=3pt, align=center, font=\small, minimum height=9mm, inner sep=4pt},
+  box/.default=blue,
+  lay/.style={draw=gray!60, fill=gray!6, rounded corners=4pt, inner sep=6pt},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, draw=black!75},
+  darr/.style={-{Stealth[length=2.5mm]}, thick, dashed, draw=black!60},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt}
+}

@@ -1,0 +1,29 @@
+\documentclass[border=6pt]{standalone}
+\input{_style_t1}
+\usetikzlibrary{shapes.misc}
+\begin{document}
+\begin{tikzpicture}[uc/.style={ellipse,draw=blue!70!black,fill=blue!8,font=\small,align=center,minimum width=40mm,minimum height=10mm,inner sep=1pt},
+ actor/.style={font=\small,align=center}]
+\newcommand{\stick}[2]{\begin{scope}[shift={#1}]\draw[thick](0,0.55)circle(0.17);\draw[thick](0,0.38)--(0,-0.15)(-0.32,0.18)--(0.32,0.18)(0,-0.15)--(-0.25,-0.55)(0,-0.15)--(0.25,-0.55);\node[actor] at (0,-0.85){#2};\end{scope}}
+\node[draw=gray!70,rounded corners=6pt,minimum width=96mm,minimum height=118mm,fill=gray!3] (sys) at (5,-4.6) {};
+\node[font=\bfseries\small,anchor=north] at (sys.north) {AAMF monitoring system};
+\node[uc] (u1) at (5,-0.9) {Submit image\\for prediction};
+\node[uc] (u2) at (5,-2.3) {Score input and\\decide severity};
+\node[uc] (u3) at (5,-3.7) {Serve fallback\\on HIGH};
+\node[uc] (u4) at (5,-5.1) {Test drift window};
+\node[uc] (u5) at (5,-6.5) {View KPIs, drift\\and alert details};
+\node[uc] (u6) at (5,-7.9) {Acknowledge / resolve\\/ escalate alert};
+\node[uc] (u7) at (5,-9.3) {Approve or reject\\retraining request};
+\stick{(-1.4,-1.4)}{Client\\application}
+\stick{(-1.4,-6.9)}{ML operator}
+\stick{(11.4,-1.4)}{Evaluator\\(simulator)}
+\stick{(11.4,-8.6)}{Reviewer}
+\draw[thick] (-1.0,-1.2)--(u1.west);
+\draw[thick] (-1.0,-6.7)--(u5.west); \draw[thick] (-1.0,-6.7)--(u6.west); \draw[thick] (-1.0,-6.7)--(u7.west);
+\draw[thick] (11.0,-1.2)--(u1.east); \draw[thick] (11.0,-1.2)--(u4.east);
+\draw[thick] (11.0,-8.4)--(u5.east);
+\draw[darr] (u1)--node[lbl,right]{\guillemotleft include\guillemotright}(u2);
+\draw[darr] (u3)--node[lbl,right]{\guillemotleft extend\guillemotright}(u2);
+
+\end{tikzpicture}
+\end{document}

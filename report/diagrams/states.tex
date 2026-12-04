@@ -1,0 +1,27 @@
+\documentclass[border=6pt]{standalone}
+\input{_style_t1}
+\begin{document}
+\begin{tikzpicture}[st/.style={draw=#1!70!black,fill=#1!14,rounded corners=7pt,minimum width=26mm,minimum height=10mm,font=\small\bfseries,align=center},
+ tr/.style={-{Stealth[length=2.5mm]},thick}]
+\node[font=\bfseries\small] at (4.2,1.3) {(a) Drift state (per completed window of 128 inputs)};
+\fill (-1.6,0) circle (1.6mm); \draw[tr] (-1.4,0)--(0-1.35,0);
+\node[st=green] (s) at (0,0) {STABLE};
+\node[st=orange] (w) at (4.2,0) {WARN};
+\node[st=red] (u) at (8.4,0) {SUSTAINED};
+\draw[tr] (s) to[bend left=18] node[lbl,above]{window flagged} (w);
+\draw[tr] (w) to[bend left=18] node[lbl,below]{clean window} (s);
+\draw[tr] (w) -- node[lbl,above]{2nd flagged in a row} (u);
+\draw[tr] (u) to[bend left=28] node[lbl,below]{clean window: DRIFT\_CLEARED} (s);
+\draw[tr] (u) to[loop right] node[lbl,right,align=left]{flagged} (u);
+\node[font=\bfseries\small] at (4.2,-3.0) {(b) Retraining request};
+\node[st=orange] (p) at (1.2,-4.3) {PENDING\_\\APPROVAL};
+\node[st=gray] (b) at (1.2,-6.4) {RETRAIN\_\\BLOCKED};
+\node[st=green] (a) at (7.2,-3.8) {APPROVED\_\\RECORDED};
+\node[st=gray] (r) at (7.2,-5.4) {REJECTED};
+\node[font=\scriptsize,align=center,text width=34mm] (on) at (-2.6,-5.35) {on SUSTAINED};
+\draw[tr] (on.north) |- node[lbl,above,pos=0.75]{flag rate $\le 3\times$ FPR} (p.west);
+\draw[tr] (on.south) |- node[lbl,below,pos=0.75]{flag rate $> 3\times$ FPR} (b.west);
+\draw[tr] (p.east) -- node[lbl,above,sloped]{operator approves} (a.west);
+\draw[tr] (p.east) -- node[lbl,below,sloped]{operator rejects} (r.west);
+\end{tikzpicture}
+\end{document}

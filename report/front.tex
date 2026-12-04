@@ -1,39 +1,37 @@
-\pagenumbering{roman}
-%---------------- cover / title page (structure of the TIET template)
-\begin{titlepage}
-\centering
-{\fontsize{18}{22}\selectfont\bfseries ADVERSARIAL-AWARE MONITORING FRAMEWORK\\[2pt] FOR ROBUST MACHINE LEARNING SYSTEMS\par}
-\vspace{14pt}
-{\fontsize{14}{17}\selectfont Capstone Project Report\par}
-\vspace{4pt}
-{\fontsize{14}{17}\selectfont\bfseries End-Semester Evaluation\par}
-\vspace{18pt}
-{\bfseries Submitted by:\par}\vspace{4pt}
-\begin{tabular}{@{}ll@{}}
-\normalsize (102383007) & \normalsize Aditya Singh\\
-\normalsize (102317274) & \normalsize Pranav Totawar\\
-\normalsize (102317134) & \normalsize Bairy Shreyas\\
-\normalsize (102303376) & \normalsize Dhruv Kumar\\
-\normalsize (102317168) & \normalsize Pinninti Sriram\\
-\end{tabular}\par
-\vspace{12pt}
-BE Third Year, COE/CSE\par
-\vspace{4pt}{\bfseries CPG No: 340}\par
-\vspace{16pt}
-{\bfseries Under the Mentorship of}\par\vspace{4pt}
-\begin{tabular}{@{}c@{\hspace{3cm}}c@{}}
-\normalsize Dr. Ashish Bajaj & \normalsize Dr. Jayendra Barua\\
-\normalsize Assistant Professor & \normalsize Assistant Professor\\
-\end{tabular}\par
-\vfill
-\includegraphics[width=3.2cm]{tiet_logo.png}\par\vspace{10pt}
-Computer Science and Engineering Department\par
-Thapar Institute of Engineering and Technology, Patiala\par
-\vspace{4pt}December 2026 \PH{confirm submission month}\par
-\end{titlepage}
-\setcounter{page}{1}
+%================== COVER PAGE (template: absolute positioning) ==================
+\pagenumbering{gobble}
+\thispagestyle{empty}
+\newgeometry{letterpaper,margin=1in}
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)}]
+ \def\cx{306pt}
+ \node[font=\bfseries\fontsize{18}{22}\selectfont,align=center] at (\cx,-118pt) {ADVERSARIAL-AWARE MONITORING FRAMEWORK\\FOR ROBUST MACHINE LEARNING SYSTEMS};
+ \node[font=\bfseries\fontsize{15}{17}\selectfont] at (\cx,-170pt) {Capstone Project Report};
+ \node[font=\bfseries\fontsize{15}{17}\selectfont] at (\cx,-199pt) {End-Semester Evaluation};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-255pt) {Submitted by:};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-284pt) {(102383007) ADITYA SINGH};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-309pt) {(102317274) PRANAV TOTAWAR};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-334pt) {(102317134) BAIRY SHREYAS};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-359pt) {(102303376) DHRUV KUMAR};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-384pt) {(102317168) PINNINTI SRIRAM};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-413pt) {BE Third Year-BE CoE/CSE};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-442pt) {CPG 2026-340};
+ \node[font=\fontsize{14}{16}\selectfont] at (\cx,-469pt) {Under the Mentorship of};
+ \node[font=\fontsize{14}{16}\selectfont] at (\cx,-496pt) {Dr.\ Ashish Bajaj};
+ \node[font=\fontsize{14}{16}\selectfont] at (\cx,-521pt) {Assistant Professor};
+ \node[font=\fontsize{14}{16}\selectfont] at (\cx,-550pt) {Dr.\ Jayendra Barua};
+ \node[font=\fontsize{14}{16}\selectfont] at (\cx,-575pt) {Assistant Professor};
+ \node at (\cx,-634pt) {\includegraphics[height=65pt]{tiet_logo.png}};
+ \node[font=\bfseries\fontsize{13}{15}\selectfont,align=center] at (\cx,-704pt)
+   {Computer Science and Engineering Department\\Thapar Institute of Engineering and Technology\\December 2026};
+\end{tikzpicture}
+\restoregeometry
+\clearpage
 
-%---------------- abstract
+%================== FRONT MATTER (roman page numbers) ==================
+\newgeometry{letterpaper,left=72pt,right=72pt,top=60pt,bottom=72pt}
+\setlength{\ruleoff}{8pt}
+\pagenumbering{roman}
+
 \chapter*{ABSTRACT}\addcontentsline{toc}{chapter}{ABSTRACT}
 Machine-learning models that perform well offline frequently become unreliable after deployment, through two different mechanisms: the input population drifts away from the training distribution, and individual inputs are deliberately perturbed so that the model misclassifies them with high confidence. Production monitoring platforms address the first and ignore the second; adversarial-detection research addresses the second offline, without a monitoring loop or a response. This report presents the end-semester state of the Adversarial-Aware Monitoring Framework (AAMF), a monitoring layer around a deployed CIFAR-10 ResNet-20 classifier. From a single forward pass per inference, AAMF computes per-sample anomaly indicators and window-level drift statistics, fuses the per-sample evidence into one score whose thresholds are calibrated on clean data only, and maps both signals to a graded response: serve, annotate, flag, or withhold the prediction and serve a substitute from a separately trained fallback classifier. Sustained drift queues a retraining request for human approval, and the request is blocked when the drifting traffic also contains an elevated share of suspicious inputs.
 
@@ -41,89 +39,106 @@ All results are measured on 4,000 held-out, lossless CIFAR-10 test images that p
 
 \noindent\textbf{Keywords:} adversarial machine learning, concept drift, ML monitoring, anomaly detection, Mahalanobis distance, feature squeezing, graded automated response.
 
-%---------------- declaration
 \chapter*{DECLARATION}\addcontentsline{toc}{chapter}{DECLARATION}
-We hereby declare that the design principles and working prototype model of the project entitled \textbf{Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems} is an authentic record of our own work carried out in the Computer Science and Engineering Department, TIET, Patiala, under the guidance of Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua during \PH{semester, e.g.\ 7th semester} (2026).
+We hereby declare that the design principles and working prototype model of the project entitled \textbf{Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems} is an authentic record of our own work carried out in the Computer Science and Engineering Department, TIET, Patiala, under the guidance of Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua during \PH{semester} (2026).
 
-\vspace{8pt}\noindent Date: \PH{date}\\[6pt]
-\begin{tabular}{p{3cm}p{5cm}p{4cm}}
-\toprule \textbf{Roll No.} & \textbf{Name} & \textbf{Signature}\\\midrule
-102383007 & Aditya Singh & \\
-102317274 & Pranav Totawar & \\
-102317134 & Bairy Shreyas & \\
-102303376 & Dhruv Kumar & \\
-102317168 & Pinninti Sriram & \\\bottomrule
+\vspace{30pt}
+Date: \PH{date}
+
+\vspace{30pt}
+\noindent{\renewcommand{\arraystretch}{1.25}\normalsize\begin{tabular}{|>{\centering\arraybackslash}p{120pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
+\hline
+\textbf{Roll No.} & \centering\textbf{Name} & \textbf{Signature}\\ \hline
+102383007 & Aditya Singh & \\ \hline
+102317274 & Pranav Totawar & \\ \hline
+102317134 & Bairy Shreyas & \\ \hline
+102303376 & Dhruv Kumar & \\ \hline
+102317168 & Pinninti Sriram & \\ \hline
+\end{tabular}}
+
+\vspace{40pt}
+{\itshape Counter Signed By:}
+
+\vspace{14pt}
+\noindent\begin{tabular}{@{}p{3.1in}l@{}}
+\normalsize Mentor: & \normalsize Co-Mentor:\\[26pt]
+\normalsize Dr.\ Ashish Bajaj & \normalsize Dr.\ Jayendra Barua\\[8pt]
+\normalsize Designation: Assistant Professor & \normalsize Designation: Assistant Professor\\
+\normalsize Computer Science \& Engineering Department & \normalsize Computer Science \& Engineering Department\\
+\normalsize TIET, Patiala & \normalsize TIET, Patiala\\
 \end{tabular}
 
-\vspace{20pt}\noindent Counter Signed By:\\[24pt]
-\begin{tabular}{@{}p{7cm}p{7cm}@{}}
-\textbf{Faculty Mentor:} & \textbf{Co-Mentor:}\\[20pt]
-Dr.\ Ashish Bajaj & Dr.\ Jayendra Barua\\
-Assistant Professor & Assistant Professor\\
-CSED, TIET, Patiala & CSED, TIET, Patiala\\
-\end{tabular}
-
-%---------------- acknowledgement
 \chapter*{ACKNOWLEDGEMENT}\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
-We would like to express our thanks to our mentors, Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua, Computer Science and Engineering Department, TIET, Patiala. Their guidance during problem formulation, design review and the mentor evaluations shaped the scope of this project and the evaluation discipline adopted in the final semester.
+This project owes much to our mentors, Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua of the Computer Science and Engineering Department. They helped us narrow a broad interest in ``trustworthy AI'' into a problem we could actually measure, questioned our design choices at each review, and pushed us to report what the system cannot do as clearly as what it can. The evaluation discipline in the final semester grew directly out of their feedback.
 
-We are also thankful to \PH{Name of the Head of Department}, Head, Computer Science and Engineering Department, the entire faculty and staff of the Computer Science and Engineering Department, and our friends who devoted their valuable time and helped us in all possible ways towards the successful completion of this project.
+We thank \PH{Name of the Head of Department}, Head of the Computer Science and Engineering Department, and the faculty and staff of the department for the facilities and the structure of the capstone programme. We are also grateful to the authors of the open-source tools and public model weights on which this work depends, and to our classmates, who tried the dashboard and told us where it was confusing.
 
-Lastly, we would like to thank our families for their unyielding love and encouragement.
+Finally, we thank our families for their patience and support throughout the year.
 
-\vspace{8pt}\noindent Date: \PH{date}\\[6pt]
-\begin{tabular}{p{3cm}p{5cm}p{4cm}}
-\toprule \textbf{Roll No.} & \textbf{Name} & \textbf{Signature}\\\midrule
-102383007 & Aditya Singh & \\
-102317274 & Pranav Totawar & \\
-102317134 & Bairy Shreyas & \\
-102303376 & Dhruv Kumar & \\
-102317168 & Pinninti Sriram & \\\bottomrule
-\end{tabular}
+\vspace{30pt}
+Date: \PH{date}
 
-{\singlespacing
-\tableofcontents
-\listoffigures\addcontentsline{toc}{chapter}{LIST OF FIGURES}
-\listoftables\addcontentsline{toc}{chapter}{LIST OF TABLES}}
+\vspace{20pt}
+\noindent{\renewcommand{\arraystretch}{1.25}\normalsize\begin{tabular}{|>{\centering\arraybackslash}p{120pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
+\hline
+\textbf{Roll No.} & \centering\textbf{Name} & \textbf{Signature}\\ \hline
+102383007 & Aditya Singh & \\ \hline
+102317274 & Pranav Totawar & \\ \hline
+102317134 & Bairy Shreyas & \\ \hline
+102303376 & Dhruv Kumar & \\ \hline
+102317168 & Pinninti Sriram & \\ \hline
+\end{tabular}}
+
+%================== TABLE OF CONTENTS, LISTS ==================
+\chapter*{TABLE OF CONTENTS}
+{\setlength{\parskip}{0pt}\makeatletter\@starttoc{toc}\makeatother}
+\rulelist{lot}{LIST OF TABLES}{Table}
+\rulelist{lof}{LIST OF FIGURES}{Figure}
 
 \chapter*{LIST OF ABBREVIATIONS}\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
-{\singlespacing
-\begin{tabular}{@{}p{2.6cm}p{11cm}@{}}
-AAMF & Adversarial-Aware Monitoring Framework\\
-ADWIN & Adaptive Windowing\\
-API & Application Programming Interface\\
-ASR & Attack Success Rate\\
-AUROC & Area Under the Receiver Operating Characteristic Curve\\
-BH & Benjamini--Hochberg (false-discovery-rate procedure)\\
-BPDA & Backward Pass Differentiable Approximation\\
-CDF & Cumulative Distribution Function\\
-CIFAR & Canadian Institute For Advanced Research (dataset)\\
-CNN & Convolutional Neural Network\\
-CPU & Central Processing Unit\\
-C\&W & Carlini and Wagner (attack)\\
-CVD & Colour-Vision Deficiency\\
-DDM & Drift Detection Method\\
-DFD & Data Flow Diagram\\
-FGSM & Fast Gradient Sign Method\\
-FPR & False Positive Rate\\
-FR / NFR & Functional / Non-Functional Requirement\\
-HTTP & Hypertext Transfer Protocol\\
-IEEE & Institute of Electrical and Electronics Engineers\\
-ISO/IEC & International Organization for Standardization / International Electrotechnical Commission\\
-KPI & Key Performance Indicator\\
-KS & Kolmogorov--Smirnov (test)\\
-kNN & $k$-Nearest Neighbours\\
-MC & Monte Carlo\\
-ML & Machine Learning\\
-MSP & Maximum Softmax Probability\\
-NIST & National Institute of Standards and Technology\\
-OOD & Out-of-Distribution\\
-PGD & Projected Gradient Descent\\
-PSI & Population Stability Index\\
-SQL & Structured Query Language\\
-SRS & Software Requirements Specification\\
-TPR & True Positive Rate\\
-UI & User Interface\\
-UML & Unified Modeling Language\\
-WBS & Work Breakdown Structure\\
-\end{tabular}}
+{\renewcommand{\arraystretch}{1.35}\normalsize
+\begin{longtable}{@{}p{0.95in}p{4.9in}@{}}
+\hline
+\textbf{AAMF} & Adversarial-Aware Monitoring Framework\\\hline
+\textbf{ADWIN} & Adaptive Windowing\\\hline
+\textbf{API} & Application Programming Interface\\\hline
+\textbf{ASR} & Attack Success Rate\\\hline
+\textbf{AUROC} & Area Under the Receiver Operating Characteristic Curve\\\hline
+\textbf{BH} & Benjamini--Hochberg (false-discovery-rate procedure)\\\hline
+\textbf{BPDA} & Backward Pass Differentiable Approximation\\\hline
+\textbf{CDF} & Cumulative Distribution Function\\\hline
+\textbf{CIFAR} & Canadian Institute For Advanced Research (dataset)\\\hline
+\textbf{CNN} & Convolutional Neural Network\\\hline
+\textbf{CPU} & Central Processing Unit\\\hline
+\textbf{C\&W} & Carlini and Wagner (attack)\\\hline
+\textbf{DDM} & Drift Detection Method\\\hline
+\textbf{DFD} & Data Flow Diagram\\\hline
+\textbf{FGSM} & Fast Gradient Sign Method\\\hline
+\textbf{FPR} & False Positive Rate\\\hline
+\textbf{FR / NFR} & Functional / Non-Functional Requirement\\\hline
+\textbf{HTTP} & Hypertext Transfer Protocol\\\hline
+\textbf{IEEE} & Institute of Electrical and Electronics Engineers\\\hline
+\textbf{ISO/IEC} & International Organization for Standardization / International Electrotechnical Commission\\\hline
+\textbf{KPI} & Key Performance Indicator\\\hline
+\textbf{KS} & Kolmogorov--Smirnov (test)\\\hline
+\textbf{kNN} & $k$-Nearest Neighbours\\\hline
+\textbf{MC} & Monte Carlo\\\hline
+\textbf{ML} & Machine Learning\\\hline
+\textbf{MSP} & Maximum Softmax Probability\\\hline
+\textbf{NIST} & National Institute of Standards and Technology\\\hline
+\textbf{OOD} & Out-of-Distribution\\\hline
+\textbf{PGD} & Projected Gradient Descent\\\hline
+\textbf{PSI} & Population Stability Index\\\hline
+\textbf{SQL} & Structured Query Language\\\hline
+\textbf{SRS} & Software Requirements Specification\\\hline
+\textbf{TPR} & True Positive Rate\\\hline
+\textbf{UI} & User Interface\\\hline
+\textbf{UML} & Unified Modeling Language\\\hline
+\textbf{WBS} & Work Breakdown Structure\\\hline
+\end{longtable}}
+
+%================== MAIN BODY (arabic page numbers) ==================
+\newgeometry{letterpaper,left=95pt,right=72pt,top=60pt,bottom=72pt}
+\setlength{\ruleoff}{31pt}
+\clearpage\pagenumbering{arabic}
+\addtocontents{toc}{\protect\vspace{10pt}\protect\noindent{\protect\fontsize{11}{14}\protect\selectfont\protect\textbf{CHAPTER}\protect\hfill\protect\textbf{Page No.}}\protect\par\protect\vspace{6pt}}

@@ -1,4 +1,4 @@
-\chapter{Introduction}
+\chapter{INTRODUCTION}
 
 \section{Project Overview}
 A machine-learning model is usually judged by its accuracy on a held-out test set drawn from the same distribution as its training data. That figure describes a closed world. Once the model is deployed it enters an open world in which inputs are not identically distributed and may be constructed by a party who benefits from the model being wrong; this gap is where most deployment failures originate \cite{sculley2015,paleyes2022}. Two mechanisms account for most of it. The first is \emph{distributional}: the input distribution $P(x)$ changes over time (covariate shift), or the class proportions change (prior shift), and the model's accuracy degrades silently \cite{gama2014,lu2019}. The second is \emph{adversarial}: for almost any correctly classified image there exists an imperceptibly different image that the network misclassifies \cite{szegedy2014}, such images can be found with a single gradient step \cite{goodfellow2015} or a few iterated steps \cite{madry2018}, and they are often classified with \emph{higher} confidence than clean inputs \cite{carlini2017sp,moosavi2016}.
@@ -8,6 +8,17 @@ These are two distinct problems inside one deployed system. Drift is a property 
 The Adversarial-Aware Monitoring Framework (AAMF) occupies the space between them. It wraps a deployed CIFAR-10 \cite{krizhevsky2009} classifier, observes every inference, reasons about drift and per-input manipulation at the same time, and decides what the system should do. Figure~\ref{fig:arch} (Chapter 4) shows the five layers: serving, instrumentation, analysis, decision and response, and persistence and presentation. Two commitments distinguish AAMF from a dashboard. Detection signals are combined into one calibrated verdict rather than read in isolation, and the monitoring loop terminates in a graded \emph{action} rather than a chart.
 
 The project was carried out in two semesters. The mid-semester evaluation delivered a working prototype together with an honest record of its limitations: a fixed, uncalibrated detector threshold; only one of the five specified indicators wired into the decision; a drift statistic that could not separate drifted from clean traffic at its 16-sample window; no fallback model; and results measured on a 20-image probe. The final semester began with a full audit of the repository against the mid-semester report (Section~\ref{sec:audit}). It then rebuilt the critical path on that foundation and evaluated it on the full, lossless CIFAR-10 test set. This report describes the final system and its measured behaviour.
+
+Figures~\ref{fig:attackex} and~\ref{fig:driftex} make the two failure modes concrete. Both were produced by the project's own model and monitor, not drawn by hand. In Figure~\ref{fig:attackex} a perturbation that changes no pixel by more than $8/255$ turns a correctly classified dog into a confident ``deer''. The image still looks like a dog to a person, so the error is invisible to anyone checking predictions by eye. The monitor rates the attacked image HIGH and the client receives the fallback model's answer instead.
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{fig_attack_example.png}
+\caption{A real adversarial example on the deployed model. Left: clean test image, classified correctly. Centre: the PGD perturbation, amplified ten times so that it is visible. Right: the attacked image, misclassified by the primary model but caught by AAMF, which serves the fallback prediction.}\label{fig:attackex}
+\end{figure}
+Figure~\ref{fig:driftex} shows the other problem. The same ship image is passed through the shifts used in the drift experiments. A single drifted image usually looks unremarkable to the per-sample detector: three of the four are rated NORMAL, and the primary model still predicts ``ship'' for most of them. Drift only becomes visible when a whole window of such images is compared with the clean reference. This is why AAMF needs a separate, window-level test in addition to the per-sample detector.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig_drift_examples.png}
+\caption{One CIFAR-10 test image under the drift conditions used in the experiments, with the primary model's prediction and the per-sample severity assigned by AAMF.}\label{fig:driftex}
+\end{figure}
 
 \subsection{Technical terminology}
 \begin{description}[style=nextline,leftmargin=0.6cm]
@@ -81,35 +92,40 @@ The gaps below were derived by reading the adversarial-robustness, drift-detecti
 \end{itemize}
 
 \section{Assumptions and Constraints}
-Table~\ref{tab:assump} lists the assumptions and constraints specific to this project. Each bounds a claim made later. A1 and A3 determine which signals may be used, A5 and A6 fix the threat model for the main results (A6 is relaxed explicitly in Section~\ref{sec:adaptive}), and C1 is why MC-dropout and deep ensembles were not used.
+Tables~\ref{tab:assump} and~\ref{tab:constr} list the assumptions and constraints specific to this project. Each bounds a claim made later. A1 and A3 determine which signals may be used, A5 and A6 fix the threat model for the main results (A6 is relaxed explicitly in Section~\ref{sec:adaptive}), and C1 is why MC-dropout and deep ensembles were not used.
 
-\begin{table}[H]\centering\caption{Project-specific assumptions and constraints}\label{tab:assump}
-\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
-ID & Assumption or constraint\\\midrule
-A1 & The monitored model is fixed during a session; any change in behaviour is attributable to the input stream. Verified at run time by a parameter checksum.\\
-A2 & Clean held-out data from the deployment distribution is available for calibration (here: half of the CIFAR-10 test set).\\
-A3 & Labels are unavailable at inference time, so every monitoring signal is label-free.\\
-A4 & The framework can read the logits and the penultimate embedding of one forward pass (grey-box access).\\
-A5 & Adversarial perturbations of interest are $L_\infty$-bounded (FGSM, PGD) or minimal-$L_2$ (DeepFool) and remain in the valid pixel range.\\
-A6 & For the main results the attacker does not know the monitor. The adaptive experiment drops this assumption.\\
-A7 & Adversarial inputs are a small minority of traffic, so detection quality is reported at a fixed clean FPR.\\
-C1 & Compute: a 2-core CPU without a GPU bounds evaluation to 1,000 attacked images per condition and rules out deep ensembles.\\
-C2 & Network: the official CIFAR-10 host was unreachable; the original binary batches were recovered from a public GitHub repository and verified by checksum and by reproducing the model's published accuracy.\\
-C3 & Drift is simulated, not observed in the field, which limits external validity.\\\bottomrule
+\begin{table}[H]\centering\caption{Assumptions}\label{tab:assump}
+\begin{tabularx}{\textwidth}{|c|Y|}\hline
+\textbf{S. No.} & \multicolumn{1}{c|}{\textbf{Assumptions}}\\\hline
+\textbf{A1} & The monitored model is fixed during a session; any change in behaviour is attributable to the input stream. Verified at run time by a parameter checksum.\\\hline
+\textbf{A2} & Clean held-out data from the deployment distribution is available for calibration (here: half of the CIFAR-10 test set).\\\hline
+\textbf{A3} & Labels are unavailable at inference time, so every monitoring signal is label-free.\\\hline
+\textbf{A4} & The framework can read the logits and the penultimate embedding of one forward pass (grey-box access).\\\hline
+\textbf{A5} & Adversarial perturbations of interest are $L_\infty$-bounded (FGSM, PGD) or minimal-$L_2$ (DeepFool) and remain in the valid pixel range.\\\hline
+\textbf{A6} & For the main results the attacker does not know the monitor. The adaptive experiment drops this assumption.\\\hline
+\textbf{A7} & Adversarial inputs are a small minority of traffic, so detection quality is reported at a fixed clean FPR.\\\hline
+\end{tabularx}\end{table}
+
+\begin{table}[H]\centering\caption{Constraints}\label{tab:constr}
+\begin{tabularx}{\textwidth}{|c|Y|}\hline
+\textbf{S. No.} & \multicolumn{1}{c|}{\textbf{Constraints}}\\\hline
+\textbf{C1} & Compute: a 2-core CPU without a GPU bounds evaluation to 1,000 attacked images per condition and rules out deep ensembles.\\\hline
+\textbf{C2} & Network: the official CIFAR-10 host was unreachable; the original binary batches were recovered from a public GitHub repository and verified by checksum and by reproducing the model's published accuracy.\\\hline
+\textbf{C3} & Drift is simulated, not observed in the field, which limits external validity.\\\hline
 \end{tabularx}\end{table}
 
 \section{Standards}
 Table~\ref{tab:standards} lists the standards that constrain artefacts produced by this project.
 \begin{table}[H]\centering\caption{Standards applied in the project}\label{tab:standards}
-\begin{tabularx}{\textwidth}{@{}P{4.2cm}Y@{}}\toprule
-Standard & Application in this project\\\midrule
-ISO/IEC/IEEE 12207:2017 \cite{iso12207} & Life-cycle vocabulary for the iterative process (Section~\ref{sec:method1}) and the WBS.\\
-IEEE Std 830-1998 \cite{ieee830} & Structure of the SRS (Section~\ref{sec:srs}).\\
-ISO/IEC 25010:2023 \cite{iso25010} & Quality characteristics organising the non-functional requirements.\\
-ISO/IEC 22989:2022 \cite{iso22989}, ISO/IEC 23894:2023 \cite{iso23894} & AI terminology; model behaviour treated as a life-cycle risk (risk register).\\
-NIST AI 100-1 \cite{nist1001}, NIST AI 100-2 E2025 \cite{nist1002} & MEASURE/MANAGE functions map onto detection and response; the adversarial taxonomy fixes the evasion threat vocabulary.\\
-OMG UML 2.5.1 \cite{uml}; PEP 8 \cite{pep8} & Diagram notation (Chapter 4); Python code style.\\
-ISO/IEC 27001:2022 \cite{iso27001} & Append-only, configuration-stamped event log; dashboard bound to localhost by default.\\\bottomrule
+\begin{tabularx}{\textwidth}{|P{4.2cm}|Y|}\hline
+Standard & Application in this project\\\hline
+ISO/IEC/IEEE 12207:2017 \cite{iso12207} & Life-cycle vocabulary for the iterative process (Section~\ref{sec:method1}) and the WBS.\\\hline
+IEEE Std 830-1998 \cite{ieee830} & Structure of the SRS (Section~\ref{sec:srs}).\\\hline
+ISO/IEC 25010:2023 \cite{iso25010} & Quality characteristics organising the non-functional requirements.\\\hline
+ISO/IEC 22989:2022 \cite{iso22989}, ISO/IEC 23894:2023 \cite{iso23894} & AI terminology; model behaviour treated as a life-cycle risk (risk register).\\\hline
+NIST AI 100-1 \cite{nist1001}, NIST AI 100-2 E2025 \cite{nist1002} & MEASURE/MANAGE functions map onto detection and response; the adversarial taxonomy fixes the evasion threat vocabulary.\\\hline
+OMG UML 2.5.1 \cite{uml}; PEP 8 \cite{pep8} & Diagram notation (Chapter 4); Python code style.\\\hline
+ISO/IEC 27001:2022 \cite{iso27001} & Append-only, configuration-stamped event log; dashboard bound to localhost by default.\\\hline
 \end{tabularx}\end{table}
 
 \section{Objectives}
@@ -122,7 +138,7 @@ The four objectives approved at the proposal evaluation are reproduced without c
 \end{enumerate}
 Their validation against measured evidence is given in Section~\ref{sec:validation}.
 
-\section{Methodology}\label{sec:method1}
+\section{Methodology Used}\label{sec:method1}
 The project follows an iterative and incremental methodology. Thresholds, the useful indicator combination and the achievable false-positive rate are empirical quantities that become known only after a component has been built and exercised. The final semester followed five increments:
 \begin{enumerate}
 \item \textbf{Audit.} The repository was audited against the mid-semester report and the mid-semester code was preserved verbatim as a baseline.
@@ -137,20 +153,20 @@ Configuration is externalised and validated, and every result file records the s
 Table~\ref{tab:deliv} lists the deliverables with their final status. ``Complete'' means built and verified by an executed test or experiment.
 
 \begin{table}[H]\centering\caption{Deliverables and their status at the end-semester evaluation}\label{tab:deliv}
-\begin{tabularx}{\textwidth}{@{}lp{4.6cm}lY@{}}\toprule
-ID & Deliverable & Status & Evidence\\\midrule
-D1 & Monitored CIFAR-10 classifier & Complete & ResNet-20, 272,474 parameters; 92.12\% accuracy measured on all 10,000 lossless test images.\\
-D2 & Shared preprocessing and single-pass instrumentation & Complete & One forward pass yields logits and the 64-d embedding (integrity test).\\
-D3 & Per-sample indicators and clean-only calibration & Complete & 9 indicators; realised FPR 5.08\% (target 5\%) on unseen clean data.\\
-D4 & Drift detection over sliding windows & Complete & KS + BH, $\chi^2$, calibrated PSI; window sweep 16--512.\\
-D5 & Attack and drift simulator & Complete & FGSM, PGD, DeepFool, adaptive PGD, 7 corruptions, stream simulator.\\
-D6 & Score fusion and graded response policy & Complete & 4 severity levels, withhold + fallback, retrain request/block.\\
-D7 & Fallback classifier & Complete & SmallCNN, 84.3\% clean accuracy; served when the primary prediction is withheld.\\
-D8 & Operator dashboard and API & Complete & 7-page Streamlit console verified in a real browser; FastAPI service.\\
-D9 & Persistent event store & Complete & Predictions, alerts, drift windows, system events, retrain queue.\\
-D10 & Reproducible evaluation suite & Complete & \texttt{experiments/run\_all.py}; 51 automated tests.\\
-D11 & Hosted demonstration & Complete & Streamlit Community Cloud; verified through the UI (Section~\ref{sec:verify}).\\
-D12 & Report, presentation, poster, video script & Complete & This document and \texttt{deliverables/}.\\\bottomrule
+\begin{tabularx}{\textwidth}{|l|p{4.6cm}|l|Y|}\hline
+ID & Deliverable & Status & Evidence\\\hline
+D1 & Monitored CIFAR-10 classifier & Complete & ResNet-20, 272,474 parameters; 92.12\% accuracy measured on all 10,000 lossless test images.\\\hline
+D2 & Shared preprocessing and single-pass instrumentation & Complete & One forward pass yields logits and the 64-d embedding (integrity test).\\\hline
+D3 & Per-sample indicators and clean-only calibration & Complete & 9 indicators; realised FPR 5.08\% (target 5\%) on unseen clean data.\\\hline
+D4 & Drift detection over sliding windows & Complete & KS + BH, $\chi^2$, calibrated PSI; window sweep 16--512.\\\hline
+D5 & Attack and drift simulator & Complete & FGSM, PGD, DeepFool, adaptive PGD, 7 corruptions, stream simulator.\\\hline
+D6 & Score fusion and graded response policy & Complete & 4 severity levels, withhold + fallback, retrain request/block.\\\hline
+D7 & Fallback classifier & Complete & SmallCNN, 84.3\% clean accuracy; served when the primary prediction is withheld.\\\hline
+D8 & Operator dashboard and API & Complete & 7-page Streamlit console verified in a real browser; FastAPI service.\\\hline
+D9 & Persistent event store & Complete & Predictions, alerts, drift windows, system events, retrain queue.\\\hline
+D10 & Reproducible evaluation suite & Complete & \texttt{experiments/run\_all.py}; 51 automated tests.\\\hline
+D11 & Hosted demonstration & Complete & Streamlit Community Cloud; verified through the UI (Section~\ref{sec:verify}).\\\hline
+D12 & Report, presentation, poster, video script & Complete & This document and \texttt{deliverables/}.\\\hline
 \end{tabularx}\end{table}
 
 \section{Novelty of Work}

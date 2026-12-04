@@ -1,0 +1,25 @@
+\documentclass[border=6pt]{standalone}
+\input{_style_t1}
+\usetikzlibrary{shapes.multipart}
+\begin{document}
+\begin{tikzpicture}[cls/.style={rectangle split,rectangle split parts=3,draw=blue!60!black,fill=blue!5,font=\scriptsize,align=left,text width=46mm,inner sep=3pt,rectangle split part fill={blue!18,white,white}},
+ inh/.style={-{Triangle[open,length=3mm]},thick},assoc/.style={-{Stealth[length=2.2mm]},thick,draw=black!70}]
+\node[cls] (pipe) at (0,0) {\textbf{MonitoringPipeline}\nodepart{second}cfg: MonitorConfig\\control: ModelControl\\drift: DriftMonitor\\policy: PolicyEngine\\sink: EventSink\nodepart{third}+ process(pix, name, source): dict\\+ process\_batch(pix): list};
+\node[cls] (cal) at (-6.2,2.6) {\textbf{Calibrator}\nodepart{second}clean CDFs (split A)\\thresholds (split B)\nodepart{third}+ pvalue(name, scores)\\+ fuse(scores, which, rule)\\+ threshold(which, rule, fpr)};
+\node[cls] (ref) at (-6.2,-0.6) {\textbf{ReferenceProfile}\nodepart{second}class means, shared covariance\\kNN bank\nodepart{third}+ fit(emb, y)\\+ load(path)};
+\node[cls] (drift) at (6.2,2.6) {\textbf{DriftMonitor}\nodepart{second}window w = 128, $\alpha$ = 0.01\\run: consecutive flagged windows\nodepart{third}+ push(feat, pred): WindowResult\\+ state: STABLE | WARN | SUSTAINED};
+\node[cls] (dref) at (6.2,-0.6) {\textbf{DriftReference}\nodepart{second}reference features, class prior\\PSI null thresholds\nodepart{third}+ psi(window)\\+ psi\_threshold(w, q)};
+\node[cls] (pol) at (-6.2,-4.0) {\textbf{PolicyEngine}\nodepart{second}Thresholds (LOW, MED, HIGH)\\recent flag history\nodepart{third}+ decide(fused, conf, drift): Decision\\+ on\_drift\_state(state): SystemEvent[]};
+\node[cls] (ctl) at (0,-4.0) {\textbf{ModelControl}\nodepart{second}primary: ResNet-20 (fixed)\\fallback: SmallCNN\\checksum\nodepart{third}+ fallback\_predict(pix)\\+ verify\_primary\_unchanged()};
+\node[cls] (sink) at (6.2,-4.0) {\textbf{\guillemotleft interface\guillemotright\ EventSink}\nodepart{second}\nodepart{third}+ record\_prediction(rec)\\+ record\_system\_event(ev)\\+ record\_drift\_window(rec)};
+\node[cls] (sq) at (6.2,-7.0) {\textbf{SqliteSink}\nodepart{second}db path (append-only)\nodepart{third}+ summary(), alerts(), windows()};
+\draw[assoc] (pipe.west) -- ++(-1.0,0) |- (cal.east);
+\draw[assoc] (cal.south) -- (ref.north);
+\draw[assoc] (pipe.east) -- ++(1.0,0) |- (drift.west);
+\draw[assoc] (drift.south) -- (dref.north);
+\draw[assoc] (pipe.south) ++(-1.3,0) -- ++(0,-0.6) -| (pol.north);
+\draw[assoc] (pipe.south) -- (ctl.north);
+\draw[assoc] (pipe.south) ++(1.3,0) -- ++(0,-0.6) -| (sink.north);
+\draw[inh] (sq.north) -- (sink.south);
+\end{tikzpicture}
+\end{document}

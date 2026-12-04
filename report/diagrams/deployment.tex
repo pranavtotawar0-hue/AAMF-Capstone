@@ -1,0 +1,32 @@
+\documentclass[border=6pt]{standalone}
+\input{_style_t1}
+\begin{document}
+\begin{tikzpicture}[node3d/.style={draw=gray!70!black,fill=gray!8,minimum width=#1,inner sep=6pt,align=center},
+ comp/.style={draw=blue!60!black,fill=blue!8,rounded corners=2pt,font=\scriptsize,align=center,minimum height=8mm,text width=30mm},
+ art/.style={draw=orange!70!black,fill=orange!10,font=\scriptsize,align=center,minimum height=7mm,text width=30mm}]
+% local deployment
+\node[font=\bfseries\small] at (2.3,0.6) {(a) Local: two processes};
+\node[comp] (br) at (0,-0.6) {\guillemotleft device\guillemotright\\Operator browser};
+\node[comp] (st) at (0,-2.4) {\guillemotleft process\guillemotright\\Streamlit dashboard\\:8501};
+\node[comp] (api) at (4.6,-2.4) {\guillemotleft process\guillemotright\\FastAPI + Uvicorn\\:8000};
+\node[comp] (cli) at (4.6,-0.6) {\guillemotleft device\guillemotright\\Client application};
+\node[art] (db) at (0,-4.4) {\guillemotleft artifact\guillemotright\\aamf.db (SQLite)};
+\node[art] (mod) at (4.6,-4.4) {\guillemotleft artifact\guillemotright\\models/: ResNet-20, fallback,\\calibrator, references};
+\begin{scope}[on background layer]\node[draw=gray!70,fill=gray!4,rounded corners,fit=(st)(api)(db)(mod),inner sep=8pt,label={[font=\scriptsize]below:\guillemotleft execution environment\guillemotright\ Python 3.11, CPU}] {};\end{scope}
+\draw[arr] (br)--node[lbl,right]{HTTP}(st);
+\draw[arr] (st)--node[lbl,above]{REST/JSON}(api);
+\draw[arr] (cli)--node[lbl,right]{POST /predict}(api);
+\draw[darr] (api)--(db.north east);
+\draw[darr] (st)--node[lbl,left]{read}(db);
+\draw[darr] (mod)--node[lbl,right]{load}(api);
+% hosted deployment
+\node[font=\bfseries\small] at (11.6,0.6) {(b) Hosted: one process};
+\node[comp] (br2) at (11.6,-0.6) {\guillemotleft device\guillemotright\\Panel member's browser};
+\node[comp,text width=56mm] (st2) at (11.6,-2.4) {\guillemotleft container\guillemotright\ Streamlit Community Cloud\\dashboard + FastAPI app via TestClient\\(AAMF\_API = inprocess)};
+\node[art] (git) at (10.0,-4.4) {\guillemotleft artifact\guillemotright\\GitHub repository\\(models committed)};
+\node[art] (cif) at (13.3,-4.4) {\guillemotleft artifact\guillemotright\\CIFAR-10 test batch\\(fetched at start)};
+\draw[arr] (br2)--node[lbl,right]{HTTPS}(st2);
+\draw[darr] (git)--node[lbl,left]{deploy}(git|-st2.south);
+\draw[darr] (cif)--(cif|-st2.south);
+\end{tikzpicture}
+\end{document}
