@@ -1,246 +1,126 @@
-\chapter{IMPLEMENTATION AND EXPERIMENTAL RESULTS}
+\chapter{IMPLEMENTATION AND EXPERIMENTAL RESULTS}\label{ch:impl}
 
 \section{Experimental Setup}
-All experiments ran on CPU only: a 2-core x86-64 cloud instance with 7\,GB RAM, Python 3.13, PyTorch 2.15 (CPU execution) and Linux. No GPU was used. Every result file in \texttt{results/final/} records:
-\begin{itemize}
-\item the generation time;
-\item the seed (0);
-\item the model version and parameter checksum (\texttt{5de59cad6441f352});
-\item SHA-1 hashes of every data split;
-\item the library versions and host.
-\end{itemize}
-The complete suite is reproduced by \texttt{python experiments/run\_all.py}, which takes about 1.5--2 hours on this machine. The stages are: fetch data, train the fallback, build the clean references, design selection, detection, drift, mixed scenarios, adaptive attack, latency and fallback, figures, and the generated results document. Timing figures were taken with one CPU thread and no other load.
+All experiments ran on CPU: a 2-core x86-64 cloud instance with 7\,GB RAM, Linux, Python 3.13 and PyTorch 2.15 (CPU execution). The result files in \texttt{results/final/} were generated on 29 November 2026 by \texttt{python experiments/run\_all.py} (about 1.5--2 hours), and each records the seed (0), the model checksum (\texttt{5de59cad6441f352}), SHA-1 hashes of every split and the library versions. Timings used one CPU thread with no other load.
 
 \section{Experimental Analysis}
 \subsection{Data}\label{sec:data}
-\textbf{Source and integrity.} CIFAR-10 \cite{krizhevsky2009} contains 60,000 $32{\times}32$ colour images in 10 classes (50,000 training, 10,000 test). The mid-semester work could not reach the official host and evaluated a 20-image probe from a JPEG-re-encoded mirror. In the final semester the original lossless \emph{binary} batches were recovered from the first commit of a public GitHub repository \cite{cifarten}. Their integrity was established twice:
-\begin{itemize}
-\item by MD5 checksums recorded in \texttt{scripts/fetch\_cifar10.py}, which tries the official host first;
-\item independently, by the shipped ResNet-20 scoring \textbf{92.12\% on all 10,000 test images}, exactly its published accuracy \cite{chenyaofo}.
-\end{itemize}
-The 20 sample images shipped with the prototype were found to be byte-identical to test images (for example, \texttt{airplane\_1.png} is test index 3).
-
-\textbf{Cleaning and pruning.} No images were removed. Pixel values are scaled to $[0,1]$ and normalised with the standard CIFAR-10 channel means $(0.4914, 0.4822, 0.4465)$ and standard deviations $(0.2470, 0.2435, 0.2616)$ inside the single forward pass. Uploaded images are decoded, converted to RGB and resized to $32{\times}32$.
-
-\textbf{Splits.} Table~\ref{tab:splits} gives the fixed splits. Calibration, development and evaluation are disjoint subsets of the test set, stratified by class; a test asserts that they are disjoint.
-\begin{table}[H]\centering\caption{Data splits (seed 0)}\label{tab:splits}
+CIFAR-10 \cite{krizhevsky2009} has 60,000 $32{\times}32$ colour images in 10 classes (50,000 training, 10,000 test). The mid-semester work could reach only a JPEG-re-encoded mirror and used a 20-image probe. In the final semester the original lossless binary batches were recovered from a public repository \cite{cifarten} and verified twice: by MD5 checksums in \texttt{scripts/fetch\_cifar10.py} (which tries the official host first), and by the ResNet-20 scoring \textbf{92.12\% on all 10,000 test images}, exactly its published accuracy \cite{chenyaofo}. No images were removed. Uploaded images are decoded, converted to RGB and resized; normalisation with the standard CIFAR-10 channel statistics happens inside the model call. Table~\ref{tab:splits} gives the fixed, class-stratified splits, whose disjointness is asserted by a test. The drift features of each input are its embedding (64), softmax (10) and maximum softmax probability (1).
+\begin{table}[!htbp]\centering\caption{Data splits (seed 0)}\label{tab:splits}
 \begin{tabularx}{\textwidth}{|l|l|l|Y|}\hline
-Split & Source & Size & Use\\\hline
+\textbf{Split} & \textbf{Source} & \textbf{Size} & \textbf{Use}\\\hline
 reference & train & 10,000 & class Gaussians, kNN bank (no thresholds)\\\hline
-calib A / B & test & 2,500 / 2,500 & per-indicator CDF; fused thresholds and drift null (clean only)\\\hline
+calib A / B & test & 2,500 / 2,500 & indicator CDFs; fused thresholds and drift null (clean only)\\\hline
 dev & test & 1,000 & design selection with FGSM and PGD only\\\hline
 eval & test & 4,000 & every reported result\\\hline
 train & train & 50,000 & fallback training only\\\hline
 \end{tabularx}\end{table}
 
-\textbf{Feature extraction.} Per inference, AAMF extracts the 10 logits, the 64-d global-average-pooled embedding and two extra forward passes for feature squeezing. The drift features are [embedding (64) $|$ softmax (10) $|$ MSP (1)].
-
 \subsection{Performance Parameters}
-\begin{itemize}
-\item \textbf{TPR@MEDIUM / TPR@HIGH:} fraction of \emph{successful} adversarial examples whose fused score reaches the 5\% / 1\% clean-FPR threshold.
-\item \textbf{FPR:} fraction of clean evaluation images that are flagged.
-\item \textbf{AUROC:} threshold-free separability of clean (correctly classified) and successful adversarial scores.
-\item \textbf{ASR:} attack success rate, i.e.\ the fraction of clean-correct images that the attack flips.
-\item \textbf{Drift detection:} window-level detection rate after onset, clean false-alarm rate, and delay in samples from onset until drift is sustained.
-\item \textbf{Served accuracy:} accuracy of what the client actually receives (the fallback when the primary is withheld).
-\item \textbf{Latency:} median milliseconds per image at batch size 1.
-\end{itemize}
+\textbf{TPR@MEDIUM / TPR@HIGH}: share of successful adversarial examples reaching the 5\% / 1\% clean-FPR threshold. \textbf{FPR}: share of clean evaluation images flagged. \textbf{AUROC}: threshold-free separability of clean and successful-attack scores. \textbf{ASR}: share of clean-correct images the attack flips. \textbf{Drift}: window-level detection rate after onset, clean false-alarm rate and delay to sustained drift. \textbf{Served accuracy}: accuracy of what the client actually receives. \textbf{Latency}: median milliseconds per image at batch size 1.
 
 \section{Working of the Project}
-\subsection{Procedural Workflow}
-Figure~\ref{fig:workflow} shows the procedure applied to every input. It has three parts.
-\begin{figure}[H]\centering
-\includegraphics[width=0.86\textwidth]{workflow.pdf}
+\subsection{Procedural Workflow}\label{sec:workflow}
+Figure~\ref{fig:workflow} shows the procedure applied to every input. An input is first validated (decodable, $3{\times}32{\times}32$, finite, in $[0,1]$); invalid inputs are rejected with HTTP 400. One primary forward pass gives logits, embedding and prediction. The detector then runs the two feature-squeezing passes and the Mahalanobis distance, converts both scores to p-values and fuses them. The policy compares the fused score with the three thresholds, using the drift state and recent flags, and only NORMAL and LOW inputs are pushed into the drift window (left branch). Finally the record is persisted with its configuration hash, an alert is created for every MEDIUM or HIGH decision, and the response is returned. If a detector raises an exception, the prediction is served in a flagged \emph{degraded} mode instead of failing the request.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.78\textwidth]{workflow.pdf}
 \caption{Procedural workflow for one inference (right) and the drift-window branch (left).}\label{fig:workflow}
 \end{figure}
 
-\textbf{Per-input path (right of the figure).}
-\begin{enumerate}
-\item The input is validated: it must be decodable, $3{\times}32{\times}32$ after resizing, finite and in $[0,1]$. An invalid input is rejected with HTTP 400 and never reaches the model.
-\item One forward pass of the primary produces the logits $z$, the embedding $e$ and the prediction $\hat y$.
-\item The deployed indicators are computed. Feature squeezing requires two further passes, on the 5-bit and the $2{\times}2$-median versions of the input. The Mahalanobis distance is computed from $e$ against the ten class means with the tied shrinkage precision matrix.
-\item Each raw score $s_k$ is converted to a p-value $p_k$ from its empirical CDF on clean calibration half A, and the scores are fused by Fisher's method, $F=-2\sum_k \log p_k$.
-\item The policy compares $F$ with three thresholds that were fixed beforehand on clean half B: $\tau_L$, $\tau_M$ and $\tau_H$, at 20\%, 5\% and 1\% FPR. The cascade is:
-\begin{itemize}
-\item If $F\ge\tau_H$, or $F\ge\tau_M$ while drift is sustained or within a cluster of suspicious inputs, the input is HIGH. The primary prediction is withheld and the fallback's prediction is served, or the system abstains if no fallback is available.
-\item Otherwise, if $F\ge\tau_M$, the input is MEDIUM: the prediction is served with a reliability flag and an alert.
-\item Otherwise, if $F\ge\tau_L$, drift is in warning, or confidence is below 0.5, the input is LOW: served with an annotation.
-\item Otherwise it is NORMAL.
-\end{itemize}
-\end{enumerate}
-
-\textbf{Drift branch (left of the figure).} Only NORMAL and LOW inputs push their features into the drift window, which is the exclusion rule of Section 4.1. When the window reaches 128 samples, it is tested and the drift state is updated (STABLE, WARN, or SUSTAINED after two consecutive flagged windows). At the start of a sustained episode the policy raises DRIFT\_SUSTAINED. It then either queues a retraining request for approval or raises RETRAIN\_BLOCKED, if more than three times the target FPR of recent inputs were suspicious.
-
-\textbf{Persistence.} Finally, the full record is persisted with its configuration hash: the indicators, thresholds, decision, action, primary and served class, and latencies. An alert row is created for every MEDIUM or HIGH decision, and the JSON response returns to the caller. A detector exception at any point switches the system to degraded mode: the prediction is served and flagged as unmonitored rather than failing the request.
-
 \subsection{Algorithmic Approaches Used}
-Algorithm~\ref{alg:cal} describes the clean-only calibration. Its key property is that no adversarial data is used, and that the data that set a threshold is never used to judge it.
-\begin{algorithm}[H]\caption{Clean-only calibration (\texttt{scripts/build\_reference.py})}\label{alg:cal}
+Algorithm~\ref{alg:cal} is the clean-only calibration: no adversarial data is used, and the data that sets a threshold never judges it. Algorithm~\ref{alg:policy} is the per-inference decision in \texttt{pipeline.py} and \texttt{policy.py}, and Algorithm~\ref{alg:drift} tests one completed window; its vectorised KS test is about 50 times faster than looping over SciPy and returns identical p-values (unit-tested).
+\begin{algorithm}[!htbp]\caption{Clean-only calibration (\texttt{scripts/build\_reference.py})}\label{alg:cal}
 \begin{algorithmic}[1]\footnotesize
-\Require primary $f$; reference images $R$ (train); clean calibration halves $A$, $B$ (test); indicator set $\mathcal K$; rule $g$
-\State $E_R \gets$ embeddings of $R$; fit class means $\mu_c$ and tied Ledoit--Wolf precision $P$; build kNN bank
-\For{$k \in \mathcal K$} \State $\hat F_k \gets$ sorted scores $s_k(A)$ \Comment{per-indicator null distribution}\EndFor
-\State $p_k(x) \gets (1 + |\{a\in A: s_k(a) \ge s_k(x)\}|)/(|A|+1)$
-\State $F(x) \gets g(\{p_k(x)\}_k)$, with $g_{\text{Fisher}} = -2\sum_k \log p_k$
+\Require primary $f$; reference images $R$; clean calibration halves $A$, $B$; indicators $\mathcal K$; rule $g$
+\State fit class means $\mu_c$ and tied Ledoit--Wolf precision $P$ on embeddings of $R$; build kNN bank
+\For{$k \in \mathcal K$} \State $\hat F_k \gets$ sorted scores $s_k(A)$\EndFor
+\State $p_k(x) \gets (1 + |\{a\in A: s_k(a) \ge s_k(x)\}|)/(|A|+1)$; \ $F(x) \gets g(\{p_k(x)\})$, $g_{\text{Fisher}} = -2\sum_k \log p_k$
 \State $\tau_L,\tau_M,\tau_H \gets$ quantiles $0.80, 0.95, 0.99$ of $F(B)$
-\State drift reference $\gets$ features of $A$, decile edges; PSI null per window size $W$ from windows sampled from $B$
-\State \Return $(\mu, P, \text{bank}), \{\hat F_k\}, (\tau_L,\tau_M,\tau_H)$, drift reference \Comment{attack code never imported}
+\State drift reference $\gets$ features of $A$; PSI null per window size from clean windows of $B$
+\State \Return artefacts \Comment{attack code is never imported}
 \end{algorithmic}\end{algorithm}
-
-Algorithm~\ref{alg:policy} gives the per-inference decision implemented in \texttt{pipeline.py} and \texttt{policy.py}.
-\begin{algorithm}[H]\caption{Per-inference monitoring and response}\label{alg:policy}
+\begin{algorithm}[!htbp]\caption{Per-inference monitoring and response}\label{alg:policy}
 \begin{algorithmic}[1]\footnotesize
-\Require image $x$; artefacts from Algorithm~\ref{alg:cal}; drift monitor $D$; recent-flag buffer $Q$
+\Require image $x$; artefacts of Algorithm~\ref{alg:cal}; drift monitor $D$; recent-flag buffer $Q$
 \State validate $x$; $(z, e) \gets f.\textsc{ForwardFeatures}(x)$; $\hat y \gets \arg\max z$; $c \gets \max \mathrm{softmax}(z)$
-\State $F \gets g(\{p_k(s_k(x,z,e))\})$ \Comment{on exception: degraded mode, serve $\hat y$}
+\State $F \gets g(\{p_k(s_k(x,z,e))\})$ \Comment{squeezing adds two passes; on exception: degraded mode}
 \If{$F \ge \tau_H$ \textbf{or} ($F\ge\tau_M$ \textbf{and} ($D$.state $=$ SUSTAINED \textbf{or} $\sum Q + 1 \ge 5$))} \State sev $\gets$ HIGH
 \ElsIf{$F \ge \tau_M$} \State sev $\gets$ MEDIUM
 \ElsIf{$F \ge \tau_L$ \textbf{or} $D$.state $\in$ \{WARN, SUSTAINED\} \textbf{or} $c < 0.5$} \State sev $\gets$ LOW
 \Else \State sev $\gets$ NORMAL \EndIf
 \State $Q$.push$(F\ge\tau_M)$
-\If{sev $\in$ \{NORMAL, LOW\}} \State $r \gets D$.push(features$(z,e)$, $\hat y$) \Comment{suspicious inputs excluded}
-  \If{$r$ completes a window \textbf{and} $D$ becomes SUSTAINED}
-    \State \textbf{if} mean$(Q) > 3\,\text{FPR}$ \textbf{then} emit RETRAIN\_BLOCKED \textbf{else} queue RETRAIN\_REQUESTED (PENDING\_APPROVAL)
-  \EndIf
+\If{sev $\in$ \{NORMAL, LOW\} \textbf{and} $D$.push(features$(z,e)$, $\hat y$) makes $D$ SUSTAINED}
+  \State \textbf{if} mean$(Q) > 3\,\text{FPR}$ \textbf{then} RETRAIN\_BLOCKED \textbf{else} queue request (PENDING\_APPROVAL)
 \EndIf
-\State served $\gets$ (sev $=$ HIGH) ? fallback$(x)$ or abstain : $\hat y$
-\State persist record (indicators, thresholds, sev, action, config id); alert if sev $\in$ \{MEDIUM, HIGH\}
-\State \Return served, sev, reasons
+\State served $\gets$ (sev $=$ HIGH) ? fallback$(x)$ or abstain : $\hat y$; persist record; alert if sev $\in$ \{MEDIUM, HIGH\}
 \end{algorithmic}\end{algorithm}
-
-Algorithm~\ref{alg:drift} tests one completed drift window. With 75 features, the vectorised KS implementation is about 50 times faster than looping over SciPy's per-feature test, and a unit test confirms that it returns identical p-values.
-\begin{algorithm}[H]\caption{Drift window test (\texttt{drift.evaluate\_window})}\label{alg:drift}
+\begin{algorithm}[!htbp]\caption{Drift window test (\texttt{drift.evaluate\_window})}\label{alg:drift}
 \begin{algorithmic}[1]\footnotesize
-\Require window features $X\in\mathbb R^{W\times 75}$, predictions $\hat y_{1..W}$; reference features $X_A$, class proportions $\pi$; $\alpha=0.01$
-\For{$j = 1..75$} \State $p_j \gets$ two-sample KS asymptotic p-value$(X_A[:,j], X[:,j])$ \EndFor
-\State $p_{\chi^2} \gets \chi^2_9$ test of histogram$(\hat y)$ against $W\pi$
-\State reject $\gets$ Benjamini--Hochberg$(\{p_j\} \cup \{p_{\chi^2}\}, \alpha)$
-\State $\text{PSI} \gets \frac{1}{75}\sum_j \sum_{b=1}^{10}(a_{jb}-e_{jb})\ln(a_{jb}/e_{jb})$ over reference-decile bins
-\State flagged $\gets$ any(reject) \textbf{or} PSI $>$ $q_{0.99}$(clean PSI null at size $W$)
-\State \Return flagged, reasons
+\Require window features $X\in\mathbb R^{W\times 75}$, predictions $\hat y$; reference $X_A$, class proportions $\pi$; $\alpha=0.01$
+\State $p_j \gets$ two-sample KS p-value$(X_A[:,j], X[:,j])$ for $j=1..75$; \ $p_{\chi^2} \gets \chi^2_9$ test of histogram$(\hat y)$ vs $W\pi$
+\State reject $\gets$ Benjamini--Hochberg$(\{p_j\} \cup \{p_{\chi^2}\}, \alpha)$; \ PSI $\gets$ mean over features of decile-bin PSI
+\State \Return flagged $=$ any(reject) \textbf{or} PSI $> q_{0.99}$(clean PSI null at size $W$)
 \end{algorithmic}\end{algorithm}
 
-The attacks are implemented directly in pixel space, with normalisation applied inside the model call so that $\epsilon$ is an intensity budget:
-\begin{itemize}
-\item \textbf{FGSM:} $x' = \mathrm{clip}(x+\epsilon\,\mathrm{sign}\nabla_x \mathcal L)$ \cite{goodfellow2015}.
-\item \textbf{PGD-10:} a random start in the $\epsilon$-ball, then 10 steps of size $\epsilon/4$, each projected back onto the ball \cite{madry2018}.
-\item \textbf{DeepFool:} a batched linearised step to the nearest boundary with 2\% overshoot, for at most 50 iterations \cite{moosavi2016}.
-\item \textbf{Adaptive PGD:} maximises $\mathcal L_{\text{cls}} - \lambda D(x)$, where $D$ is a differentiable surrogate of the deployed detector (standardised indicators, soft maximum, and a straight-through estimator for bit-depth rounding as in BPDA \cite{athalye2018}). $\mathcal L_{\text{cls}}$ is either cross-entropy or the Carlini--Wagner hinge $\min(\max_{j\neq y} z_j - z_y, \kappa)$ \cite{carlini2017aisec}.
-\end{itemize}
+The attacks work in pixel space, with normalisation inside the model call so that $\epsilon$ is an intensity budget: \textbf{FGSM} $x'=\mathrm{clip}(x+\epsilon\,\mathrm{sign}\nabla_x\mathcal L)$ \cite{goodfellow2015}; \textbf{PGD-10}, a random start then 10 projected steps of $\epsilon/4$ \cite{madry2018}; \textbf{DeepFool}, a linearised step to the nearest boundary with 2\% overshoot, at most 50 iterations \cite{moosavi2016}; and \textbf{adaptive PGD}, which maximises $\mathcal L_{\text{cls}}-\lambda D(x)$ for a differentiable surrogate $D$ of the deployed detector (straight-through estimator for bit-depth rounding, as in BPDA \cite{athalye2018}), with cross-entropy or the Carlini--Wagner hinge as $\mathcal L_{\text{cls}}$ \cite{carlini2017aisec}.
 
 \subsection{Project Deployment}\label{sec:deploy}
-\textbf{Local deployment (primary demonstration).} The system is started with two commands from the repository root:
-\begin{itemize}
-\item \texttt{python -m uvicorn api.main:app --port 8000} starts the API, which binds to 127.0.0.1.
-\item \texttt{streamlit run dashboard/app.py} starts the dashboard on port 8501.
-\end{itemize}
-Both share \texttt{data/aamf.db}. Model weights (ResNet-20 1.1\,MB, fallback 1.0\,MB) and the clean-only calibration artefacts are committed to the repository, so the application runs without the dataset; the dataset is needed only for experiments and for the stream simulator. This setup was verified from a fresh clone and a fresh virtual environment (Section~\ref{sec:verify}).
-
-\textbf{Hosted deployment.} For panel access, the same dashboard runs on Streamlit Community Cloud from the entry point \texttt{deploy/streamlit\_app.py}. That entry point sets \texttt{AAMF\_API=inprocess}, so the dashboard calls the real FastAPI application through its in-process test client: the same routes, pipeline, ResNet-20, detectors, thresholds and fallback. On first start it fetches CIFAR-10 in a background thread with the same checksum-verified script (60\,s network timeout); until the download completes, or if it fails, the stream simulator uses the 20 bundled samples. A CPU-only PyTorch build keeps the image within free-tier limits. No result is precomputed or hard-coded. The hosted demonstration is at \url{https://aamf-cpg340.streamlit.app/} (see Section~\ref{sec:verify}). Free-tier apps sleep after inactivity, so the first visit may take about a minute to wake.
-
-The hosted mode has two limitations. The hosted SQLite file is ephemeral and is shared by all viewers. A Docker image and \texttt{docker-compose.yml} (API and dashboard as two services) are provided but were \emph{not} tested, because Docker was unavailable in the build environment.
-
-Figure~\ref{fig:deploy} is the deployment diagram for both modes. In the local mode (a) the dashboard and the API are separate processes that share one SQLite file and the model artefacts. In the hosted mode (b) the API runs inside the dashboard process, so the panel needs only a browser. Both modes execute the same code and load the same model files, which is why the hosted application reproduces the local results exactly (Section~\ref{sec:verify}).
-\begin{figure}[H]\centering
+Figure~\ref{fig:deploy} shows both deployment modes. Locally, \texttt{python -m uvicorn api.main:app --port 8000} starts the API (bound to 127.0.0.1) and \texttt{streamlit run dashboard/app.py} the dashboard on port 8501; both share \texttt{data/aamf.db}. Model weights and calibration artefacts are committed, so the application runs without the dataset, which is needed only for experiments and the stream simulator. For panel access the same dashboard runs on Streamlit Community Cloud (\url{https://aamf-cpg340.streamlit.app/}) from \texttt{deploy/streamlit\_app.py}, which calls the real FastAPI application in-process: same routes, model, detectors, thresholds and fallback, with nothing precomputed. CIFAR-10 is fetched in the background on first start; until then the simulator uses the 20 bundled samples. The hosted database is ephemeral and shared by all viewers, and the free tier sleeps when idle. A Dockerfile and \texttt{docker-compose.yml} are provided but were \emph{not} tested, because Docker was unavailable in the build environment.
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{deployment.pdf}
-\caption{Deployment diagram: (a) local two-process deployment; (b) hosted single-process deployment on Streamlit Community Cloud.}\label{fig:deploy}
+\caption{Deployment diagram: (a) local two-process deployment; (b) hosted single-process deployment.}\label{fig:deploy}
 \end{figure}
 
 \subsection{System Screenshots}\label{sec:screens}
-All screenshots were captured from the running application by the automated real-browser walkthrough (\texttt{qa/ui\_walkthrough.py}, headless Chrome), after the traffic described in the captions. Figures~\ref{fig:s-overview}--\ref{fig:s-retrain} show the overview, the side-by-side comparison, the mixed stream, the drift windows, the alerts and the retraining queue; Figure~\ref{fig:ui} in Chapter 4 shows the Live Inference page.
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{08_overview_after_traffic.png}
-\caption{Overview after 901 inferences (clean, PGD, drift and mixed streams). The KPI tiles match the API exactly (verified by the walkthrough); all four severity levels occur.}\label{fig:s-overview}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{04_compare.png}
-\caption{Side-by-side comparison of one image clean, under PGD $\epsilon=8/255$ and under colour drift.}\label{fig:s-compare}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{07_stream_mixed.png}
-\caption{Simulation console: drift + 10\% PGD stream of 256 inputs; 20/20 attacked inputs flagged.}\label{fig:s-mixed}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{09_drift.png}
-\caption{Drift page: PSI against its calibrated clean threshold and KS rejections per 128-sample window.}\label{fig:s-drift}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{10_alerts.png}
-\caption{Alerts \& Response: one alert per MEDIUM/HIGH decision, with severity, primary and served class, and reason.}\label{fig:s-alerts}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{11_retrain_queue.png}
-\caption{Retraining queue: a request raised by sustained drift, approved by the operator; the approval is recorded only.}\label{fig:s-retrain}\end{figure}
+Figure~\ref{fig:screens} shows four pages of the running application, captured by the automated browser walkthrough (\texttt{qa/ui\_walkthrough.py}, headless Chrome) after clean, PGD, drift and mixed traffic; the Live Inference page is shown in Figure~\ref{fig:ui}.
+\begin{figure}[!htbp]\centering
+\begin{tabular}{@{}cc@{}}
+\includegraphics[width=0.485\textwidth]{08_overview_after_traffic.png} & \includegraphics[width=0.485\textwidth]{07_stream_mixed.png}\\
+\footnotesize (a) Overview: KPIs equal the API exactly & \footnotesize (b) Mixed stream: 20/20 attacks flagged\\[4pt]
+\includegraphics[width=0.485\textwidth]{10_alerts.png} & \includegraphics[width=0.485\textwidth]{11_retrain_queue.png}\\
+\footnotesize (c) Alerts: one per MEDIUM/HIGH decision & \footnotesize (d) Retraining request approved (recorded only)
+\end{tabular}
+\caption{Screenshots of the running dashboard after the browser walkthrough.}\label{fig:screens}
+\end{figure}
 
 \section{Testing Process}
 \subsection{Test Plan}
-Testing was planned at four levels:
-\begin{enumerate}
-\item unit tests per module;
-\item integration tests of the full inference-to-persistence path;
-\item API tests through the HTTP interface;
-\item system tests of the running application through its real user interface.
-\end{enumerate}
-A fifth category, \emph{integrity guards}, encodes the mid-semester audit findings as tests so that they cannot regress.
-
-\subsection{Features to be tested}
-\begin{itemize}
-\item configuration validation;
-\item the calibration and fusion maths;
-\item the drift tests;
-\item the policy ladder and retraining logic;
-\item withholding and fallback;
-\item persistence consistency;
-\item failure handling: missing or corrupt checkpoints, detector failure, invalid inputs;
-\item API validation and security;
-\item the absence of the mid-semester oracle;
-\item the single-pass instrumentation;
-\item dashboard consistency with the store.
-\end{itemize}
-
+Testing ran at four levels: unit tests per module, integration tests of the full inference-to-persistence path, API tests over HTTP, and system tests of the running application through its real user interface. A fifth category of \emph{integrity guards} turns the mid-semester audit findings into tests so they cannot regress.
+\subsection{Features to be Tested}
+Configuration validation; calibration and fusion maths; drift tests; the policy ladder and retraining logic; withholding and fallback; persistence; failure handling (missing or corrupt checkpoints, detector failure, invalid inputs); API validation and security; the single primary forward pass; and dashboard consistency with the store.
 \subsection{Test Strategy}
-Tests run against the real artefacts (the actual ResNet-20, fallback and calibration), not mocks, so a passing integration test exercises the deployed path. Each test uses its own temporary SQLite file, so the shipped database is never touched. Statistical tests use synthetic Gaussian data with known ground truth. Experiments are not tests, but every experiment is seeded and reproducible.
-
+Tests run against the real artefacts (the actual ResNet-20, fallback and calibration), not mocks, each with its own temporary database. Statistical tests use synthetic data with known ground truth.
 \subsection{Test Techniques}
-The techniques are:
-\begin{itemize}
-\item black-box tests of the API and UI;
-\item white-box tests of the maths, for example checking the vectorised KS against SciPy and checking realised FPR against target on fresh synthetic data;
-\item boundary and negative tests: invalid shapes, NaN values, out-of-range pixels, oversized or empty uploads, path traversal, an out-of-range $\epsilon$;
-\item fault injection, by forcing a detector exception;
-\item property checks: the model checksum is unchanged after inference, and FGSM uses exactly one gradient call.
-\end{itemize}
-
+Black-box API and UI tests; white-box tests of the maths (vectorised KS against SciPy, realised FPR against target); boundary and negative tests (bad shapes, NaN, out-of-range pixels, oversized uploads, path traversal, invalid $\epsilon$); fault injection (forced detector exception); and property checks (model checksum unchanged, FGSM makes exactly one gradient call).
 \subsection{Test Cases}
-Table~\ref{tab:tests} summarises the 51 automated test cases.
-\begin{table}[H]\centering\caption{Automated test cases (\texttt{tests/})}\label{tab:tests}
-\begin{tabularx}{\textwidth}{|P{3.1cm}|c|Y|}\hline
-File & \# & Representative cases and expected result\\\hline
-\texttt{test\_config} & 10 & defaults valid; 7 invalid settings rejected (incl.\ disabling retrain approval); unknown key rejected; config id changes\\\hline
-\texttt{test\_detectors} & 5 & CDF monotone; realised FPR within 3--7\% for max/mean/Fisher on fresh data; max preserves a single strong signal while mean dilutes it; squeezers keep range; BH correct\\\hline
-\texttt{test\_drift} & 6 & clean windows flag $\le$6\%; mean shift flagged; class-prior shift flagged by $\chi^2$; consecutive rule (WARN$\rightarrow$SUSTAINED$\rightarrow$STABLE); PSI null shrinks with $W$; vectorised KS equals SciPy\\\hline
-\texttt{test\_policy} & 5 & ladder NORMAL/LOW/MEDIUM/HIGH; escalation under sustained drift; cluster escalation; retrain requested once per episode; retrain blocked under high flag rate\\\hline
-\texttt{test\_pipeline} & 10 & clean served and persisted; PGD withheld with fallback, alert and summary; one alert per MEDIUM/HIGH; model never mutated; detector failure $\rightarrow$ degraded; 3 invalid inputs rejected; flagged inputs excluded from drift; sustained drift queues request\\\hline
-\texttt{test\_model} & 4 & 272,474 parameters, output shapes; single pass equals two-pass; missing/corrupt checkpoint error; missing fallback $\rightarrow$ abstain\\\hline
-\texttt{test\_api} & 6 & health and predict; bad uploads 400; attack endpoint + dashboard feeds consistent; path traversal 404 and bad $\epsilon$ 400; operator cannot set detector threshold; retrain endpoints\\\hline
-\texttt{test\_integrity} & 5 & no attack import in calibration/decision code; no oracle in runtime; FGSM single step, PGD bounded; splits disjoint; one primary forward pass\\\hline
+Table~\ref{tab:tests} summarises the 51 automated test cases (the counts include parametrised cases).
+\begin{table}[!htbp]\centering\caption{Automated test cases (\texttt{tests/})}\label{tab:tests}
+\begin{tabularx}{\textwidth}{|P{2.9cm}|c|Y|}\hline
+\textbf{File} & \textbf{\#} & \textbf{Representative cases and expected result}\\\hline
+\texttt{test\_config} & 10 & defaults valid; invalid settings rejected (incl.\ disabling retrain approval); unknown key rejected\\\hline
+\texttt{test\_detectors} & 5 & CDF monotone; realised FPR 3--7\% for each rule on fresh data; max keeps a sparse strong signal; BH correct\\\hline
+\texttt{test\_drift} & 6 & clean windows flag $\le$6\%; mean and class-prior shifts flagged; WARN$\rightarrow$SUSTAINED$\rightarrow$STABLE; KS equals SciPy\\\hline
+\texttt{test\_policy} & 5 & severity ladder; escalation under drift and in clusters; one request per episode; retrain blocked under high flag rate\\\hline
+\texttt{test\_pipeline} & 10 & PGD withheld with fallback and alert; model never mutated; degraded mode; invalid inputs rejected; flagged inputs excluded from drift\\\hline
+\texttt{test\_model} & 4 & 272,474 parameters; single pass equals two-pass; corrupt checkpoint error; missing fallback $\rightarrow$ abstain\\\hline
+\texttt{test\_api} & 6 & health, predict; bad uploads 400; path traversal 404; detector threshold not settable; retrain endpoints\\\hline
+\texttt{test\_integrity} & 5 & no attack import in calibration; no oracle; FGSM single step; splits disjoint; one primary forward pass\\\hline
 \end{tabularx}\end{table}
 
 \subsection{Test Results}\label{sec:verify}
-\begin{itemize}
-\item \textbf{Automated suite:} \texttt{python -m pytest -q tests} reports \textbf{51 passed} (about 6\,s).
-\item \textbf{System test (real browser).} The API and dashboard were started from a fresh clone and a fresh virtual environment. \texttt{qa/ui\_walkthrough.py} then drove the running dashboard in Chrome and recorded no Streamlit exception and no API failure. Its results:
-\begin{itemize}
-\item a clean \texttt{dog\_1.png} was served as ``dog'';
-\item under PGD the primary said ``deer'', the severity was HIGH and the fallback served ``dog'';
-\item a clean stream of 256 flagged 15 inputs (5.9\%) and kept drift STABLE;
-\item a colour-drift stream of 384 reached SUSTAINED and queued a retraining request, which was then approved through the UI and recorded as APPROVED\_RECORDED;
-\item a mixed stream flagged all 20 of its 20 attacked inputs;
-\item all four severity levels occurred (NORMAL 11, LOW 435, MEDIUM 3, HIGH 51 in the last 500 inferences);
-\item the Overview KPIs equalled \texttt{/metrics/summary} exactly.
-\end{itemize}
-Two layout defects found during this test (truncated KPI tiles, alphabetical severity order) were fixed, and the test was re-run successfully.
-\item \textbf{Hosted application} (29 November 2026, through its real UI in a browser): the clean 256-sample stream flagged 15 non-adversarial inputs, with 92.2\% served accuracy and drift STABLE; the colour-drift 384-sample stream reached SUSTAINED and raised a retraining request; the mixed stream flagged 20 of 20 PGD inputs at MEDIUM/HIGH; the retraining request was approved and recorded as APPROVED\_RECORDED; and a PGD-attacked dog was classified \emph{deer} by the primary model, flagged HIGH and served as \emph{dog} by the fallback. These match the local walkthrough, which shows that the hosted instance runs the same pipeline on the real data. The hosted SQLite store is not persistent across restarts.
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Automated suite} (executed on 4 December 2026): \texttt{python -m pytest -q tests} reported \textbf{51 passed}.
+\item \textbf{Real-browser system test} (from a fresh clone and virtual environment): \texttt{qa/ui\_walkthrough.py} drove the dashboard in Chrome with no exception. A clean \texttt{dog\_1.png} was served as ``dog''; under PGD the primary said ``deer'', severity HIGH, fallback served ``dog''; a clean stream of 256 flagged 15 inputs (5.9\%) with drift STABLE; a colour-drift stream of 384 reached SUSTAINED and queued a retraining request, approved through the UI and recorded as APPROVED\_RECORDED; a mixed stream flagged all 20 attacked inputs; all four severities occurred; and the Overview KPIs equalled \texttt{/metrics/summary}. Two layout defects found by this test were fixed and the test re-run.
+\item \textbf{Hosted application} (29 November 2026, through its UI): the same clean, drift and mixed streams and the PGD example gave the same results as locally.
+\item \textbf{API re-check} (4 December 2026, fresh database): the clean, drift and mixed streams again gave 15/256 flagged, SUSTAINED with a retraining request, and 20/20 attacks flagged.
 \end{itemize}
 
 \section{Results and Discussions}
-\subsection{Calibration and Clean Behaviour}
-On the 4,000 clean evaluation images the primary model is 92.0\% accurate, which is consistent with its 92.12\% on the full test set. The deployed thresholds realise FPRs of \textbf{5.08\%} at MEDIUM and \textbf{1.00\%} at HIGH, against targets of 5\% and 1\%. The calibration therefore transfers to unseen clean data, which answers Gap 4 directly. Because 1\% of clean inputs are withheld and served by the weaker fallback, clean served accuracy is 91.75\% rather than 92.0\%. The mid-semester detector flagged 0\% of clean inputs, but only because its constant threshold was very conservative.
-
-\subsection{Attack Detection}
-Table~\ref{tab:det} and Figure~\ref{fig:det} give detection at the operating point on 1,000 evaluation images per condition.
-\begin{table}[H]\centering\caption{Detection at the clean-calibrated operating point (eval split; TPR over successful attacks)}\label{tab:det}
+\subsection{Calibration and Attack Detection}
+On the 4,000 clean evaluation images the primary is 92.0\% accurate. The thresholds realise \textbf{5.08\%} FPR at MEDIUM and \textbf{1.00\%} at HIGH against targets of 5\% and 1\%, so the calibration transfers to unseen data (Gap~4). Because 1\% of clean inputs go to the weaker fallback, clean served accuracy is 91.75\%. Table~\ref{tab:det} and Figure~\ref{fig:det} give detection on 1,000 evaluation images per attack condition.
+\begin{table}[!htbp]\centering\caption{Detection at the clean-calibrated operating point (eval split; TPR over successful attacks)}\label{tab:det}
 \setlength{\tabcolsep}{3pt}\begin{tabular}{|l|r|r|r|r|r|r|r|r|}\hline
-Attack & $\epsilon$/255 & Prim.\ acc. & ASR & TPR@MED & TPR@HIGH & AUROC & Mid-sem TPR & Served acc.\\\hline
+\textbf{Attack} & \textbf{$\epsilon$/255} & \textbf{Prim.\ acc.} & \textbf{ASR} & \textbf{TPR@MED} & \textbf{TPR@HIGH} & \textbf{AUROC} & \textbf{Mid-sem} & \textbf{Served}\\\hline
 FGSM & 1 & 46.2\% & 49.9\% & 29.5\% & 10.0\% & 0.868 & 0.0\% & 49.7\%\\\hline
 FGSM & 2 & 26.4\% & 71.4\% & 29.1\% & 10.5\% & 0.851 & 0.0\% & 32.2\%\\\hline
 FGSM & 4 & 17.1\% & 81.5\% & 22.9\% & 7.3\% & 0.831 & 0.0\% & 21.7\%\\\hline
@@ -252,21 +132,17 @@ PGD-10 & 4 & 0.0\% & 100\% & 97.0\% & 89.9\% & 0.994 & 30.2\% & 72.0\%\\\hline
 PGD-10 & 8 & 0.0\% & 100\% & \textbf{99.9\%} & 99.0\% & 0.998 & 70.4\% & \textbf{77.8\%}\\\hline
 PGD-10 & 16 & 0.0\% & 100\% & 100\% & 100\% & 0.998 & 89.9\% & 75.0\%\\\hline
 DeepFool$^\dagger$ & -- & 6.1\% & 100\% & \textbf{11.5\%} & 1.8\% & 0.863 & 0.0\% & 7.4\%\\\hline
-\multicolumn{9}{l}{\scriptsize $^\dagger$ unseen family, never used for any design choice; unbounded minimal-$L_2$ perturbation.}
+\multicolumn{9}{|l|}{\scriptsize $^\dagger$ unseen family, never used for any design choice. Mid-sem: TPR of the mid-semester detector. Served: accuracy delivered to the client.}\\\hline
 \end{tabular}\end{table}
-\begin{figure}[H]\centering\includegraphics[width=0.78\textwidth]{fig1_detection_vs_eps.png}
-\caption{TPR at the 5\% clean-FPR operating point against the perturbation budget, final detector (solid) and mid-semester detector (dashed). Data: \texttt{results/final/detection.csv}.}\label{fig:det}\end{figure}
-Against PGD the final detector is strong from $\epsilon=4/255$ upward. At 8/255 it reaches 99.9\% (mid-semester: 70.4\%), and withholding with fallback raises served accuracy from 0\% to 77.8\%. FGSM detection rose from 0\% to 23--42\% but remains poor. Its AUROC (0.83--0.90) shows that the signal exists but is weak at a 5\% operating point. DeepFool, the unseen family, is detected at only 11.5\% even though its AUROC is 0.86. Its examples sit just across the decision boundary, so their embedding stays close to the class mean and the Mahalanobis indicator sees little.
+\begin{figure}[!htbp]\centering\includegraphics[width=0.7\textwidth]{fig1_detection_vs_eps.png}
+\caption{TPR at the 5\% clean-FPR operating point against perturbation budget: final detector (solid) and mid-semester detector (dashed).}\label{fig:det}\end{figure}
+Against PGD the detector is strong from $4/255$ upward: 99.9\% at $8/255$ (mid-semester 70.4\%), and withholding with fallback lifts served accuracy from 0\% to 77.8\%. FGSM detection rose from 0\% to 23--42\% but stays weak; its AUROC of 0.83--0.90 shows a signal that is too faint at a 5\% operating point. DeepFool, the unseen family, is detected only 11.5\% of the time: its examples sit just across the boundary, so their embeddings stay close to the class mean. Mild corruptions are flagged near the clean rate (4--7\%), while severe ones are flagged often (noise severity 5: 64.9\%) and also cut primary accuracy to 20--31\%, so the per-sample score detects unreliable inputs in general; attributing the cause is the job of the window path and the policy.
 
-\textbf{Non-adversarial controls.} Under mild corruptions the flag rate stays near the clean rate: brightness 4--6\%, contrast severity 1 7.4\%, blur severity 1 5.9\%, Gaussian noise $\sigma\le 4/255$ 4--5\%. Severe corruptions are flagged often (Gaussian noise severity 5: 64.9\%, pixelate severity 5: 66.6\%), and they also reduce the primary's accuracy to 20--31\%. The per-sample path is therefore a \emph{reliability} detector rather than a purely adversarial one. Attributing a cause is the job of the window path and the policy, not of the per-sample score.
-
-\subsection{Detector-by-Detector Comparison}
-Figure~\ref{fig:ind} and Table~\ref{tab:ind} compare the nine indicators individually.
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig2_indicator_auroc.png}
-\caption{AUROC of each indicator for FGSM ($\epsilon=8/255$), PGD-10 ($\epsilon=8/255$) and DeepFool. Values below 0.5 mean the signal is inverted.}\label{fig:ind}\end{figure}
-\begin{table}[H]\centering\caption{Indicator AUROC (clean vs successful attack; eval split)}\label{tab:ind}
+\subsection{Indicators and Fusion}
+Table~\ref{tab:ind} compares the nine indicators.
+\begin{table}[!htbp]\centering\caption{Indicator AUROC (clean vs successful attack; eval split)}\label{tab:ind}
 \begin{tabular}{|l|r|r|r|}\hline
-Indicator & FGSM 8/255 & PGD-10 8/255 & DeepFool\\\hline
+\textbf{Indicator} & \textbf{FGSM 8/255} & \textbf{PGD-10 8/255} & \textbf{DeepFool}\\\hline
 MSP ($1-\max p$) & 0.860 & 0.035 & 0.995\\\hline
 Entropy & 0.861 & 0.001 & 0.980\\\hline
 Logit margin & 0.858 & 0.001 & \textbf{1.000}\\\hline
@@ -277,49 +153,30 @@ Mahalanobis, global (mid-sem) & 0.540 & 0.998 & 0.480\\\hline
 Mahalanobis, class-conditional & 0.752 & \textbf{0.999} & 0.782\\\hline
 Feature squeezing & 0.829 & 0.642 & 0.884\\\hline
 \end{tabular}\end{table}
-Three findings stand out:
-\begin{enumerate}
-\item \textbf{Confidence-type signals are inverted under PGD.} MSP, entropy, margin, energy and instability all have AUROC $\le$ 0.035. On 1,000 images this confirms the n=20 observation of the mid-semester report: a monitor that used confidence would rate a successful PGD attack \emph{more} trustworthy than a clean input (Gap 3).
-\item \textbf{The same signals are near-perfect for DeepFool} (margin 1.000), because DeepFool stops just across the boundary.
-\item \textbf{Mahalanobis distance is the mirror image}: near-perfect for PGD, weak for DeepFool.
-\end{enumerate}
-No single indicator covers all three families. This is the empirical case for multi-view monitoring that the proposal argued for, now with evidence.
-
-\subsection{Fusion Rules and Ablation}
-Figure~\ref{fig:fusion} compares the three rules on three indicator sets.
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig3_fusion_rules.png}
-\caption{TPR at 5\% clean FPR for max, mean and Fisher fusion on three indicator sets; the rightmost set is the mid-semester design's indicators.}\label{fig:fusion}\end{figure}
-On the development split, the best Fisher configuration scored 0.602 mean TPR, the best max configuration 0.567 and the best mean configuration 0.351, out of 470 configurations. The original equal-weight mean rule dilutes a sparse strong signal, which repeats the mid-semester observation. The ablation on the evaluation split shows that the deployed set (squeeze + Mahalanobis) is the best two-indicator set for FGSM and PGD. Adding \texttt{margin} raises DeepFool detection from 11\% to 98\% with almost no change for FGSM and PGD.
-
-This configuration was \emph{not} adopted, because it would be selected after seeing DeepFool, which would turn the unseen-family test into a seen one. It is reported as a post-hoc recommendation that needs a further held-out attack family to validate (Section~\ref{sec:future}).
+Confidence-type signals are \emph{inverted} under PGD (AUROC $\le$ 0.035), confirming on 1,000 images the mid-semester observation that a confidence-based monitor would rate a successful attack as more trustworthy than a clean input (Gap~3). The same signals are near-perfect for DeepFool, while Mahalanobis distance is the mirror image; no single indicator covers all three families. On the development split the best Fisher configuration scored 0.602 mean TPR, the best max configuration 0.567 and the best mean configuration 0.351, out of 470: the mid-semester equal-weight mean dilutes a sparse strong signal. Adding the margin indicator would raise DeepFool detection from 11\% to 98\% with almost no change for FGSM and PGD, but it was \emph{not} adopted, since choosing it after seeing DeepFool would turn the unseen-family test into a seen one; it is a recommendation for future work (Section~\ref{sec:future}).
 
 \subsection{Drift Detection}\label{sec:res-drift}
-Figure~\ref{fig:drift} and Table~\ref{tab:drift} summarise the drift sweep: six window sizes, 34 streams and 3 repetitions, with 2,048 clean samples followed by 2,048 shifted ones.
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig4_drift_windows.png}
-\caption{Left: false-alarm rate on clean windows, final drift test vs the mid-semester statistic. Right: samples from onset to sustained drift for four regimes.}\label{fig:drift}\end{figure}
-\begin{table}[H]\centering\caption{Drift detection (window-level detection rate after onset / mean delay in samples; 3 runs)}\label{tab:drift}
+The drift sweep covered six window sizes, 34 streams and 3 repetitions, each with 2,048 clean samples followed by 2,048 shifted ones (Figure~\ref{fig:drift}, Table~\ref{tab:drift}).
+\begin{figure}[!htbp]\centering\includegraphics[width=0.92\textwidth]{fig4_drift_windows.png}
+\caption{Left: false-alarm rate on clean windows, final test vs mid-semester statistic. Right: samples from onset to sustained drift for four regimes.}\label{fig:drift}\end{figure}
+\begin{table}[!htbp]\centering\caption{Drift detection: window-level detection rate after onset / mean delay in samples (3 runs)}\label{tab:drift}
 \begin{tabular}{|l|r|r|r|r|}\hline
-Regime : shift & $W=64$ & $W=128$ & $W=512$ & Mid-sem, $W=128$\\\hline
+\textbf{Regime : shift} & \textbf{$W=64$} & \textbf{$W=128$} & \textbf{$W=512$} & \textbf{Mid-sem, $W=128$}\\\hline
 none (clean): false-alarm rate & 0.000 & 0.000 & 0.000 & 0.000\\\hline
-sudden: colour 0.55 (mid-sem transform) & 0.95 / 128 & \textbf{1.00 / 256} & 1.00 / 1024 & 0.00\\\hline
+sudden: colour 0.55 & 0.95 / 128 & \textbf{1.00 / 256} & 1.00 / 1024 & 0.00\\\hline
 sudden: contrast sev.~3 & 1.00 / 128 & 1.00 / 256 & 1.00 / 1024 & 0.04\\\hline
 sudden: brightness sev.~3 & 0.05 / -- & 0.06 / -- & 1.00 / 1024 & 0.00\\\hline
 sudden: brightness sev.~5 & 0.42 / 384 & 0.94 / 256 & 1.00 / 1024 & 0.00\\\hline
-gradual (1,024-sample ramp): colour 0.55 & 0.61 / 789 & 0.77 / 768 & 1.00 / 1024 & 0.00\\\hline
+gradual (1,024 ramp): colour 0.55 & 0.61 / 789 & 0.77 / 768 & 1.00 / 1024 & 0.00\\\hline
 class prior: 40\% cat+dog & 0.94 / 128 & 1.00 / 256 & 1.00 / 1024 & 0.06\\\hline
 \end{tabular}\end{table}
-The final drift test detects the project's own colour drift, which the mid-semester statistic never detected at windows of 64 or more, in every run at $W=128$, with zero false alarms on clean windows at $W = 64$--$512$. It also detects pure class-prior drift, where pixels do not change, through the chi-square test.
-
-Mild brightness drift (severity 3) needs $W=512$. It also barely changes the model's accuracy (90.2\% against 92.0\% clean), so it is close to benign. At $W=16$ the mid-semester statistic raised false alarms in 26\% of clean windows; the final test raised them in 0.5\%. The default window of 128 is the smallest size with a reliable false-alarm rate and a delay of two windows (256 samples).
+The final test detects the project's own colour drift, which the mid-semester statistic never detected at windows of 64 or more, in every run at $W=128$, with no clean false alarms at $W=64$--512. Class-prior drift, where pixels do not change, is caught by the chi-square test. Mild brightness drift needs $W=512$, but it barely changes accuracy (90.2\% vs 92.0\%). At $W=16$ the mid-semester statistic raised false alarms in 26\% of clean windows and the final test in 0.5\%. $W=128$ is the smallest window with a reliable false-alarm rate and a two-window (256-sample) delay.
 
 \subsection{Mixed Drift-plus-Adversarial Scenarios}
-\textbf{Q1: does drift decalibrate the per-sample detector?} With thresholds unchanged, the clean flag rate rises under drift (Figure~\ref{fig:mixed}): colour 0.7 gives 8.0\%, contrast severity 3 gives \textbf{21.4\%}, blur severity 3 gives 24.3\% and noise severity 3 gives 43.8\%, against 4.3\% without drift. PGD detection stays at 99.4--100\% under every drift.
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{fig5_detector_under_drift.png}
-\caption{Per-sample detector on drifted data with unchanged thresholds: clean flag rate and PGD/FGSM TPR.}\label{fig:mixed}\end{figure}
-\textbf{Q2/Q3: can the system tell causes apart?} Table~\ref{tab:mixed} shows the live pipeline on 1,536-sample streams with onset at sample 512.
-\begin{table}[H]\centering\caption{Mixed streams through the live pipeline ($W=128$)}\label{tab:mixed}
+With thresholds unchanged, drift raises the clean flag rate from 4.3\% to 8.0\% (colour 0.7), \textbf{21.4\%} (contrast severity 3), 24.3\% (blur) and 43.8\% (noise), while PGD detection stays at 99.4--100\%: the per-sample detector decalibrates under drift (Gap~1). Table~\ref{tab:mixed} runs 1,536-sample streams (onset at sample 512) through the live pipeline.
+\begin{table}[!htbp]\centering\caption{Mixed streams through the live pipeline ($W=128$)}\label{tab:mixed}
 \begin{tabularx}{\textwidth}{|Y|Y|l|l|l|r|}\hline
-Drift & Attack & Drift sustained & Retraining & Attack withheld & Delay\\\hline
+\textbf{Drift} & \textbf{Attack} & \textbf{Sustained} & \textbf{Retraining} & \textbf{Withheld} & \textbf{Delay}\\\hline
 none & none & no & -- & -- & --\\\hline
 none & 10\% PGD & no & none & 100\% & --\\\hline
 colour 0.7 & none & yes & \textbf{requested} & -- & 304\\\hline
@@ -329,39 +186,33 @@ colour 0.7 & 10\% FGSM & yes & requested (!) & 21.2\% & 311\\\hline
 brightness 3 & 10\% PGD, flagged excluded & no & none & 100\% & --\\\hline
 brightness 3 & 10\% PGD, flagged included & \textbf{yes (false)} & blocked & 100\% & 511\\\hline
 \end{tabularx}\end{table}
-The system separates the causes as designed:
-\begin{itemize}
-\item an attack alone produces withheld predictions but no drift and no retraining;
-\item benign drift alone produces a retraining request for approval;
-\item drift together with PGD produces detection of the drift, withholding of the attacks and a \emph{blocked} retraining request.
-\end{itemize}
-Two caveats. First, FGSM inside drift is mostly undetected, so retraining is still requested on traffic that contains attacks. Second, the ablation in the last two rows validates the exclusion rule: when suspicious inputs are allowed into the drift window, an attack on mildly shifted traffic triggers ``drift'' by itself.
+The causes are separated as designed: an attack alone gives withheld predictions but no drift; benign drift alone gives a retraining request; drift with PGD gives detected drift, withheld attacks and a \emph{blocked} request. Two caveats: FGSM inside drift is mostly missed, so retraining is still requested on traffic that contains attacks; and the last two rows show why the exclusion rule matters, since letting suspicious inputs into the window makes an attack on mildly shifted traffic trigger ``drift'' by itself.
 
 \subsection{Adaptive Attack}\label{sec:adaptive}
-Figure~\ref{fig:adaptive} shows a white-box attacker that knows the indicators, their clean statistics and the fusion form, evaluated on 500 evaluation images against the \emph{real} deployed detector.
-\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{fig6_adaptive.png}
-\caption{Adaptive PGD against the deployed detector. Top: cross-entropy objective; bottom: Carlini--Wagner hinge objective. ``success AND undetected'' is the evasion rate.}\label{fig:adaptive}\end{figure}
-With a cross-entropy objective the classification and evasion terms conflict: once $\lambda\ge 0.3$ the attack loses its own success, and evasion peaks at 10.6\%. The Carlini--Wagner hinge removes this conflict, because once an input is misclassified by margin $\kappa$ all remaining effort goes to evasion. At $\epsilon=8/255$ and $\lambda=0.3$ it achieves \textbf{100\% attack success and 99.8\% evasion}; at $\epsilon=4/255$, 99.4\% success and 97.2\% evasion. Even with $\lambda=0$ (no detector term) the hinge attack evades 44\%, since small-margin examples behave like DeepFool.
+Figure~\ref{fig:adaptive} shows a white-box attacker that knows the indicators, their clean statistics and the fusion form, tested on 500 evaluation images against the real deployed detector.
+\begin{figure}[!htbp]\centering\includegraphics[width=0.86\textwidth]{fig6_adaptive.png}
+\caption{Adaptive PGD against the deployed detector with cross-entropy (top) and Carlini--Wagner hinge (bottom) objectives; ``success AND undetected'' is the evasion rate.}\label{fig:adaptive}\end{figure}
+With cross-entropy, the classification and evasion terms conflict and evasion peaks at 10.6\%. The hinge objective removes the conflict: at $\epsilon=8/255$ and $\lambda=0.3$ it reaches \textbf{100\% success and 99.8\% evasion} (97.2\% at $4/255$), and even with $\lambda=0$ it evades 44\%, because small-margin examples behave like DeepFool. Every detection figure in this report therefore holds only for attackers unaware of the monitor (A6) \cite{carlini2017aisec,athalye2018,tramer2020}.
 
-These results bound every detection figure in this report: they hold only for attackers who are unaware of the monitor (assumption A6), as the literature predicts \cite{carlini2017aisec,athalye2018,tramer2020}. AAMF provides no robustness against an adaptive adversary.
-
-\subsection{Monitoring Overhead}
-Figure~\ref{fig:lat} gives the median latency per image at batch size 1 on one CPU thread.
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{fig7_latency.png}
-\caption{Median latency per image, batch 1, one CPU thread.}\label{fig:lat}\end{figure}
-Bare inference takes 1.73\,ms. The deployed monitor takes 6.32\,ms ($3.66\times$), almost all of it from the two feature-squeezing passes. Without squeezing it takes 2.26\,ms ($1.31\times$), which satisfies NFR-P1. Selective execution (squeezing only when the cheap indicators already exceed the LOW threshold) gives 2.57\,ms median ($1.49\times$) under the max rule. It is exact only for the max rule, which is why the deployed Fisher configuration computes squeezing always.
-
-\subsection{Primary versus Fallback}
-Figure~\ref{fig:fb} compares the two models.
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{fig8_fallback.png}
-\caption{Accuracy of primary and fallback on clean data, on attacks crafted against the primary (transfer), and on corruptions.}\label{fig:fb}\end{figure}
-The fallback is weaker on clean data (84.3\% against 92.0\%). On inputs attacked against the primary it keeps 74--83\% accuracy (PGD 8/255: 78.4\% against 0\%; DeepFool: 83.1\%), because the perturbations transfer poorly to a different architecture. It also degrades less under Gaussian noise (80.2\% against 26.1\%) but more under contrast (56.9\% against 73.1\%). It is not adversarially trained: an attacker who targets the fallback as well is out of scope. Its median latency is 0.79\,ms per image, less than half that of the primary.
+\subsection{Monitoring Overhead and Fallback}
+Table~\ref{tab:lat} gives the median latency per image (batch 1, one CPU thread) from \texttt{results/final/latency.json}. The primary forward pass, including the embedding, costs almost the same as bare inference; nearly all of the deployed monitor's overhead comes from the two feature-squeezing passes. Without squeezing the monitor costs $1.31\times$ bare inference, which meets NFR-P1. Selective squeezing (only when cheap indicators already exceed LOW) is exact only for the max rule, which is why the deployed Fisher configuration always squeezes.
+\begin{table}[!htbp]\centering\caption{Median latency per image}\label{tab:lat}
+\begin{tabular}{|l|r|r|}\hline
+\textbf{Configuration} & \textbf{ms} & \textbf{$\times$ bare}\\\hline
+Bare inference (one primary pass) & 1.73 & 1.00\\\hline
+Primary pass + embedding & 1.74 & 1.01\\\hline
+Monitor without squeezing (Mahalanobis only) & 2.26 & 1.31\\\hline
+Selective squeezing, max rule & 2.57 & 1.49\\\hline
+\textbf{Deployed: squeeze (2 extra passes) + Mahalanobis, Fisher} & \textbf{6.32} & \textbf{3.66}\\\hline
+Fallback model alone & 0.79 & --\\\hline
+\end{tabular}\end{table}
+The fallback is weaker on clean data (84.3\% vs 92.0\%) but keeps 74--83\% accuracy on inputs attacked against the primary (PGD 8/255: 78.4\% vs 0\%; DeepFool: 83.1\%), because the perturbations transfer poorly to a different architecture. It is not adversarially trained, so an attacker who also targets the fallback is out of scope.
 
 \subsection{Comparison with Related Work}
-Table~\ref{tab:compare} compares capabilities rather than accuracy figures: published detector results use other models, attacks and operating points, so a numeric comparison would be misleading.
-\begin{table}[H]\centering\caption{Capability comparison with related systems and methods}\label{tab:compare}
+Table~\ref{tab:compare} compares capabilities rather than accuracies, since published detectors use other models, attacks and operating points.
+\begin{table}[!htbp]\centering\caption{Capability comparison with related systems and methods}\label{tab:compare}
 \begin{tabularx}{\textwidth}{|P{2.9cm}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
-System / work & Per-input adv.\ detection & Window drift & Clean-only operating point & Graded response & Unseen/ adaptive eval. & Live UI\\\hline
+\textbf{System / work} & \textbf{Per-input adv.} & \textbf{Window drift} & \textbf{Clean-only op.\ point} & \textbf{Graded response} & \textbf{Unseen/ adaptive eval.} & \textbf{Live UI}\\\hline
 MLflow \cite{zaharia2018} & -- & -- & -- & -- & -- & partial\\\hline
 Alibi Detect \cite{klaise2020} & yes & yes & partial & -- & -- & --\\\hline
 Feature squeezing \cite{xu2018} & yes & -- & yes & -- & partial & --\\\hline
@@ -371,24 +222,23 @@ AAMF mid-semester & yes (1 ind.) & weak & -- & partial & -- & yes\\\hline
 \textbf{AAMF final} & yes & yes & yes & yes & yes (both) & yes\\\hline
 \end{tabularx}\end{table}
 
-\section{Inferences Drawn}
-\begin{enumerate}
-\item \textbf{Operating point.} A clean-only operating point is achievable and transfers to unseen clean data (5.08\% against 5\%).
-\item \textbf{No universal indicator.} The useful indicator depends on the attack geometry. Large-budget iterative attacks displace the embedding, which Mahalanobis catches; minimal-perturbation attacks sit at the boundary, which margin and confidence catch. A rule tuned on one geometry under-weights the other.
-\item \textbf{Confidence under attack.} Confidence is not a safe reliability signal under attack, but it is a useful signal against boundary attacks. Monitoring must therefore keep several views.
-\item \textbf{Drift and window size.} Window-level drift detection needs adequate windows (at least 64--128 here) and thresholds calibrated for that size. Fixed PSI bands are meaningless at small windows.
-\item \textbf{Cause-aware response.} The response can be made cause-aware with simple rules, and keeping suspicious inputs out of the drift statistics matters.
-\item \textbf{Detector decalibration.} Per-sample detectors decalibrate under drift. A sustained-drift state should eventually trigger recalibration, not only retraining.
-\item \textbf{Adaptive attackers.} A detector-aware attacker defeats the current monitor, so its detections are evidence against careless or generic attacks, not a security guarantee.
+\section{Inferences Drawn}\label{sec:inferences}
+\begin{enumerate}[itemsep=1pt]
+\item A clean-only operating point is achievable and transfers to unseen clean data (5.08\% against 5\%).
+\item The useful indicator depends on attack geometry: large iterative attacks displace the embedding (Mahalanobis), minimal attacks sit at the boundary (margin, confidence). Monitoring must keep several views.
+\item Drift detection needs adequate windows (64--128 or more here) and thresholds calibrated for that size; fixed PSI bands are meaningless for small windows.
+\item A cause-aware response is achievable with simple rules, and keeping suspicious inputs out of the drift statistics is essential.
+\item Per-sample detectors decalibrate under drift, so sustained drift should eventually trigger recalibration as well as retraining.
+\item A detector-aware attacker defeats the current monitor; its detections are evidence against generic attacks, not a security guarantee.
 \end{enumerate}
 
 \section{Validation of Objectives}\label{sec:validation}
 Table~\ref{tab:validation} maps each approved objective to its measured evidence.
 \begin{table}[H]\centering\caption{Validation of the approved objectives}\label{tab:validation}
-\begin{tabularx}{\textwidth}{|P{5.2cm}|Y|P{1.8cm}|}\hline
-Objective & Evidence & Status\\\hline
-O1 Real-time monitoring of performance and input characteristics & Single-pass instrumentation of every inference; 2.26--6.32\,ms per image on CPU; every inference persisted with indicators, thresholds and config hash; model checksum verified unchanged. & Met\\\hline
+\begin{tabularx}{\textwidth}{|P{4.6cm}|Y|P{1.8cm}|}\hline
+\textbf{Objective} & \textbf{Evidence} & \textbf{Status}\\\hline
+O1 Real-time monitoring of performance and inputs & Every inference instrumented (one primary pass plus two squeezing passes) at 6.32\,ms per image on CPU; every decision persisted with indicators, thresholds and config hash; model checksum unchanged. & Met\\\hline
 O2 Detect drift, adversarial inputs and degradation & 5.08\% FPR at a 5\% target; PGD 99.9\% at 8/255; drift detected at $W=128$ with no clean false alarms; FGSM, DeepFool and adaptive attacks are documented weaknesses. & Met with stated limits\\\hline
-O3 Interactive dashboard of KPIs, alerts and behaviour & 7-page console; verified in a real browser; KPIs equal the store; alert drill-down and retraining queue. & Met\\\hline
-O4 Automated response: alerts, fallback, controlled retraining & 4-level policy; withhold + fallback (served accuracy 77.8\% vs 0\% under PGD); retraining requested for approval or blocked under attack; never automatic. & Met\\\hline
+O3 Interactive dashboard & Seven-page console verified in a real browser; KPIs equal the store; alert drill-down and retraining queue. & Met\\\hline
+O4 Automated response & Four-level policy; withhold + fallback (77.8\% vs 0\% served under PGD); retraining requested for approval or blocked under attack, never automatic. & Met\\\hline
 \end{tabularx}\end{table}

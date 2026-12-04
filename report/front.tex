@@ -7,13 +7,14 @@
  \node[font=\bfseries\fontsize{18}{22}\selectfont,align=center] at (\cx,-118pt) {ADVERSARIAL-AWARE MONITORING FRAMEWORK\\FOR ROBUST MACHINE LEARNING SYSTEMS};
  \node[font=\bfseries\fontsize{15}{17}\selectfont] at (\cx,-170pt) {Capstone Project Report};
  \node[font=\bfseries\fontsize{15}{17}\selectfont] at (\cx,-199pt) {End-Semester Evaluation};
+ \node[font=\fontsize{13}{15}\selectfont] at (\cx,-226pt) {CAPSTONE PROJECT (UCS797)};
  \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-255pt) {Submitted by:};
  \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-284pt) {(102383007) ADITYA SINGH};
  \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-309pt) {(102317274) PRANAV TOTAWAR};
  \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-334pt) {(102317134) BAIRY SHREYAS};
  \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-359pt) {(102303376) DHRUV KUMAR};
  \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-384pt) {(102317168) PINNINTI SRIRAM};
- \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-413pt) {BE Third Year-BE CoE/CSE};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-413pt) {BE Fourth Year-BE CoE/CSE};
  \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-442pt) {CPG 2026-340};
  \node[font=\fontsize{14}{16}\selectfont] at (\cx,-469pt) {Under the Mentorship of};
  \node[font=\fontsize{14}{16}\selectfont] at (\cx,-496pt) {Dr.\ Ashish Bajaj};
@@ -33,17 +34,19 @@
 \pagenumbering{roman}
 
 \chapter*{ABSTRACT}\addcontentsline{toc}{chapter}{ABSTRACT}
-Machine-learning models that perform well offline frequently become unreliable after deployment, through two different mechanisms: the input population drifts away from the training distribution, and individual inputs are deliberately perturbed so that the model misclassifies them with high confidence. Production monitoring platforms address the first and ignore the second; adversarial-detection research addresses the second offline, without a monitoring loop or a response. This report presents the end-semester state of the Adversarial-Aware Monitoring Framework (AAMF), a monitoring layer around a deployed CIFAR-10 ResNet-20 classifier. From a single forward pass per inference, AAMF computes per-sample anomaly indicators and window-level drift statistics, fuses the per-sample evidence into one score whose thresholds are calibrated on clean data only, and maps both signals to a graded response: serve, annotate, flag, or withhold the prediction and serve a substitute from a separately trained fallback classifier. Sustained drift queues a retraining request for human approval, and the request is blocked when the drifting traffic also contains an elevated share of suspicious inputs.
+Machine-learning models that perform well offline often become unreliable after deployment, for two different reasons: the input population drifts away from the training data, and individual inputs are deliberately perturbed so that the model misclassifies them with high confidence. Production monitoring tools address the first and ignore the second; adversarial-detection research addresses the second offline, without a monitoring loop or a response. This report presents the Adversarial-Aware Monitoring Framework (AAMF), a monitoring layer around a deployed CIFAR-10 ResNet-20 classifier that handles both.
 
-All results are measured on 4,000 held-out, lossless CIFAR-10 test images that played no part in any design decision. The primary model's accuracy on the full test set was measured at 92.12\%. The clean-calibrated operating point realises a 5.08\% false-positive rate against a 5\% target. At that operating point the deployed detector (feature squeezing plus class-conditional Mahalanobis distance with Fisher fusion) detects 99.9\% of successful PGD-10 examples at $\epsilon=8/255$ (the mid-semester detector: 70.4\%), but only 23--42\% of FGSM examples and 11.5\% of DeepFool examples, an attack family withheld from all design choices. The drift path detects the project's own colour-shift drift, which was undetectable at mid-semester, in every run at a 128-sample window with no clean false alarms. Withholding plus fallback raises the accuracy served under PGD from 0\% to 77.8\%. A detector-aware white-box attacker evades the monitor almost completely, so every detection figure is an upper bound for non-adaptive attackers.
+For every inference, one forward pass of the primary model provides the prediction, the logits and a 64-dimensional embedding. The deployed detector adds two further forward passes on squeezed copies of the input (feature squeezing) and combines that score with the class-conditional Mahalanobis distance of the embedding using Fisher's method. Its thresholds are calibrated on clean data only. Inputs that are not suspicious feed a 128-sample drift window tested with Kolmogorov--Smirnov tests under Benjamini--Hochberg control, a chi-square test and a calibrated population stability index. A policy engine maps both signals to a graded response: serve, annotate, flag, or withhold the prediction and serve a separately trained fallback classifier. Sustained drift queues a retraining request for human approval, and the request is blocked when the drifting traffic also contains many suspicious inputs.
 
-\noindent\textbf{Keywords:} adversarial machine learning, concept drift, ML monitoring, anomaly detection, Mahalanobis distance, feature squeezing, graded automated response.
+All results are measured on 4,000 held-out, lossless CIFAR-10 test images that played no part in design. The primary model scores 92.12\% on the full test set. The clean-calibrated operating point realises a 5.08\% false-positive rate against a 5\% target. At that point the detector catches 99.9\% of successful PGD-10 attacks at $\epsilon=8/255$ (mid-semester detector: 70.4\%), but only 23--42\% of FGSM attacks and 11.5\% of DeepFool attacks, a family withheld from all design choices. Colour drift that the mid-semester statistic could not detect is detected in every run at a 128-sample window with no clean false alarms. Withholding plus fallback raises the accuracy served under PGD from 0\% to 77.8\%. A detector-aware attacker evades the monitor almost completely, so every detection figure is an upper bound for non-adaptive attackers.
+
+\noindent\textbf{Keywords:} adversarial machine learning, concept drift, ML monitoring, anomaly detection, Mahalanobis distance, feature squeezing, automated response.
 
 \chapter*{DECLARATION}\addcontentsline{toc}{chapter}{DECLARATION}
-We hereby declare that the design principles and working prototype model of the project entitled \textbf{Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems} is an authentic record of our own work carried out in the Computer Science and Engineering Department, TIET, Patiala, under the guidance of Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua during the 6th semester (2026).
+We hereby declare that the design principles and working prototype model of the project entitled \textbf{Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems} is an authentic record of our own work carried out in the Computer Science and Engineering Department, TIET, Patiala, under the guidance of Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua during the 7th semester (2026).
 
 \vspace{30pt}
-Date: 04/12/2026
+Date: \rule{3.2cm}{0.4pt}
 
 \vspace{30pt}
 \noindent{\renewcommand{\arraystretch}{1.25}\normalsize\begin{tabular}{|>{\centering\arraybackslash}p{120pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
@@ -71,12 +74,12 @@ Date: 04/12/2026
 \chapter*{ACKNOWLEDGEMENT}\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
 This project owes much to our mentors, Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua of the Computer Science and Engineering Department. They helped us narrow a broad interest in ``trustworthy AI'' into a problem we could actually measure, questioned our design choices at each review, and pushed us to report what the system cannot do as clearly as what it can. The evaluation discipline in the final semester grew directly out of their feedback.
 
-We thank Dr.\ Shalini Batra, Professor and Head of the Computer Science and Engineering Department, and the faculty and staff of the department for the facilities and the structure of the capstone programme. We are also grateful to the authors of the open-source tools and public model weights on which this work depends, and to our classmates, who tried the dashboard and told us where it was confusing.
+We thank \PH{Name of Head, CSED}, \PH{Designation}, Computer Science and Engineering Department, and the faculty and staff of the department for the facilities and the structure of the capstone programme. We are also grateful to the authors of the open-source tools and public model weights on which this work depends, and to our classmates, who tried the dashboard and told us where it was confusing.
 
 Finally, we thank our families for their patience and support throughout the year.
 
 \vspace{30pt}
-Date: 04/12/2026
+Date: \rule{3.2cm}{0.4pt}
 
 \vspace{20pt}
 \noindent{\renewcommand{\arraystretch}{1.25}\normalsize\begin{tabular}{|>{\centering\arraybackslash}p{120pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
@@ -96,7 +99,7 @@ Date: 04/12/2026
 \rulelist{lof}{LIST OF FIGURES}{Figure}
 
 \chapter*{LIST OF ABBREVIATIONS}\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
-{\renewcommand{\arraystretch}{1.35}\normalsize
+{\renewcommand{\arraystretch}{1.2}\normalsize
 \begin{longtable}{@{}p{0.95in}p{4.9in}@{}}
 \hline
 \textbf{AAMF} & Adversarial-Aware Monitoring Framework\\\hline
@@ -110,9 +113,7 @@ Date: 04/12/2026
 \textbf{CIFAR} & Canadian Institute For Advanced Research (dataset)\\\hline
 \textbf{CNN} & Convolutional Neural Network\\\hline
 \textbf{CPU} & Central Processing Unit\\\hline
-\textbf{C\&W} & Carlini and Wagner (attack)\\\hline
 \textbf{DDM} & Drift Detection Method\\\hline
-\textbf{DFD} & Data Flow Diagram\\\hline
 \textbf{FGSM} & Fast Gradient Sign Method\\\hline
 \textbf{FPR} & False Positive Rate\\\hline
 \textbf{FR / NFR} & Functional / Non-Functional Requirement\\\hline
@@ -129,7 +130,6 @@ Date: 04/12/2026
 \textbf{OOD} & Out-of-Distribution\\\hline
 \textbf{PGD} & Projected Gradient Descent\\\hline
 \textbf{PSI} & Population Stability Index\\\hline
-\textbf{SQL} & Structured Query Language\\\hline
 \textbf{SRS} & Software Requirements Specification\\\hline
 \textbf{TPR} & True Positive Rate\\\hline
 \textbf{UI} & User Interface\\\hline

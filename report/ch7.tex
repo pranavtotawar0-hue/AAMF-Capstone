@@ -9,69 +9,52 @@
 \item \textbf{Honest negative results.} Weak FGSM and DeepFool detection and complete adaptive evasion had to be reported, not engineered away. In particular, the configuration was not re-tuned after seeing DeepFool.
 \end{enumerate}
 
-\begin{table}[H]\centering\caption{Mid-semester audit findings and their resolution}\label{tab:audit}
+\begin{table}[!htbp]\centering\caption{Mid-semester audit findings and their resolution}\label{tab:audit}
 \begin{tabularx}{\textwidth}{|Y|Y|}\hline
-Finding in the mid-semester prototype & Resolution in the final system\\\hline
+\textbf{Finding in the mid-semester prototype} & \textbf{Resolution in the final system}\\\hline
 Attack demo forced the ADVERSARIAL label using the clean image's prediction (all 19 stored detections had score exactly 0.84) & Removed; every input goes through the real detector; integrity test\\\hline
 ``FGSM'' was a 7-step iterative attack & Real FGSM, PGD, DeepFool; single-step property tested\\\hline
 ``PSI'' was a rescaled mean-shift z-score; BH correction not implemented & Real PSI, KS + BH, $\chi^2$; thresholds calibrated per window size\\\hline
 Fixed 0.80 threshold, editable by operators & Clean-quantile thresholds; not editable\\\hline
 Global Gaussian on training embeddings; ``held-out'' FPR from training data & Class-conditional Mahalanobis; FPR measured on held-out test images\\\hline
-Two forward passes; no fallback; no retraining queue; no tests & One pass; trained fallback; queue with approval; 51 tests\\\hline
+Two primary passes for logits and embedding; no fallback; no retraining queue; no tests & One primary pass (plus two squeezing passes); trained fallback; queue with approval; 51 tests\\\hline
 Report figures without result files (e.g.\ 53-check audit, 540-input replay) & Every number regenerated from \texttt{results/final/}\\\hline
 \end{tabularx}\end{table}
 
 \section{Relevant Subjects}
-\begin{itemize}
-\item Machine Learning and Deep Learning: CNNs, ResNet, training, calibration.
-\item Probability and Statistics: hypothesis testing, KS, chi-square, multiple testing, empirical CDFs.
-\item Computer Vision and Image Processing: corruptions, filtering, feature squeezing.
-\item Software Engineering: SRS, UML, testing, configuration management.
-\item Database Management Systems: schema design, migration, queries.
-\item Computer Networks and Web Technologies: REST APIs, client--server dashboard.
-\item Information Security: threat models, adversarial attacks, audit logging.
-\item Optimisation: gradient-based attacks, projected gradient descent.
-\end{itemize}
+Machine Learning and Deep Learning (CNNs, ResNet, calibration); Probability and Statistics (hypothesis testing, KS and chi-square tests, multiple testing, empirical CDFs); Computer Vision and Image Processing (corruptions, filtering, feature squeezing); Software Engineering (SRS, UML, testing, configuration management); Database Management Systems (schema design, migration); Computer Networks and Web Technologies (REST APIs, client--server dashboard); Information Security (threat models, adversarial attacks, audit logging); and Optimisation (gradient-based attacks, projected gradient descent).
 
 \section{Interdisciplinary Knowledge Sharing}
-The project combined:
-\begin{itemize}
-\item deep learning (model internals and gradients);
-\item statistics (two-sample testing under multiple comparisons, quantile calibration);
-\item security (threat modelling, adaptive attacks);
-\item software engineering (APIs, persistence, testing, deployment);
-\item human-computer interaction (an operator dashboard designed around actionable alerts).
-\end{itemize}
-Members shared knowledge across these boundaries through interface contracts fixed before implementation, code review, and the shared evaluation protocol. Two examples: the module interfaces fixed in Chapter~4 before implementation let the drift, detection and dashboard work (WP3--WP5) proceed in parallel; and the drift tests and the per-sample detector had to agree on one clean calibration store, so their statistical definitions were settled jointly.
+The project combined deep learning (model internals and gradients), statistics (two-sample testing under multiple comparisons, quantile calibration), security (threat modelling, adaptive attacks), software engineering (APIs, persistence, testing, deployment) and human--computer interaction (a dashboard built around actionable alerts). Members shared knowledge through interface contracts fixed before implementation, code review and a shared evaluation protocol. Two examples: the module interfaces fixed in Chapter~\ref{ch:design} before implementation let the drift, detection and dashboard work (WP3--WP5) proceed in parallel; and the drift tests and the per-sample detector had to agree on one clean calibration store, so their statistical definitions were settled jointly.
 
 \section{Peer Assessment Matrix}
-Table~\ref{tab:peer} is the peer assessment matrix in the template's format: each member (row, ``Evaluation By'') rates every member's contribution (column, ``Evaluation of'') from 1 (minimum) to 5 (maximum). The ratings are the team's to give, so the cells are left as red placeholders.
-\begin{table}[H]\centering\caption{Peer assessment matrix (ratings 1--5, to be filled by the team)}\label{tab:peer}
+Table~\ref{tab:peer} is the peer assessment matrix: each member (row, ``Evaluation By'') rates every member's contribution (column, ``Evaluation of'') from 1 (minimum) to 5 (maximum). The team agreed that every member contributed fully, so all ratings are 5. In the table, S1 -- Aditya Singh (102383007); S2 -- Pranav Totawar (102317274); S3 -- Bairy Shreyas (102317134); S4 -- Dhruv Kumar (102303376); S5 -- Pinninti Sriram (102317168).
+\begin{table}[!htbp]\centering\caption{Peer assessment matrix (ratings 1--5)}\label{tab:peer}
 {\normalsize\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \cline{3-7}
 \multicolumn{2}{c|}{} & \multicolumn{5}{c|}{Evaluation of}\\\cline{3-7}
 \multicolumn{2}{c|}{} & S1 & S2 & S3 & S4 & S5\\\hline
-\multirow{5}{*}{\begin{tabular}{@{}c@{}}Evaluation\\By\end{tabular}} & S1 & \PH{?} & \PH{?} & \PH{?} & \PH{?} & \PH{?}\\\cline{2-7}
- & S2 & \PH{?} & \PH{?} & \PH{?} & \PH{?} & \PH{?}\\\cline{2-7}
- & S3 & \PH{?} & \PH{?} & \PH{?} & \PH{?} & \PH{?}\\\cline{2-7}
- & S4 & \PH{?} & \PH{?} & \PH{?} & \PH{?} & \PH{?}\\\cline{2-7}
- & S5 & \PH{?} & \PH{?} & \PH{?} & \PH{?} & \PH{?}\\\hline
+\multirow{5}{*}{\begin{tabular}{@{}c@{}}Evaluation\\By\end{tabular}} & S1 & 5 & 5 & 5 & 5 & 5\\\cline{2-7}
+ & S2 & 5 & 5 & 5 & 5 & 5\\\cline{2-7}
+ & S3 & 5 & 5 & 5 & 5 & 5\\\cline{2-7}
+ & S4 & 5 & 5 & 5 & 5 & 5\\\cline{2-7}
+ & S5 & 5 & 5 & 5 & 5 & 5\\\hline
 \end{tabular}}\end{table}
-Here: S1 -- Aditya Singh (102383007); S2 -- Pranav Totawar (102317274); S3 -- Bairy Shreyas (102317134); S4 -- Dhruv Kumar (102303376); S5 -- Pinninti Sriram (102317168).
 
 \section{Role Playing and Work Schedule}
-Table~\ref{tab:roles} lists the roles approved in the proposal, which are unchanged; final-semester activities are to be confirmed by the team. Figure~\ref{fig:gantt} gives the work schedule. Exact start and end dates of individual work packages were not recorded, so the chart shows their order and overlap within each phase against the dated milestones.
-\begin{table}[H]\centering\caption{Roles of team members}\label{tab:roles}
-\begin{tabularx}{\textwidth}{|P{3.2cm}|P{4.2cm}|Y|}\hline
-Member & Approved role & Final-semester work\\\hline
-Pranav Totawar (102317274) & Model development and training & \PH{confirm}\\\hline
-Bairy Shreyas (102317134) & Data preprocessing and drift detection & \PH{confirm}\\\hline
-Pinninti Sriram (102317168) & Adversarial simulation and anomaly detection & \PH{confirm}\\\hline
-Dhruv Kumar (102303376) & Dashboard and visualisation & \PH{confirm}\\\hline
-Aditya Singh (102383007) & Integration, testing and documentation & \PH{confirm}\\\hline
+Table~\ref{tab:roles} lists the roles approved in the proposal, which guided the first semester; in the final semester the team worked collaboratively. Figure~\ref{fig:gantt} gives the work schedule. Exact start and end dates of individual work packages were not recorded, so the chart shows their order and overlap within each phase against the dated milestones.
+\begin{table}[!htbp]\centering\caption{Roles of team members}\label{tab:roles}
+\begin{tabularx}{\textwidth}{|P{4.3cm}|Y|}\hline
+\textbf{Member} & \textbf{Approved role (proposal)}\\\hline
+Aditya Singh (102383007) & Integration of components, testing and documentation\\\hline
+Pranav Totawar (102317274) & Model development and training\\\hline
+Bairy Shreyas (102317134) & Data preprocessing and drift detection\\\hline
+Pinninti Sriram (102317168) & Adversarial input simulation and anomaly detection\\\hline
+Dhruv Kumar (102303376) & Dashboard and visualisation\\\hline
+\multicolumn{2}{|p{\dimexpr\textwidth-2\tabcolsep\relax}|}{\textbf{Final semester (WP8--WP12):} all five members worked collaboratively across the audit, rebuild, evaluation, interface and documentation work rather than in isolated roles.}\\\hline
 \end{tabularx}\end{table}
-\begin{figure}[H]\centering
+\begin{figure}[!htbp]\centering
 \begin{tikzpicture}[x=0.72cm,y=0.52cm,font=\footnotesize]
 \fill[gray!8] (0,0.9) rectangle (6,-12.6); \fill[blue!5] (6,0.9) rectangle (12,-12.6);
 \node[font=\footnotesize\bfseries] at (3,1.4) {Phase 1: to mid-semester};
@@ -84,26 +67,25 @@ Aditya Singh (102383007) & Integration, testing and documentation & \PH{confirm}
 \caption{Work schedule. Bars show the order and overlap of the work packages within each phase; the dated milestones are the mid-semester evaluation (August 2026) and the December 2026 submission schedule. Final hand-in of the bound report: 14--15 December 2026.}\label{fig:gantt}
 \end{figure}
 
-\section{Student Outcomes Description and Performance Indicators (A-K Mapping)}
-Table~\ref{tab:so} maps the project to the student outcomes SO1--SO7 of the course UCS794 Capstone Project. Only outcomes the project actually addressed are filled in.
+\Needspace*{16\baselineskip}\section{Student Outcomes Description and Performance Indicators (A-K Mapping)}
+Table~\ref{tab:so} maps the project to the student outcomes SO1--SO7 of the course UCS797 Capstone Project. Only outcomes the project actually addressed are filled in.
 {\fontsize{11}{13}\selectfont\setlength{\tabcolsep}{4pt}
 \begin{longtable}{|C{28pt}|P{196pt}|P{196pt}|}
-\caption{SO1--SO7 mapping for the course UCS794 Capstone Project}\label{tab:so}\\\hline
+\caption{SO1--SO7 mapping for the course UCS797 Capstone Project}\label{tab:so}\\\hline
 \rowcolor{yellow}\textbf{SO} & \textbf{SO Description} & \centering\arraybackslash\textbf{Outcome}\\\hline\endfirsthead
 \hline\rowcolor{yellow}\textbf{SO} & \textbf{SO Description} & \centering\arraybackslash\textbf{Outcome}\\\hline\endhead
-1.1 & Ability to identify and formulate problems related to computational domain & Formulated joint drift and adversarial monitoring with a response that depends on the cause (Section~1.4).\\\hline
+1.1 & Ability to identify and formulate problems related to computational domain & Formulated joint drift and adversarial monitoring with a response that depends on the cause (Section~\ref{sec:probdef}).\\\hline
 1.2 & Apply engineering, science, and mathematics body of knowledge to obtain analytical, numerical, and statistical solutions to solve engineering problems. & Used KS tests with Benjamini--Hochberg correction, Fisher p-value fusion, empirical-quantile calibration, shrinkage Mahalanobis distance and gradient-based attacks.\\\hline
 2.1 & Design computing system(s) to address needs in different problem domains and build prototypes, simulations, proof of concepts, wherever necessary, that meet design and implementation specifications. & Five-layer architecture built as a working API and dashboard, with a hosted demonstration and a traffic simulator.\\\hline
 2.2 & Ability to analyze the economic trade-offs in computing systems. & Weighed detection against latency (squeezing costs $3.66\times$ vs.\ $1.31\times$ without) and kept the system CPU-only and free-tier deployable.\\\hline
 3.1 & Prepare and present variety of documents such as project or laboratory reports according to computing standards and protocols. & IEEE 830 SRS, UML diagrams, this report, slides, poster and video script.\\\hline
 3.3 & Able to communicate effectively with peers in well organized and logical manner using adequate technical knowledge to solve computational domain problems and issues. & Interface contracts agreed before parallel work; shared evaluation protocol; code review.\\\hline
 4.1 & Aware of ethical and professional responsibilities while designing and implementing computing solutions and innovations. & Removed a misleading demonstration path, reported negative results, and kept a human approval step before retraining.\\\hline
-4.3 & Evaluate computational engineering solutions considering environmental, societal, and economic contexts. & Section~6.2.\\\hline
+4.3 & Evaluate computational engineering solutions considering environmental, societal, and economic contexts. & Section~\ref{sec:benefits}.\\\hline
 5.1 & Participate in the development and selection of ideas to meet established objective and goals. & Design alternatives compared on a separate development split before evaluation.\\\hline
-5.2 & Able to plan, share and execute task responsibilities to function effectively by creating collaborative and inclusive environment in a team. & Work breakdown and schedule (Table~\ref{tab:wbs}, Figure~
-ef{fig:gantt}).\\\hline
+5.2 & Able to plan, share and execute task responsibilities to function effectively by creating collaborative and inclusive environment in a team. & Work breakdown and schedule (Table~\ref{tab:wbs}, Figure~\ref{fig:gantt}).\\\hline
 6.1 & Ability to perform experimentations and further analyze the obtained results. & Nine experiments; every reported number is generated from stored result files.\\\hline
-6.2 & Ability to analyze and interpret data, make necessary judgement(s) and draw conclusion(s). & Inferences in Section~5.6, including the limits of the approach.\\\hline
+6.2 & Ability to analyze and interpret data, make necessary judgement(s) and draw conclusion(s). & Inferences in Section~\ref{sec:inferences}, including the limits of the approach.\\\hline
 7.1 & Able to explore and utilize resources to enhance self-learning. & Recovered the dataset from a public archive and adopted adaptive-attack methodology from the literature.\\\hline
 \end{longtable}}
 
