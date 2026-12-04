@@ -1,24 +1,25 @@
-# Placeholders that need the team's input
+# What still needs the team (red text in `main.pdf`)
 
-Each item below prints as **red text in square brackets** in `main.pdf`. To edit one, search for `\PH{` in the `.tex` file. Nothing here has been invented.
+Each item prints as red text in square brackets. To edit one, search for `\PH{` in the `.tex` file shown.
 
-| Where (file:line) | What is needed |
-|---|---|
-| front.tex:43 | Declaration: the semester (e.g. "5th semester"), as on the official format |
-| front.tex:46, front.tex:79 | Date on the Declaration and Acknowledgement pages |
-| front.tex:74 | Name of the Head of Department (Acknowledgement) |
-| ch2.tex:32–34, 36 | Literature table rows 10–12 (Carlini & Wagner, DeepFool, Benjamini–Hochberg): the roll number and name of the member who surveyed each |
-| ch2.tex:108 | SRS hardware interfaces: the team's machine specification, if any results were produced on it |
-| ch2.tex:143 | Cost analysis: final-semester hours per member and the recomputed notional total |
-| ch3.tex:134–137, 140 | Work breakdown: who was responsible for WP8–WP11 |
-| ch6.tex:36 | Confirm the SDG mapping the department expects |
-| ch6.tex:46 | Personal reflections from each member, if required |
-| ch7.tex:25 | Exact TIET course codes for the relevant subjects |
-| ch7.tex:46 | Concrete examples of knowledge sharing within the team |
-| ch7.tex:56–60 | Peer assessment matrix: 25 ratings (1–5), S1–S5 as listed under the table |
-| ch7.tex:69–73 | Roles table: each member's final-semester work |
-| ch7.tex:81 | Work schedule: the actual dates of the final-semester bars |
-| ch7.tex:96, 99, 100 | Student outcome table: confirm SO 3.3, 5.1 and 5.2 |
-| appB.tex:2 | Plagiarism report from the university's checking tool (Appendix B) |
+## 1. Peer assessment ratings: needed before submission
+`ch7.tex:55–59` (Section 7.4, Table 24). Enter 25 ratings from 1 to 5. Each member is listed as S1–S5 below the table.
 
-Outside the `.tex` files: signatures on the Declaration and Acknowledgement pages (after printing), and each member's video recording.
+## 2. Who did what in the final semester: needed before submission
+- `ch7.tex:68–72` (Table 25, roles): one line per member describing their final-semester work.
+- `ch3.tex:134–137, 140` (Table 13, work breakdown): the member(s) responsible for WP8–WP11. WP12, documentation, is already marked "all".
+- `ch2.tex:32–34, 36` (Table 8, literature): which member surveyed rows 10–12 (Carlini & Wagner, DeepFool, Benjamini–Hochberg).
+
+## 3. After the panel
+- `appB.tex:2`: the plagiarism report from the university's tool.
+- Signatures on the Declaration and Acknowledgement pages.
+
+## Filled from available sources (check if you like)
+| Item | Value used | Source |
+|---|---|---|
+| Semester (Declaration) | 6th semester (2026) | mid-semester report's Declaration |
+| Dates (Declaration, Acknowledgement) | 04/12/2026 | submission schedule: report to mentor by 4 Dec |
+| Head of Department | Dr. Shalini Batra, Professor and Head | CSED faculty page, csed.thapar.edu |
+| Cost analysis | mid-semester estimate kept as the whole-project figure; final-semester effort stated as not logged | mid-semester report, Section 2.3 |
+| Work schedule | order and overlap of work packages against the dated milestones (mid-sem Aug 2026; 4, 5 and 14–15 Dec 2026) | mid-semester report; submission guidelines |
+| Hardware, SDGs, student outcomes 3.3/5.1/5.2, knowledge sharing, reflections, subjects | written from the report's own evidence; course codes omitted | report, repository, mid-semester report |

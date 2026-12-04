@@ -1,98 +1,130 @@
 # AAMF: video script and recording plan (CPG 340)
 
-**The video has not been recorded.** Each team member records their own video (TIET guidelines, Section 2.0). This file gives the script, the shot list and the exact commands. The target length is 6–8 minutes.
+This script follows the December 2026 video guidelines: **7–10 minutes**, eight sections in the order below. The video has not been recorded; the team records it.
 
-**Before recording**
-- Start the app locally (Section C, steps 1–3), or open https://aamf-cpg340.streamlit.app/ about a minute early. The free tier sleeps and takes about a minute to wake.
-- Click **Enable reset → Reset live data** in the sidebar so the counters start at zero.
-- Use a 1080p screen recorder (OBS, or the Windows Game Bar / macOS Cmd+Shift+5).
+**You need to supply:** a mentor photo (Dr. Ashish Bajaj and Dr. Jayendra Barua) and member photos for section 1.
 
----
+**Before recording:**
+- Start the app locally (commands in section 6), or open https://aamf-cpg340.streamlit.app/ a minute early so the free tier wakes up.
+- In the sidebar, click **Enable reset → Reset live data**.
+- Record the screen in 1080p (OBS, Windows Game Bar, or macOS Cmd+Shift+5).
 
-## A. Opening title card: on screen for at least 10 seconds (required)
-
-Show a still slide, either slide 1 of `deliverables/presentation/AAMF_CPG340_Presentation.pptx` or a plain card containing:
-
-> **[Your name], [Roll no.]**
-> **Project:** Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems (AAMF), CPG No. 340
-> **Thapar Institute of Engineering and Technology, Patiala**: Department of CSE, Capstone Project 2026
-
-Narration (about 10 s): *"Hello, I am [name], roll number [roll no.], from Thapar Institute of Engineering and Technology. This video presents our capstone project, the Adversarial-Aware Monitoring Framework, CPG 340."*
-
-## B. What the project does (≈45 s)
-
-Show slide 3 (two failure modes), then slide 8 (architecture).
-
-> *"A deployed classifier can fail silently in two ways. The whole input stream can drift, or a single image can be adversarially perturbed. Under attack the model is confidently wrong, so confidence cannot be the alarm. AAMF wraps a fixed CIFAR-10 ResNet-20. For every input it decides whether that input is suspicious, and for every window of 128 inputs whether the population has drifted. It then responds according to the cause."*
-
-## C. Components, inputs, and how to start and stop (≈90 s)
-
-Show the repository tree in an editor, then a terminal.
-
-**Modules** (show `aamf/` while naming them):
-- `model.py`: ResNet-20 and the SmallCNN fallback.
-- `detectors.py`: the 9 indicators and clean-only calibration.
-- `drift.py`: KS with Benjamini–Hochberg, χ², and PSI.
-- `policy.py`: the NORMAL / LOW / MEDIUM / HIGH ladder.
-- `pipeline.py`: one forward pass, then decision.
-- `db.py`: the SQLite audit log.
-- `api/main.py`: the FastAPI service.
-- `dashboard/app.py`: the 7-page Streamlit console.
-
-**Inputs:** a 32×32 RGB image, either a PNG/JPG upload or one of the 20 bundled CIFAR-10 samples. The simulator can also generate attacks, drift and mixed streams from the CIFAR-10 test set.
-
-**Start** (show the commands being typed):
-```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/fetch_cifar10.py                     # optional: real test data for the stream simulator
-PYTHONPATH=. python -m uvicorn api.main:app --port 8000    # terminal 1: API
-PYTHONPATH=. streamlit run dashboard/app.py                 # terminal 2: dashboard at http://localhost:8501
-```
-On Windows PowerShell, use `$env:PYTHONPATH="$PWD"` in place of `PYTHONPATH=.`.
-
-**Stop:** press **Ctrl+C** in each terminal. The event log stays in `data/` and can be cleared from the sidebar with **Enable reset → Reset live data**.
-
-## D. Execution: live demonstration (≈3 min)
-
-| # | On screen | Do | Say / point out |
+| # | Section | Time | Running total |
 |---|---|---|---|
-| 1 | Overview | Show the empty KPIs and "API connected" in the sidebar | *"The dashboard talks to the real API. Thresholds are set on clean data only."* |
-| 2 | Live Inference | Choose `dog_1.png`, input **clean**, then **Run through the monitor** | Prediction *dog*, severity NORMAL or LOW |
-| 3 | Live Inference | Input **pgd**, ε = 8, **Run** | Primary says **deer**, severity **HIGH**, action **WITHHOLD_FALLBACK**, client receives **dog**. Point at the indicator bars and the fused score above the HIGH threshold |
-| 4 | Simulation Console | Traffic **clean**, 256 samples, **Run stream** | About 15 of 256 clean inputs flagged, consistent with the 5% operating point; drift **STABLE** |
-| 5 | Simulation Console | Traffic **drift**, colour, 384 samples, **Run stream** | Drift state **SUSTAINED**; system event *DRIFT_SUSTAINED*; a retraining request is raised |
-| 6 | Simulation Console | Traffic **mixed**, 256, PGD, fraction 0.10, **Run stream** | **20 / 20** adversarial inputs flagged MEDIUM/HIGH |
-| 7 | Drift | Scroll through the per-window statistics | KS + BH, χ², PSI per window; flagged inputs are excluded from the window |
-| 8 | Alerts & Response | Open one HIGH alert; open the **Retraining requests** tab, then **Approve (record only)** | Status becomes **APPROVED_RECORDED**. *"Approval is recorded; no code path retrains automatically, so a human is always in the loop."* |
-| 9 | Experiments | Show the figures | *"Every number comes from result files produced by `experiments/run_all.py`."* |
-
-## E. Troubleshooting (≈30 s; say these over the terminal)
-
-- **Sidebar shows "API offline".** Start the API first (terminal 1). Check that port 8000 is free, or set `AAMF_API=http://127.0.0.1:<port>`.
-- **Run everything in one process (no separate API).** `AAMF_API=inprocess PYTHONPATH=. streamlit run dashboard/app.py`. This is the mode the hosted demo uses.
-- **`ModuleNotFoundError: aamf`.** Run from the repository root with `PYTHONPATH=.` (PowerShell: `$env:PYTHONPATH="$PWD"`).
-- **Stream simulator uses only 20 images.** CIFAR-10 has not been fetched; run `python scripts/fetch_cifar10.py`.
-- **Hosted app is slow on first open.** The free tier sleeps; wait about a minute.
-- **Port 8501 is busy.** Run `streamlit run dashboard/app.py --server.port 8502`.
-
-## F. Final results (≈60 s)
-
-Show slides 12–14.
-
-> *"On 4,000 held-out test images:*
-> - *PGD at 8/255 is detected 99.9% of the time, at a realised clean false-positive rate of 5.08%.*
-> - *Served accuracy under that attack rises from 0% to 77.8%.*
-> - *False drift alarms on short windows fell from 25.8% to 0.5%.*
->
-> *We also report the limits:*
-> - *FGSM is detected only 23 to 42% of the time, and DeepFool 11.5%.*
-> - *Strong contrast drift raises clean flags to 21%.*
-> - *A detector-aware attacker evades 99.8% of the time.*
-> - *The Docker packaging was not tested.*
->
-> *The code, the 51 tests and the hosted demo are all available. Thank you."*
+| 1 | Project and team details | 0:10 | 0:10 |
+| 2 | Problem definition | 1:15 | 1:25 |
+| 3 | Challenges | 1:00 | 2:25 |
+| 4 | Proposed solution | 1:45 | 4:10 |
+| 5 | Workflow diagram | 0:40 | 4:50 |
+| 6 | Live demo | 2:00 | 6:50 |
+| 7 | Results and outcomes | 1:00 | 7:50 |
+| 8 | Conclusion | 0:40 | 8:30 |
 
 ---
 
-**Checklist before upload:** the title card is visible for at least 10 s; the start and stop steps are shown; at least one troubleshooting tip is given; the results slide is shown; the audio is clear.
+## 1. Project and team details (10 s): still card
+
+Show slide 1 of `deliverables/presentation/AAMF_CPG340_Presentation.pptx`, with the member photos and the mentor photos added. The card must show:
+- the title: *Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems* (CPG 340);
+- each member's name and roll number;
+- the mentors: Dr. Ashish Bajaj and Dr. Jayendra Barua, Assistant Professors, CSED;
+- Thapar Institute of Engineering and Technology, Patiala.
+
+> *"We are group CPG 340 from Thapar Institute of Engineering and Technology. Our project is AAMF, the Adversarial-Aware Monitoring Framework, mentored by Dr. Ashish Bajaj and Dr. Jayendra Barua."*
+
+## 2. Problem definition (1:15): slide 3, then Figure 1 of the report
+
+> *"An image classifier can score 92% in testing and still fail silently once it is deployed. This happens in two ways.*
+>
+> *First, the incoming data drifts: lighting, cameras or the mix of classes change, and accuracy slowly falls.*
+>
+> *Second, an attacker adds a perturbation too small to see." (Show the dog-to-deer figure.) "No pixel changes by more than 8 out of 255, yet the model now says 'deer', and it is completely confident about it.*
+>
+> *This affects anyone running ML in production: medical triage, fraud screening, industrial inspection. Today's monitoring tools watch for drift but ignore attacks, and attack detectors run offline. Nothing watches both and responds differently to each. That matters because a model that is confidently wrong looks perfectly healthy."*
+
+## 3. Challenges (1:00): slide 14 or report Section 7.1
+
+> *"Our main technical challenges were these.*
+> - *Model confidence is useless as an alarm. Under attack it goes up, not down; we measured an AUROC of 0.035.*
+> - *Detection thresholds have to be set on clean data only, without ever seeing an attack.*
+> - *Drift statistics behave very differently on small windows of data.*
+> - *We had to keep an attack burst from being mistaken for drift.*
+>
+> *There were practical difficulties too. The official CIFAR-10 server was unreachable, so we recovered the original files and verified them by checksum. Everything had to run on a CPU. And when we audited our mid-semester prototype, we found results that could not be reproduced, so we rebuilt the critical path."*
+
+## 4. Proposed solution (1:45): slides 8, 9 and 11
+
+> *"AAMF wraps a fixed ResNet-20 without changing it.*
+>
+> *Architecture: five layers. Serving, then instrumentation (one forward pass gives the logits and a 64-number embedding), then analysis, then the decision and response, then storage and the dashboard.*
+>
+> *Per input: two indicators, feature squeezing and Mahalanobis distance, are combined with Fisher's method. Their thresholds are set on clean data at 20%, 5% and 1% false-positive rates.*
+>
+> *Per window of 128 inputs: a Kolmogorov–Smirnov test with Benjamini–Hochberg correction, a chi-square test and a population stability index.*
+>
+> *Response: a HIGH-severity input is held back and a backup model answers instead. Sustained drift asks a human to approve retraining. Drift that comes with an attack blocks retraining.*
+>
+> *Stack: PyTorch, SciPy, scikit-learn, FastAPI, Streamlit, SQLite and 51 automated tests.*
+>
+> *What is new: one shared instrumentation pass, clean-only calibration, and a response that depends on the cause."*
+
+## 5. Workflow diagram (0:40): report Figure 12 (procedural workflow) or slide 11
+
+> *"Follow one request. The image is preprocessed, then classified in a single pass. The indicators are scored and turned into one fused value. The policy picks a severity. If it is HIGH, the backup model answers. Inputs that look clean go into the drift window, and every decision is stored, so the dashboard can show exactly why each one was made."*
+
+## 6. Live demo (2:00): the running app
+
+To start it, use two terminals from the repository root:
+
+```bash
+PYTHONPATH=. python -m uvicorn api.main:app --port 8000
+PYTHONPATH=. streamlit run dashboard/app.py
+```
+
+Or run everything in one process:
+
+```bash
+AAMF_API=inprocess PYTHONPATH=. streamlit run dashboard/app.py
+```
+
+To stop, press Ctrl+C.
+
+1. **Live Inference.** Choose `dog_1.png` with input **clean** and run it: the answer is *dog*, rated NORMAL. Then choose **pgd** with ε = 8 and run it: the primary model says **deer**, the monitor rates it **HIGH**, and the client is served **dog**. Point at the indicator bars.
+2. **Simulation Console.**
+   - **clean**, 256 samples: about 15 flagged, drift STABLE.
+   - **drift**, 384 samples: drift becomes **SUSTAINED**.
+   - **mixed**, 256 samples: **20 of 20** attacks flagged.
+3. **Alerts & Response.** Open a HIGH alert. Then go to **Retraining requests** and click **Approve (record only)**; the status becomes APPROVED_RECORDED.
+4. **Overview.** Show the KPIs and the severity mix.
+
+## 7. Results and outcomes (1:00): slides 12–14
+
+> *"All results are on 4,000 held-out test images.*
+> - *PGD at 8/255 is detected 99.9% of the time, at a 5.08% false-positive rate. Our mid-semester detector managed 70.4%.*
+> - *The accuracy users actually receive under that attack goes from 0% to 77.8%.*
+> - *False drift alarms fell from 25.8% to 0.5%.*
+>
+> *We also report the limits honestly.*
+> - *FGSM is detected only 23–42% of the time, and DeepFool 11.5%.*
+> - *Contrast drift raises false flags to 21%.*
+> - *An attacker who knows the detector evades it 99.8% of the time.*
+>
+> *Real-world impact: every decision the system withholds is stored with the evidence behind it, so it can be audited."*
+
+## 8. Conclusion (0:40)
+
+> *"Key takeaways: monitoring has to watch inputs and populations together, and it has to respond according to the cause. Detection results only mean something at a fixed false-positive rate, measured on held-out data.*
+>
+> *Future scope: detectors that hold up against adaptive attackers, recalibration during drift, and other models and datasets.*
+>
+> *We thank our mentors, Dr. Ashish Bajaj and Dr. Jayendra Barua, and the CSE Department. The code and the live demo are available. Thank you."*
+
+---
+
+**Checklist before upload:**
+- [ ] 7–10 minutes long
+- [ ] Title card with mentor photo shown for at least 10 s
+- [ ] All eight sections, in order
+- [ ] Live demo of the working app
+- [ ] Measured results shown
+- [ ] Clear audio

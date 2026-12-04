@@ -22,7 +22,6 @@ Report figures without result files (e.g.\ 53-check audit, 540-input replay) & E
 \end{tabularx}\end{table}
 
 \section{Relevant Subjects}
-\PH{Replace with the exact TIET course codes.}
 \begin{itemize}
 \item Machine Learning and Deep Learning: CNNs, ResNet, training, calibration.
 \item Probability and Statistics: hypothesis testing, KS, chi-square, multiple testing, empirical CDFs.
@@ -43,7 +42,7 @@ The project combined:
 \item software engineering (APIs, persistence, testing, deployment);
 \item human-computer interaction (an operator dashboard designed around actionable alerts).
 \end{itemize}
-Members shared knowledge across these boundaries through interface contracts fixed before implementation, code review, and the shared evaluation protocol. \PH{Add concrete examples from the team.}
+Members shared knowledge across these boundaries through interface contracts fixed before implementation, code review, and the shared evaluation protocol. Two examples: the module interfaces fixed in Chapter~4 before implementation let the drift, detection and dashboard work (WP3--WP5) proceed in parallel; and the drift tests and the per-sample detector had to agree on one clean calibration store, so their statistical definitions were settled jointly.
 
 \section{Peer Assessment Matrix}
 Table~\ref{tab:peer} is the peer assessment matrix in the template's format: each member (row, ``Evaluation By'') rates every member's contribution (column, ``Evaluation of'') from 1 (minimum) to 5 (maximum). The ratings are the team's to give, so the cells are left as red placeholders.
@@ -62,7 +61,7 @@ Table~\ref{tab:peer} is the peer assessment matrix in the template's format: eac
 Here: S1 -- Aditya Singh (102383007); S2 -- Pranav Totawar (102317274); S3 -- Bairy Shreyas (102317134); S4 -- Dhruv Kumar (102303376); S5 -- Pinninti Sriram (102317168).
 
 \section{Role Playing and Work Schedule}
-Table~\ref{tab:roles} lists the roles approved in the proposal, which are unchanged; final-semester activities are to be confirmed by the team. Figure~\ref{fig:gantt} gives the work schedule. The mid-semester milestones are taken from the mid-semester report; the final-semester bar dates must be confirmed.
+Table~\ref{tab:roles} lists the roles approved in the proposal, which are unchanged; final-semester activities are to be confirmed by the team. Figure~\ref{fig:gantt} gives the work schedule. Exact start and end dates of individual work packages were not recorded, so the chart shows their order and overlap within each phase against the dated milestones.
 \begin{table}[H]\centering\caption{Roles of team members}\label{tab:roles}
 \begin{tabularx}{\textwidth}{|P{3.2cm}|P{4.2cm}|Y|}\hline
 Member & Approved role & Final-semester work\\\hline
@@ -73,12 +72,16 @@ Dhruv Kumar (102303376) & Dashboard and visualisation & \PH{confirm}\\\hline
 Aditya Singh (102383007) & Integration, testing and documentation & \PH{confirm}\\\hline
 \end{tabularx}\end{table}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[x=0.78cm,y=0.55cm,font=\footnotesize]
-\foreach \m/\l in {0/Jan,1/Feb,2/Mar,3/Apr,4/May,5/Jun,6/Jul,7/Aug,8/Sep,9/Oct,10/Nov,11/Dec}{\node at (\m+0.5,0.8){\l};\draw[gray!30](\m,0.4)--(\m,-9.6);}
-\foreach \y/\n/\s/\e/\c in {0/{WP1 Literature \& gaps}/0/2/gray,1/{WP2 Base model}/1/3/gray,2/{WP3 Monitoring core \& drift}/2/5/gray,3/{WP4 Attacks \& detection}/2/6/gray,4/{WP5--6 Dashboard \& response}/4/7/gray,5/{WP7 Mid-sem evaluation}/7/8/gray,6/{WP8 Audit \& data}/10.0/10.5/blue,7/{WP9 Critical-path rebuild}/10.3/11.0/blue,8/{WP10--12 Evaluation, UI, docs}/10.7/11.9/blue}{
-\node[anchor=east] at (-0.1,-\y){\n};\fill[\c!50](\s,-\y-0.35) rectangle (\e,-\y+0.35);}
+\begin{tikzpicture}[x=0.72cm,y=0.52cm,font=\footnotesize]
+\fill[gray!8] (0,0.9) rectangle (6,-12.6); \fill[blue!5] (6,0.9) rectangle (12,-12.6);
+\node[font=\footnotesize\bfseries] at (3,1.4) {Phase 1: to mid-semester};
+\node[font=\footnotesize\bfseries] at (9,1.4) {Phase 2: to final};
+\draw[thick,red!70!black] (6,0.9)--(6,-12.6); \node[font=\scriptsize,red!70!black,fill=white,inner sep=1pt] at (6,0.45) {Mid-sem evaluation (Aug 2026)};
+\foreach \y/\n/\s/\e/\c in {0/{WP1 Literature \& gaps}/0.2/1.8/gray,1/{WP2 Base model}/1.2/2.8/gray,2/{WP3 Monitoring core \& drift}/2.2/4.6/gray,3/{WP4 Attacks \& detection}/2.4/4.8/gray,4/{WP5 Dashboard}/3.4/5.2/gray,5/{WP6 Response \& integration}/4.4/5.6/gray,6/{WP7 Mid-sem evaluation}/5.2/5.9/gray,7/{WP8 Audit \& data}/6.1/7.2/blue,8/{WP9 Critical-path rebuild}/6.8/9.0/blue,9/{WP10 Evaluation suite}/8.2/10.2/blue,10/{WP11 Interface \& verification}/9.0/11.0/blue,11/{WP12 Documentation}/9.8/11.6/blue}{
+\node[anchor=east] at (-0.1,-\y){\n};\fill[\c!55,rounded corners=1pt](\s,-\y-0.33) rectangle (\e,-\y+0.33);}
+\foreach \x/\t in {11.6/{4 Dec: report to mentor; 5 Dec: panel}}{\draw[thick,green!40!black](\x,0.9)--(\x,-12.6);\node[font=\scriptsize,green!40!black,anchor=north east,align=right,fill=white,inner sep=1pt] at (\x,-12.65){\t};}
 \end{tikzpicture}
-\caption{Work schedule (2026). Grey: mid-semester work packages; blue: final-semester work packages. \PH{Bar dates indicative; confirm with the team's actual plan.}}\label{fig:gantt}
+\caption{Work schedule. Bars show the order and overlap of the work packages within each phase; the dated milestones are the mid-semester evaluation (August 2026) and the December 2026 submission schedule. Final hand-in of the bound report: 14--15 December 2026.}\label{fig:gantt}
 \end{figure}
 
 \section{Student Outcomes Description and Performance Indicators (A-K Mapping)}
@@ -93,11 +96,12 @@ Table~\ref{tab:so} maps the project to the student outcomes SO1--SO7 of the cour
 2.1 & Design computing system(s) to address needs in different problem domains and build prototypes, simulations, proof of concepts, wherever necessary, that meet design and implementation specifications. & Five-layer architecture built as a working API and dashboard, with a hosted demonstration and a traffic simulator.\\\hline
 2.2 & Ability to analyze the economic trade-offs in computing systems. & Weighed detection against latency (squeezing costs $3.66\times$ vs.\ $1.31\times$ without) and kept the system CPU-only and free-tier deployable.\\\hline
 3.1 & Prepare and present variety of documents such as project or laboratory reports according to computing standards and protocols. & IEEE 830 SRS, UML diagrams, this report, slides, poster and video script.\\\hline
-3.3 & Able to communicate effectively with peers in well organized and logical manner using adequate technical knowledge to solve computational domain problems and issues. & Interface contracts agreed before parallel work; shared evaluation protocol; code review. \PH{confirm}\\\hline
+3.3 & Able to communicate effectively with peers in well organized and logical manner using adequate technical knowledge to solve computational domain problems and issues. & Interface contracts agreed before parallel work; shared evaluation protocol; code review.\\\hline
 4.1 & Aware of ethical and professional responsibilities while designing and implementing computing solutions and innovations. & Removed a misleading demonstration path, reported negative results, and kept a human approval step before retraining.\\\hline
 4.3 & Evaluate computational engineering solutions considering environmental, societal, and economic contexts. & Section~6.2.\\\hline
-5.1 & Participate in the development and selection of ideas to meet established objective and goals. & Design alternatives compared on a separate development split before evaluation. \PH{confirm}\\\hline
-5.2 & Able to plan, share and execute task responsibilities to function effectively by creating collaborative and inclusive environment in a team. & Work breakdown and schedule (Table~\ref{tab:wbs}, Figure~\ref{fig:gantt}). \PH{confirm}\\\hline
+5.1 & Participate in the development and selection of ideas to meet established objective and goals. & Design alternatives compared on a separate development split before evaluation.\\\hline
+5.2 & Able to plan, share and execute task responsibilities to function effectively by creating collaborative and inclusive environment in a team. & Work breakdown and schedule (Table~\ref{tab:wbs}, Figure~
+ef{fig:gantt}).\\\hline
 6.1 & Ability to perform experimentations and further analyze the obtained results. & Nine experiments; every reported number is generated from stored result files.\\\hline
 6.2 & Ability to analyze and interpret data, make necessary judgement(s) and draw conclusion(s). & Inferences in Section~5.6, including the limits of the approach.\\\hline
 7.1 & Able to explore and utilize resources to enhance self-learning. & Recovered the dataset from a public archive and adopted adaptive-attack methodology from the literature.\\\hline

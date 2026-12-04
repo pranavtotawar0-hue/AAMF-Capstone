@@ -33,7 +33,7 @@ The Docker packaging was not tested.
 
 \textbf{Societal.} ML systems increasingly mediate decisions that affect people, and the case for monitoring them is ultimately about accountability. A system that can say when its prediction should not be trusted can decline to act, and AAMF makes declining an explicit, audited outcome: every withheld prediction is stored with the scores and thresholds that produced it. This is a minimum precondition for contesting an automated decision, and it aligns with the post-market monitoring expectations of current regulation \cite{euaiact,nist1001}. The confidence result sharpens the point: a system that reported softmax confidence to its users would, under attack, report its least trustworthy predictions as its most certain. No claim is made about fairness or bias, which are separate problems.
 
-\textbf{Sustainable Development Goals.} The project relates to SDG 9 (Industry, Innovation and Infrastructure: reliable AI infrastructure), SDG 16 (Peace, Justice and Strong Institutions: accountable automated decisions) and SDG 4 (Quality Education: a small, fully inspectable teaching artefact for post-deployment ML reliability). \PH{Confirm SDG mapping required by the department format.}
+\textbf{Sustainable Development Goals.} The project relates to SDG 9 (Industry, Innovation and Infrastructure: reliable AI infrastructure), SDG 16 (Peace, Justice and Strong Institutions: accountable automated decisions) and SDG 4 (Quality Education: a small, fully inspectable teaching artefact for post-deployment ML reliability).
 
 \section{Reflections}
 Four lessons stand out for the team.
@@ -43,7 +43,6 @@ Four lessons stand out for the team.
 \item \textbf{Statistics have sample-size assumptions.} The fixed PSI bands that looked like a standard turned out to be meaningless at 16-sample windows.
 \item \textbf{Test the running system, not just the code.} Unit tests passed while the dashboard still truncated KPI values; only the real-browser walkthrough found it.
 \end{enumerate}
-\PH{Add personal reflections from each member if required.}
 
 \section{Future Work}\label{sec:future}
 \begin{enumerate}

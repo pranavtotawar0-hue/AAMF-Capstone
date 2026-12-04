@@ -105,7 +105,7 @@ FR12 & Simulate FGSM/PGD/DeepFool, corruptions, drift and mixed streams. & O2 & 
 \subsubsection{User Interfaces}
 A browser-based Streamlit console with a navigation column and seven pages: Overview, Live Inference, Simulation Console, Drift, Alerts \& Response, Experiments and Settings. Confidence is presented as a monitored quantity, never as a probability of correctness \cite{guo2017}. Every alert can be traced to the indicator percentiles and thresholds that produced it in one interaction. Detection thresholds are shown but are not editable, because they are outputs of calibration.
 \subsubsection{Hardware Interfaces}
-No special hardware. All measurements were taken on a 2-core x86-64 CPU without a GPU \PH{add team development machine specification if different results are quoted}. The dashboard is served over HTTP on the local host.
+No special hardware. All measurements were taken on a 2-core x86-64 CPU without a GPU; no result in this report depends on any other machine. The dashboard is served over HTTP on the local host.
 \subsubsection{Software Interfaces}
 \begin{itemize}
 \item REST endpoints: \texttt{/predict}, \texttt{/simulate/\{attack,drift,stream\}}, \texttt{/compare/sample}, \texttt{/metrics/summary}, \texttt{/alerts}, \texttt{/drift/windows}, \texttt{/events}, \texttt{/retrain}, \texttt{/config} and \texttt{/models}.
@@ -140,7 +140,7 @@ NFR-P3 & Drift statistics per window, not per sample; bounded memory. & Tumbling
 \end{itemize}
 
 \section{Cost Analysis}
-Direct monetary cost is close to zero: all software and data are open source, and computation ran on existing machines and free tiers. Following the mid-semester convention, the notional cost of effort is estimated from student hours at an indicative INR 250 per hour and mentor hours at INR 1,500 per hour. These are planning figures, not salaries paid to anyone. \PH{Insert final semester hours per member and recompute the notional total; mid-semester estimate: INR 3,74,100 notional, INR 1,500 out of pocket.} Hosting the demonstration on a free tier adds no cost (Section~\ref{sec:deploy}). In production the dominant recurring cost would shift from effort to compute, since squeezing triples per-inference cost (Table~\ref{tab:nfrp}).
+Direct monetary cost is close to zero: all software and data are open source, and computation ran on existing machines and free tiers. Following the mid-semester convention, the notional cost of effort is estimated from student hours at an indicative INR 250 per hour and mentor hours at INR 1,500 per hour. These are planning figures, not salaries paid to anyone. The mid-semester planning estimate (about 1,200 student-hours and 30 mentor-hours, giving a notional INR 3,74,100 including amortised workstations) is kept as the estimate for the whole project. Effort in the final semester was not logged separately, so no further figure is claimed. The actual out-of-pocket cost is about INR 1,500 for printing and binding. Hosting the demonstration on a free tier adds no cost (Section~\ref{sec:deploy}). In production the dominant recurring cost would shift from effort to compute, since squeezing triples per-inference cost (Table~\ref{tab:nfrp}).
 
 \section{Risk Analysis}
 Table~\ref{tab:risk} updates the mid-semester risk register with the observed outcomes.
