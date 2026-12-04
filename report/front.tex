@@ -21,7 +21,7 @@
  \node[font=\fontsize{14}{16}\selectfont] at (\cx,-521pt) {Assistant Professor};
  \node[font=\fontsize{14}{16}\selectfont] at (\cx,-550pt) {Dr.\ Jayendra Barua};
  \node[font=\fontsize{14}{16}\selectfont] at (\cx,-575pt) {Assistant Professor};
- \node at (\cx,-634pt) {\includegraphics[height=65pt]{tiet_logo.png}};
+ \node at (\cx,-634pt) {\includegraphics[width=135pt,height=65pt,keepaspectratio]{tiet_logo.png}};% template box 135x65pt
  \node[font=\bfseries\fontsize{13}{15}\selectfont,align=center] at (\cx,-704pt)
    {Computer Science and Engineering Department\\Thapar Institute of Engineering and Technology\\December 2026};
 \end{tikzpicture}
@@ -30,7 +30,7 @@
 
 %================== FRONT MATTER (roman page numbers) ==================
 \newgeometry{letterpaper,left=72pt,right=72pt,top=60pt,bottom=72pt}
-\setlength{\ruleoff}{8pt}
+\setlength{\ruleoff}{8pt}\setlength{\aftergap}{24pt}
 \pagenumbering{roman}
 
 \chapter*{ABSTRACT}\addcontentsline{toc}{chapter}{ABSTRACT}
@@ -45,11 +45,11 @@ All results are measured on 4,000 held-out, lossless CIFAR-10 test images that p
 \chapter*{DECLARATION}\addcontentsline{toc}{chapter}{DECLARATION}
 We hereby declare that the design principles and working prototype model of the project entitled \textbf{Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems} is an authentic record of our own work carried out in the Computer Science and Engineering Department, TIET, Patiala, under the guidance of Dr.\ Ashish Bajaj and Dr.\ Jayendra Barua during the 7th semester (2026).
 
-\vspace{30pt}
+\vspace{25pt}% template 35pt (incl. \parskip)
 Date: \rule{3.2cm}{0.4pt}
 
-\vspace{30pt}
-\noindent{\renewcommand{\arraystretch}{1.25}\normalsize\begin{tabular}{|>{\centering\arraybackslash}p{120pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
+\vspace{32pt}% template 42pt
+\noindent{\renewcommand{\arraystretch}{0.95}\renewcommand{\tablefont}{\normalsize}\begin{tabular}{|>{\centering\arraybackslash}p{150pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
 \hline
 \textbf{Roll No.} & \centering\textbf{Name} & \textbf{Signature}\\ \hline
 102383007 & Aditya Singh & \\ \hline
@@ -59,10 +59,10 @@ Date: \rule{3.2cm}{0.4pt}
 102317168 & Pinninti Sriram & \\ \hline
 \end{tabular}}
 
-\vspace{40pt}
+\vspace{34pt}% template 44pt
 {\itshape Counter Signed By:}
 
-\vspace{14pt}
+\vspace{4pt}% template 14pt
 \noindent\begin{tabular}{@{}p{3.1in}l@{}}
 \normalsize Mentor: & \normalsize Co-Mentor:\\[2pt]
 \raisebox{0pt}[42pt][0pt]{\includegraphics[height=40pt]{sign_ashish_bajaj.png}} & \\[2pt]
@@ -79,11 +79,11 @@ We are grateful to Dr.\ Neeraj Kumar, Professor and Head, Department of Computer
 
 Finally, we thank our families for their patience and support throughout the year.
 
-\vspace{30pt}
+\vspace{30pt}% template 40pt
 Date: \rule{3.2cm}{0.4pt}
 
-\vspace{20pt}
-\noindent{\renewcommand{\arraystretch}{1.25}\normalsize\begin{tabular}{|>{\centering\arraybackslash}p{120pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
+\vspace{16pt}% template 26pt
+\noindent{\renewcommand{\arraystretch}{0.95}\renewcommand{\tablefont}{\normalsize}\begin{tabular}{|>{\centering\arraybackslash}p{150pt}|>{\raggedright\arraybackslash}p{150pt}|>{\centering\arraybackslash}p{150pt}|}
 \hline
 \textbf{Roll No.} & \centering\textbf{Name} & \textbf{Signature}\\ \hline
 102383007 & Aditya Singh & \\ \hline
@@ -95,13 +95,13 @@ Date: \rule{3.2cm}{0.4pt}
 
 %================== TABLE OF CONTENTS, LISTS ==================
 \chapter*{TABLE OF CONTENTS}
-{\setlength{\parskip}{0pt}\makeatletter\@starttoc{toc}\makeatother}
+{\setlength{\parskip}{0pt}\fontsize{11}{14}\selectfont\makeatletter\@starttoc{toc}\makeatother}% template TOC: 11/14pt
 \rulelist{lot}{LIST OF TABLES}{Table}
 \rulelist{lof}{LIST OF FIGURES}{Figure}
 
 \chapter*{LIST OF ABBREVIATIONS}\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
-{\renewcommand{\arraystretch}{1.2}\normalsize
-\begin{longtable}{@{}p{0.95in}p{4.9in}@{}}
+{\renewcommand{\arraystretch}{1.5}\renewcommand{\tablefont}{\normalsize}
+\begin{longtable}{@{}p{0.75in}p{4in}@{}}
 \hline
 \textbf{AAMF} & Adversarial-Aware Monitoring Framework\\\hline
 \textbf{ADWIN} & Adaptive Windowing\\\hline
@@ -140,6 +140,6 @@ Date: \rule{3.2cm}{0.4pt}
 
 %================== MAIN BODY (arabic page numbers) ==================
 \newgeometry{letterpaper,left=95pt,right=72pt,top=60pt,bottom=72pt}
-\setlength{\ruleoff}{31pt}
+\setlength{\ruleoff}{31pt}\setlength{\aftergap}{34pt}
 \clearpage\pagenumbering{arabic}
 \addtocontents{toc}{\protect\vspace{10pt}\protect\noindent{\protect\fontsize{11}{14}\protect\selectfont\protect\textbf{CHAPTER}\protect\hfill\protect\textbf{Page No.}}\protect\par\protect\vspace{6pt}}

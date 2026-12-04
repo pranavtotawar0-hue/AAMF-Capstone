@@ -37,18 +37,19 @@
 \setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
 \setlength{\textfloatsep}{12pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
+\setlength{\parskip}{10pt}% template: \parskip=0pt with explicit \vspace{10pt} between paragraphs; applied uniformly
 \setlength{\emergencystretch}{3em}\tolerance=2000\hbadness=10000
 \definecolor{red}{RGB}{255,0,0}
 
 % ---------- headings (template: \pghead and \sech) ----------
 \newlength{\ruleoff}\setlength{\ruleoff}{31pt}
+\newlength{\aftergap}\setlength{\aftergap}{34pt}% template: 24pt front matter, 34pt body
 \newcommand{\headrule}{\par\vspace{5pt}\noindent\makebox[\linewidth][l]{\hspace*{-\ruleoff}\rule{482pt}{3pt}}}
 \titleformat{\chapter}[block]{\raggedleft\fontsize{16}{18}\selectfont\bfseries}{}{0pt}{}[{\headrule}]
 \titleformat{name=\chapter,numberless}[block]{\raggedleft\fontsize{16}{18}\selectfont\bfseries}{}{0pt}{}[{\headrule}]
-\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+\titlespacing*{\chapter}{0pt}{0pt}{\aftergap}
 \titleformat{\section}{\centering\fontsize{14}{16}\selectfont\bfseries}{\thesection}{0.5em}{}
-\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\section}{0pt}{12pt}{-1pt}% template \sech: 12pt before, -1pt after
 \preto{\section}{\needspace{6\baselineskip}}\preto{\subsection}{\needspace{4\baselineskip}}
 \titleformat{\subsection}{\fontsize{12}{14}\selectfont\bfseries}{\thesubsection}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{10pt}{2pt}
@@ -66,10 +67,11 @@
 \captionsetup[table]{position=top}
 
 % ---------- tables: 10pt content, ruled grid as in the template ----------
-\AtBeginEnvironment{tabular}{\footnotesize}
-\AtBeginEnvironment{tabularx}{\footnotesize}
-\AtBeginEnvironment{longtable}{\footnotesize}
-\renewcommand{\arraystretch}{1.2}
+\newcommand{\tablefont}{\fontsize{10}{11.5}\selectfont}% template table text: 10pt
+\AtBeginEnvironment{tabular}{\tablefont}
+\AtBeginEnvironment{tabularx}{\tablefont}
+\AtBeginEnvironment{longtable}{\tablefont}
+\renewcommand{\arraystretch}{1.0}% template body value
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
@@ -82,7 +84,7 @@
 \renewcommand{\cftchapfont}{\fontsize{11}{14}\selectfont\bfseries}
 \renewcommand{\cftchappagefont}{\fontsize{11}{14}\selectfont\bfseries}
 \renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftchapaftersnum}{\,-}
+\renewcommand{\cftchapaftersnum}{-}% template: "1- INTRODUCTION"
 \setlength{\cftchapnumwidth}{1.6em}\setlength{\cftchapindent}{0pt}
 \setlength{\cftbeforechapskip}{3pt}
 \renewcommand{\cftsecfont}{\fontsize{11}{14}\selectfont}\renewcommand{\cftsecpagefont}{\fontsize{11}{14}\selectfont}
@@ -96,10 +98,10 @@
 \makeatletter
 \newcommand{\rulelist}[3]{% #1 = lot/lof, #2 = heading, #3 = Table/Figure
   \chapter*{#2}\addcontentsline{toc}{chapter}{#2}
-  \begingroup\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.3}%
+  \begingroup\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.5}\renewcommand{\tablefont}{\normalsize}%
   \let\addvspace\@gobble\def\numberline##1{#3 ##1&}%
   \def\contentsline##1##2##3##4{##2&##3\\\hline}%
-  \begin{longtable}{@{}P{0.95in}P{4.15in}>{\raggedleft\arraybackslash}p{0.75in}@{}}
+  \begin{longtable}{@{}P{0.95in}P{4.0in}>{\raggedleft\arraybackslash}p{0.8in}@{}}
   \hline\textbf{#3 No.} & \multicolumn{1}{c}{\textbf{Caption}} & \textbf{Page No.}\\\hline\endhead
   \IfFileExists{\jobname.#1}{\@@input\jobname.#1 }{}%
   \end{longtable}\endgroup
