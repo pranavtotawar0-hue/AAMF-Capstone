@@ -62,7 +62,7 @@ const chartBase = { catAxisLabelColor: HEX.dk1, valAxisLabelColor: HEX.dk1, catA
   s.addText("Adversarial-Aware Monitoring Framework for Robust Machine Learning Systems", { placeholder: "title" });
   T(s, "Drift detection, adversarial-input detection and cause-aware response for a deployed CIFAR-10 classifier", { x: 0.8, y: 4.0, w: 11.7, h: 0.5, fontSize: 18, italic: true, color: "BFD7DD" });
   T(s, [
-    { text: "Team: ", options: { bold: true } }, { text: "Aditya Singh (102383007) · Pranav Totawar (102317274) · Bairy Shreyas (102317134) · Dhruv Kumar (102303376) · Pinninti Sriram (102317168)", options: { breakLine: true } },
+    { text: "Team: ", options: { bold: true } }, { text: "Aditya Singh (102483007) · Pranav Totawar (102317274) · Bairy Shreyas (102317134) · Dhruv Kumar (102303376) · Pinninti Sriram (102317168)", options: { breakLine: true } },
     { text: "Mentors: ", options: { bold: true } }, { text: "Dr. Ashish Bajaj, Assistant Professor · Dr. Jayendra Barua, Assistant Professor", options: { breakLine: true } },
     { text: "Department of Computer Science and Engineering, Thapar Institute of Engineering and Technology, Patiala" },
   ], { x: 0.8, y: 5.0, w: 11.7, h: 1.8, fontSize: 16, color: C.background1, paraSpaceAfter: 6 });
@@ -287,7 +287,7 @@ const chartBase = { catAxisLabelColor: HEX.dk1, valAxisLabelColor: HEX.dk1, catA
   const s = slide("CONTENT", "Closing", "Individual roles and learning outcomes",
     "Roles are as approved in the proposal. [Each member: say one sentence on your final-semester work and what you learned. The red fields must be filled in by the team.]");
   const roles = [["Pranav Totawar", "102317274", "Model development and training"], ["Bairy Shreyas", "102317134", "Data preprocessing and drift detection"],
-    ["Pinninti Sriram", "102317168", "Adversarial simulation and anomaly detection"], ["Dhruv Kumar", "102303376", "Dashboard and visualisation"], ["Aditya Singh", "102383007", "Integration, testing and documentation"]];
+    ["Pinninti Sriram", "102317168", "Adversarial simulation and anomaly detection"], ["Dhruv Kumar", "102303376", "Dashboard and visualisation"], ["Aditya Singh", "102483007", "Integration, testing and documentation"]];
   const hdr = ["Member", "Roll no.", "Approved role", "Learning outcome"].map(t => ({ text: t, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk2 } } }));
   const rows = roles.map(r => [r[0], r[1], r[2], { text: "[to be filled by member]", options: { color: "C0392B", italic: true } }]);
   s.addTable([hdr, ...rows], { x: 0.6, y: 1.5, w: 12.1, colW: [2.6, 1.6, 4.0, 3.9], fontSize: 15, fontFace: "+mn-lt", color: HEX.dk1, border: { type: "solid", pt: 0.75, color: "D9E2E6" }, rowH: 0.75, valign: "middle", margin: [0.04, 0.1, 0.04, 0.1] });
